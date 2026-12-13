@@ -11,6 +11,8 @@ interface WordCardProps {
     pronunciation: string | null
     category: string | null
     audioUrl?: string | null
+    /** Ilustración opcional: se muestra arriba en la variante "grid". */
+    illustrationUrl?: string | null
   }
   variant: "grid" | "row"
   onOpen: (id: string) => void
@@ -157,6 +159,17 @@ export function WordCard({ word, variant, onOpen, onPlayState }: WordCardProps) 
       onKeyDown={handleKeyDown}
       className={`cursor-pointer rounded-xl border border-outline-variant/30 bg-surface-container-low p-5 ${CARD_TRANSITION} ${CARD_HOVER} ${CARD_FOCUS}`}
     >
+      {word.illustrationUrl && (
+        <div className="-mx-1 -mt-1 mb-4 aspect-video overflow-hidden rounded-lg bg-surface-container-highest">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={word.illustrationUrl}
+            alt={word.spanish}
+            className="h-full w-full object-contain"
+            loading="lazy"
+          />
+        </div>
+      )}
       {(word.category || hasAudio) && (
         <div className="flex items-start justify-between gap-2">
           {word.category ? (

@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button"
 import { WordDetailSkeleton } from "@/components/skeletons"
 import { useOnlineStatus } from "@/hooks/use-online-status"
 import { useSuggestedWords } from "@/hooks/use-suggested-words"
+import { PreviewAudioButton } from "@/components/preview-audio-button"
 
 // ─── Hydration-safe mount guard ─────────────────────────────────────────────
 
@@ -310,9 +311,12 @@ export function SuggestedWordsCarousel({ onWordSelect }: SuggestedWordsCarouselP
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-secondary" />
-            <CardTitle className="font-serif text-base font-semibold text-primary">
-              Palabras sugeridas
-            </CardTitle>
+            <div>
+              <CardTitle className="font-serif text-base font-semibold text-primary">
+                Palabras sugeridas
+              </CardTitle>
+              <p className="text-xs text-muted-foreground">Las más buscadas por la comunidad</p>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             {isFromCache && (
@@ -369,17 +373,24 @@ export function SuggestedWordsCarousel({ onWordSelect }: SuggestedWordsCarouselP
                 >
                   <CardContent className="pt-4">
                     {/* Illustration */}
-                    <div className="mb-3 aspect-video w-full overflow-hidden rounded-lg bg-surface-container-highest flex items-center justify-center">
+                    <div className="relative mb-3 aspect-video w-full overflow-hidden rounded-lg bg-surface-container-highest flex items-center justify-center">
                       {word.illustrationUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={word.illustrationUrl}
                           alt={word.spanish}
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-contain"
+                          loading="lazy"
                         />
                       ) : (
                         <BookOpen className="h-8 w-8 text-primary/60" />
                       )}
+                      {/* Escuchar sin abrir la ficha */}
+                      <PreviewAudioButton
+                        src={word.audioUrl}
+                        label={word.nasaYuwe}
+                        className="absolute bottom-2 right-2"
+                      />
                     </div>
 
                     {/* Spanish word */}
