@@ -25,6 +25,7 @@ export interface CachedWordOfDay {
     nasaYuwe: string
     pronunciation: string | null
     audioUrl: string | null
+    illustrationUrl?: string | null
     culturalContext: string | null
     category: string | null
     examples: Array<{ spanish: string; nasaYuwe: string }> | null
@@ -459,6 +460,8 @@ export interface FeaturedWordSnapshot {
   category: string | null
   culturalContext: string | null
   audioUrl: string | null
+  illustrationUrl?: string | null
+  favoriteCount?: number
 }
 
 export interface FeaturedWordsSnapshot {

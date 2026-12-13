@@ -33,6 +33,8 @@ interface FeaturedWord {
   category: string | null;
   culturalContext: string | null;
   audioUrl: string | null;
+  illustrationUrl?: string | null;
+  favoriteCount?: number;
 }
 
 type TabType = "featured" | "explore";
@@ -311,7 +313,7 @@ function DiccionarioContent() {
                   Palabras Destacadas
                 </h2>
                 <p className="mt-2 text-sm sm:text-base text-muted-foreground">
-                  Descubre algunas de las palabras fundamentales del Nasa Yuwe
+                  Las palabras que más ha guardado la comunidad en sus favoritos
                 </p>
               </div>
 

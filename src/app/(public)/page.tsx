@@ -14,8 +14,9 @@ import { InstallBanner } from "@/components/pwa/install-banner";
 import { InstallSectionLazy } from "@/components/pwa/install-section-lazy";
 import { DownloadBanner } from "@/components/download-banner"
 import { Reveal } from "@/components/reveal";
-import { SuggestedWordsCarousel } from "@/components/suggested-words-carousel";
+import { WordOfDayCard } from "@/components/word-of-day-card";
 import { WordDetailCard } from "@/components/word-detail-card";
+import { useHomeRedirect } from "@/hooks/use-home-redirect";
 
 /** Los 3 módulos de la plataforma: se eligen desde el hero. */
 const MODULES = [
@@ -35,6 +36,8 @@ const MODULES = [
 ] as const;
 
 function HomeContent() {
+  // Con sesión iniciada, entrar al sitio lleva directo al diccionario.
+  useHomeRedirect();
   const [selectedWordId, setSelectedWordId] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
 
@@ -143,11 +146,12 @@ function HomeContent() {
           <DownloadBanner />
         </Reveal>
 
-        {/* Palabras sugeridas — zona territorio lavado */}
+        {/* Palabra del Día — zona territorio lavado. El carrusel de
+            palabras sugeridas (más buscadas) vive en /diccionario. */}
         <section className="bg-secondary-container/40">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10">
+          <div className="mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-10">
             <Reveal>
-              <SuggestedWordsCarousel onWordSelect={handleWordSelect} />
+              <WordOfDayCard onWordSelect={handleWordSelect} />
             </Reveal>
           </div>
         </section>
