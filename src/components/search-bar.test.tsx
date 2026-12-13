@@ -1,4 +1,4 @@
-import { vi, describe, it, expect, beforeEach } from "vitest"
+import { vi, describe, it, expect, beforeEach, afterEach } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
@@ -194,6 +194,62 @@ describe("SearchBar", () => {
     await user.click(item)
 
     expect(onWordSelect).toHaveBeenCalledWith("1")
+  })
+})
+
+describe("SearchBar — autofocus (falla 1)", () => {
+  const originalMatchMedia = window.matchMedia
+
+  function mockPointer(coarse: boolean) {
+    window.matchMedia = ((query: string) => ({
+      matches: query === "(pointer: coarse)" ? coarse : false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    global.fetch = vi.fn()
+    vi.mocked(useOnlineStatus).mockReturnValue(true)
+    mockDB()
+  })
+
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia
+  })
+
+  it("enfoca el campo al montar con autoFocus en puntero fino", () => {
+    mockPointer(false)
+    render(<SearchBar autoFocus />)
+    expect(document.activeElement).toBe(screen.getByRole("combobox"))
+  })
+
+  it("no enfoca sin la prop autoFocus", () => {
+    mockPointer(false)
+    render(<SearchBar />)
+    expect(document.activeElement).not.toBe(screen.getByRole("combobox"))
+  })
+
+  it("no enfoca en pantallas táctiles (no abre el teclado)", () => {
+    mockPointer(true)
+    render(<SearchBar autoFocus />)
+    expect(document.activeElement).not.toBe(screen.getByRole("combobox"))
+  })
+
+  it("no roba el foco si otro campo ya está enfocado", () => {
+    mockPointer(false)
+    const other = document.createElement("input")
+    document.body.appendChild(other)
+    other.focus()
+    render(<SearchBar autoFocus />)
+    expect(document.activeElement).toBe(other)
+    other.remove()
   })
 })
 

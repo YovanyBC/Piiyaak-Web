@@ -225,9 +225,20 @@ interface SearchBarProps {
   variant?: "hero" | "hero-light" | "hero-panel" | "inline";
   /** Callback when a word is selected — used by parent components */
   onWordSelect?: (wordId: string) => void;
+  /**
+   * Enfoca el campo al montar (falla 1: al entrar al diccionario se puede
+   * escribir de inmediato). Solo en dispositivos con puntero fino: en
+   * pantallas táctiles abriría el teclado y taparía la página sin que la
+   * persona lo pidiera. No roba el foco si ya hay otro campo enfocado.
+   */
+  autoFocus?: boolean;
 }
 
-export function SearchBar({ variant = "inline", onWordSelect }: SearchBarProps) {
+export function SearchBar({
+  variant = "inline",
+  onWordSelect,
+  autoFocus = false,
+}: SearchBarProps) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -282,6 +293,28 @@ export function SearchBar({ variant = "inline", onWordSelect }: SearchBarProps) 
     () => groups.flatMap((g) => g.items),
     [groups]
   );
+
+  // Autofocus al montar (solo puntero fino; ver prop `autoFocus`).
+  useEffect(() => {
+    if (!autoFocus) return;
+    const input = inputRef.current;
+    if (!input) return;
+    const coarse =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(pointer: coarse)").matches;
+    if (coarse) return;
+    const active = document.activeElement;
+    const otherFieldFocused =
+      active instanceof HTMLElement &&
+      active !== document.body &&
+      active !== input &&
+      (active.tagName === "INPUT" ||
+        active.tagName === "TEXTAREA" ||
+        active.isContentEditable);
+    if (otherFieldFocused) return;
+    input.focus({ preventScroll: true });
+    // Solo al montar: no volver a enfocar en cada render.
+  }, []);
 
   // Check local DB readiness on mount and when going offline
   useEffect(() => {

@@ -240,7 +240,7 @@ function DiccionarioContent() {
                   relative z-30: el dropdown de resultados (z-50 interno, confinado
                   por el backdrop-blur) pinta sobre el copy de bienvenida. */}
               <div className="relative z-30 order-1 mx-auto w-full max-w-xl rounded-2xl border border-crema/25 bg-territorio/50 p-4 sm:p-5 backdrop-blur-md shadow-2xl lg:order-2">
-                <SearchBar variant="hero-panel" onWordSelect={handleWordSelect} />
+                <SearchBar variant="hero-panel" onWordSelect={handleWordSelect} autoFocus />
               </div>
               {/* Copy de bienvenida: segundo en el DOM, a la izquierda en lg */}
               <div className="order-2 text-center lg:text-left lg:order-1">
