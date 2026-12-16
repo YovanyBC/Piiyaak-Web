@@ -39,12 +39,13 @@ describe("claveBusqueda", () => {
 })
 
 describe("marcasAjenas", () => {
-  it("no señala tilde ni cedilla (alfabeto unificado)", () => {
+  it("no señala tilde, diéresis (las dos marcan nasal en el proyecto) ni cedilla", () => {
     expect(marcasAjenas("Çũ'x")).toEqual([])
+    expect(marcasAjenas("Üsë")).toEqual([])
   })
-  it("señala diéresis y acentos agudos", () => {
-    expect(marcasAjenas("Üsë")).toEqual(["̈"])
-    expect(marcasAjenas("pá")).toEqual(["́"])
+  it("señala acentos agudos y otros diacríticos", () => {
+    expect(marcasAjenas("pá")).toEqual(["\u0301"])
+    expect(marcasAjenas("Å")).toEqual(["\u030A"])
   })
 })
 
