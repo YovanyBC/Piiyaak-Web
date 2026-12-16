@@ -73,5 +73,18 @@ export function validarAjustes(
   }
 }
 
-/** Alfabeto que corresponde a una forma según las marcas que usa. */
-export const alfabetoDe = (forma: string) => (marcasAjenas(forma).length ? "por_revisar" : "unificado")
+/** Territorios cuya variante marca la vocal nasal con tilde (ã ẽ ĩ ũ). */
+export const NASAL_CON_TILDE = new Set(["wila"])
+
+/**
+ * Alfabeto de una forma según sus marcas y su territorio. En Wila la nasal
+ * va con tilde; la diéresis es de otros territorios, así que una forma de
+ * Wila con diéresis queda para revisión (¿es de otro territorio?).
+ */
+export function alfabetoDe(forma: string, territorioId?: string | null): string {
+  if (marcasAjenas(forma).length) return "por_revisar"
+  if (territorioId && NASAL_CON_TILDE.has(territorioId) && forma.normalize("NFD").includes("\u0308")) {
+    return "por_revisar"
+  }
+  return "unificado"
+}

@@ -48,6 +48,8 @@ describe("C2 — volumen de tombstones DELETE por encima del viejo tope 5000", (
       action: "DELETE",
       entity: "DictionaryWord",
       entityId: `${PREFIX}${i}`,
+      // El sync solo expone tombstones de palabras que estaban publicadas.
+      changes: JSON.stringify({ deleted: { status: "PUBLISHED" } }),
     }));
     try {
       const batch = await testDb().auditLog.createMany({ data: rows });

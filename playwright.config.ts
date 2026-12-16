@@ -45,6 +45,10 @@ export default defineConfig({
     {
       name: "screenplay-public",
       testMatch: /publico\.screenplay\.spec\.ts/,
+      // Sin service worker: si se registra, sus peticiones no pasan por
+      // page.route y los juegos toman palabras reales en vez del juego fijo
+      // (fallo intermitente de «completar resuelve la palabra actual»).
+      use: { serviceWorkers: "block" },
     },
     {
       name: "screenplay-user",

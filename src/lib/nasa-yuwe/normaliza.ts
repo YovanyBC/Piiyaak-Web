@@ -18,9 +18,8 @@ const VARIANTES_GLOTAL = /[’‘´`ʼʹ′＇]/g
 
 /**
  * Marcas combinantes que aparecen en el Nasa Yuwe escrito del proyecto:
- * tilde y diéresis (las dos se usan para vocal nasal: la ficha «Vocales
- * nasales» enseña «ä ë ï ü», y otras fichas usan «ã ũ») y cedilla. Cuál de
- * las dos marcas de nasal se adopta es una decisión de la comunidad.
+ * tilde (vocal nasal en la variante de Wila: ã ẽ ĩ ũ), diéresis (vocal nasal
+ * en otros territorios: ä ë ï ü) y cedilla.
  */
 const MARCAS_PROPIAS = new Set(["\u0303", "\u0308", "\u0327"])
 

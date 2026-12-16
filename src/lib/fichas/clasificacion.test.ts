@@ -52,9 +52,10 @@ describe("validarAjustes", () => {
 })
 
 describe("alfabetoDe", () => {
-  it("tilde y diéresis (vocal nasal) son del proyecto; otros diacríticos se revisan", () => {
-    expect(alfabetoDe("Üus")).toBe("unificado")
-    expect(alfabetoDe("Kũ'")).toBe("unificado")
-    expect(alfabetoDe("Å©u")).toBe("por_revisar")
+  it("en Wila la nasal va con tilde; la diéresis (otros territorios) se revisa", () => {
+    expect(alfabetoDe("Kũ'", "wila")).toBe("unificado")
+    expect(alfabetoDe("Üus", "wila")).toBe("por_revisar")
+    expect(alfabetoDe("Üus", "toribio")).toBe("unificado")
+    expect(alfabetoDe("Å©u", "toribio")).toBe("por_revisar")
   })
 })

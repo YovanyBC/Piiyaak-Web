@@ -102,15 +102,15 @@ export async function POST(req: Request) {
       resultado.temasViejosBorrados = sobran.length
     }
 
-    // 3) Alfabeto: recalcula con las reglas vigentes (la diéresis marca nasal).
+    // 3) Alfabeto: en Wila la nasal va con tilde; la diéresis es de otros territorios.
     if (ajustes.recalcularAlfabeto) {
-      const escrituras = await db.escritura.findMany({ select: { id: true, fichaId: true, forma: true, alfabeto: true } })
+      const escrituras = await db.escritura.findMany({ select: { id: true, fichaId: true, forma: true, alfabeto: true, territorioId: true } })
       let n = 0
       for (const e of escrituras) {
-        const nuevo = alfabetoDe(e.forma)
+        const nuevo = alfabetoDe(e.forma, e.territorioId)
         if (nuevo === e.alfabeto) continue
         await db.escritura.update({ where: { id: e.id }, data: { alfabeto: nuevo } })
-        anota(e.fichaId, "alfabeto", e.alfabeto, nuevo, "la diéresis marca vocal nasal en el proyecto")
+        anota(e.fichaId, "alfabeto", e.alfabeto, nuevo, "en Wila la nasal va con tilde; la diéresis es de otros territorios")
         n++
       }
       resultado.alfabetoCorregido = n

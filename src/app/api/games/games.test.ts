@@ -3,6 +3,8 @@ import { vi, describe, it, expect, beforeEach } from "vitest"
 vi.mock("@/lib/db", () => ({
   db: {
     $queryRawUnsafe: vi.fn(),
+    // requireAuth revalida el rol contra la BD (token JWT stale).
+    user: { findUnique: vi.fn(async () => ({ role: "user" })) },
     userGameSession: {
       findUnique: vi.fn(),
       create: vi.fn(),
