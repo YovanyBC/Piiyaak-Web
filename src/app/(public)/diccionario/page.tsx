@@ -211,7 +211,7 @@ function DiccionarioContent() {
             primero en el DOM junto al navbar. */}
         <section data-hero className="relative isolate overflow-hidden bg-background pb-10 sm:pb-14 pt-16 sm:pt-20 min-h-svh flex flex-col">
           <Image
-            src="/banner2.jpg"
+            src="/banner2.webp"
             alt=""
             fill
             sizes="100vw"

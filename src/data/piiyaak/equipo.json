@@ -1,0 +1,73 @@
+{
+  "equipo": [
+    {
+      "nombre": "Yovany Baicue",
+      "pueblo": "Nasa",
+      "rol": "Fundador de Grupo YBC · Voz de Wila · Contenido lingüístico",
+      "foto": "/media/fotos/foto_yovany_sq.webp",
+      "posicion_foto": "center 25%"
+    },
+    {
+      "nombre": "Üus Peña",
+      "pueblo": "Nasa",
+      "rol": "Ilustración",
+      "foto": "/media/fotos/foto_uus.webp",
+      "posicion_foto": "center 30%"
+    },
+    {
+      "nombre": "Mateo Salamanca",
+      "pueblo": "Yanakuna",
+      "rol": "Cogestor y dinamizador de PIIYAAK",
+      "foto": "/media/fotos/foto_mateo.webp",
+      "posicion_foto": "60% 30%",
+      "rol_largo": "Acompaña el proceso desde el componente tecnológico, cursos y talleres, seguimiento a la plataforma y la chirimía en las actividades de PIIYAAK"
+    },
+    {
+      "nombre": "Yulied Mena",
+      "pueblo": "Pastos",
+      "rol": "Comunicaciones, fotografía y video",
+      "foto": "/media/fotos/foto_yulied.webp",
+      "posicion_foto": "center 20%"
+    },
+    {
+      "nombre": "Milena García",
+      "pueblo": "Wayuu",
+      "rol": "Comunicaciones, fotografía y video",
+      "foto": "/media/fotos/foto_milena.webp",
+      "posicion_foto": "center 20%"
+    },
+    {
+      "nombre": "Adriana Puni",
+      "pueblo": null,
+      "rol": "Voz de Caldono",
+      "foto": null,
+      "avatar": "/media/sxita/sxita_escuchando.webp",
+      "estado_interno": "por confirmar"
+    }
+  ],
+  "aliados": [
+    {
+      "nombre": "Grupo YBC",
+      "logo": "/media/marca/grupo_ybc.webp"
+    },
+    {
+      "nombre": "Saberes YBC",
+      "logo": "/media/marca/saberes_ybc.webp"
+    }
+  ],
+  "fotografia": "Todas las fotografías son propias de Grupo YBC y PIIYAAK (Fotokwe).",
+  "ilustracion": [
+    {
+      "autor": "Üus Peña",
+      "aporte": "Dibujo original (lineart); coloreado y vectorizado por PIIYAAK"
+    },
+    {
+      "autor": "Yovany Baicue",
+      "aporte": "Personaje Sxita (obra original) y sus 14 poses"
+    },
+    {
+      "autor": "PIIYAAK",
+      "aporte": "Ilustraciones generadas con IA para el proyecto"
+    }
+  ]
+}

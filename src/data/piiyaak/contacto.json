@@ -1,0 +1,33 @@
+{
+  "correo": "grupoybc@gmail.com",
+  "whatsapp": {
+    "numero": "573107327591",
+    "mostrar": "310 732 7591",
+    "enlace": "https://wa.me/573107327591"
+  },
+  "donacion": {
+    "medios": [
+      {
+        "nombre": "Nequi",
+        "mostrar": "310 732 7591",
+        "valor": "3107327591"
+      },
+      {
+        "nombre": "Daviplata",
+        "mostrar": "310 732 7591",
+        "valor": "3107327591"
+      },
+      {
+        "nombre": "Llave Bre-B",
+        "mostrar": "@3107327591",
+        "valor": "@3107327591"
+      },
+      {
+        "nombre": "Bancolombia · Ahorros",
+        "mostrar": "37787777440",
+        "valor": "37787777440"
+      }
+    ],
+    "nota": "El sitio no recoge datos de pago; solo muestra los números con botón de copiar."
+  }
+}

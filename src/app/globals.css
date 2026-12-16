@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "../styles/piiyaak/tokens.css";
 
 /* Piso tipográfico para micro-textos: captions, labels de badge y metadatos.
    Antes vivían en text-[9px] / text-[10px] / text-[11px] (58 sitios en 25

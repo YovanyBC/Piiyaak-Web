@@ -1,0 +1,148 @@
+{
+  "territorios": {
+    "wila": {
+      "nombre": "Wila (Kwẽe Zi'j)",
+      "corto": "Wila",
+      "voz": "Yovany Baicue"
+    },
+    "toribio": {
+      "nombre": "Toribío",
+      "corto": "Toribío"
+    },
+    "caldono": {
+      "nombre": "Caldono",
+      "corto": "Caldono",
+      "voz": "Adriana Puni"
+    },
+    "tierradentro": {
+      "nombre": "Tierradentro (Páez e Inzá)",
+      "corto": "Tierradentro"
+    },
+    "llanobuco": {
+      "nombre": "Llano Buco (Bukh Ukwe)",
+      "corto": "Llano Buco"
+    },
+    "natala": {
+      "nombre": "Natalá",
+      "corto": "Natalá"
+    },
+    "paila": {
+      "nombre": "La Paila – Naya",
+      "corto": "La Paila – Naya"
+    },
+    "nd": {
+      "nombre": "Territorio sin identificar",
+      "corto": "Sin identificar"
+    }
+  },
+  "cercanos": {
+    "wila": [
+      "toribio",
+      "llanobuco",
+      "tierradentro",
+      "natala",
+      "paila",
+      "caldono",
+      "nd"
+    ],
+    "toribio": [
+      "wila",
+      "llanobuco",
+      "tierradentro",
+      "natala",
+      "paila",
+      "caldono",
+      "nd"
+    ],
+    "llanobuco": [
+      "wila",
+      "toribio",
+      "tierradentro",
+      "natala",
+      "paila",
+      "caldono",
+      "nd"
+    ],
+    "tierradentro": [
+      "natala",
+      "wila",
+      "toribio",
+      "llanobuco",
+      "paila",
+      "caldono",
+      "nd"
+    ],
+    "natala": [
+      "tierradentro",
+      "wila",
+      "toribio",
+      "llanobuco",
+      "paila",
+      "caldono",
+      "nd"
+    ],
+    "paila": [
+      "tierradentro",
+      "natala",
+      "wila",
+      "toribio",
+      "llanobuco",
+      "caldono",
+      "nd"
+    ],
+    "caldono": [
+      "tierradentro",
+      "natala",
+      "paila",
+      "toribio",
+      "wila",
+      "llanobuco",
+      "nd"
+    ]
+  },
+  "lugares": {
+    "wila": {
+      "nombre": "Kwẽe Zi'j Txiwe",
+      "sub": "Páez, Cauca"
+    },
+    "caldono": {
+      "nombre": "Caldono",
+      "sub": "Caldono, Cauca"
+    },
+    "toribio": {
+      "nombre": "Vxuu Beh Kiwe",
+      "sub": "Toribío, Cauca"
+    },
+    "tierradentro": {
+      "nombre": "Tierradentro",
+      "sub": "Páez e Inzá, Cauca"
+    },
+    "llanobuco": {
+      "nombre": "Llano Buco (Bukh Ukwe)",
+      "sub": "Nátaga, Huila"
+    },
+    "natala": {
+      "nombre": "Natalá"
+    },
+    "paila": {
+      "nombre": "La Paila – Naya"
+    }
+  },
+  "nota": "Las diferencias entre territorios son internas hasta que las comunidades las validen. No publicar asignaciones de formas a territorios no confirmadas.",
+  "cercanos_nota": "Orden provisional usado por el prototipo: si un territorio no tiene forma, se muestra la del primero de la lista que la tenga, con aviso.",
+  "titulo_diccionario": {
+    "wila": {
+      "nasa": "Kwe'w yuwe fxi'nxi tus'nas",
+      "es": "Diccionario de la lengua del pueblo Nasa",
+      "provisional": true
+    },
+    "toribio": {
+      "nasa": "Ju'gthëwe'sx Pthüusenxi Yuwe ya'ja",
+      "es": "Diccionario de la lengua del pueblo Nasa"
+    },
+    "_por_defecto": {
+      "es": "Diccionario Nasa Yuwe"
+    },
+    "_nota": "No mostrar traducción literal del título. Agregar el de cada territorio cuando el equipo lo confirme."
+  }
+}
