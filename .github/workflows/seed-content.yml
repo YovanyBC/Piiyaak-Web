@@ -79,6 +79,26 @@ jobs:
           done
           exit "$missing"
 
+      - name: Forzar IPv4 hacia la API (los runners de GitHub no tienen IPv6)
+        # piiyaak.com publica registros AAAA (IPv6). Los runners de GitHub no
+        # tienen salida IPv6 y bun no cae a IPv4: falla con ECONNREFUSED al
+        # leer /api/sync/version. Fijamos la IPv4 del host en /etc/hosts.
+        env:
+          SEED_API_BASE: ${{ vars.SEED_API_BASE }}
+        run: |
+          set -euo pipefail
+          api_base="${SEED_API_BASE:-https://piiyaak.com}"
+          host="$(printf '%s' "$api_base" | sed -E 's#^https?://([^/:]+).*#\1#')"
+          ip4="$(getent ahostsv4 "$host" | awk 'NR==1{print $1}')"
+          if [ -z "$ip4" ]; then
+            echo "::error::no se pudo resolver la IPv4 de $host"
+            exit 1
+          fi
+          echo "IPv4 de $host: $ip4"
+          echo "$ip4 $host" | sudo tee -a /etc/hosts > /dev/null
+          code="$(curl -4 -sS -o /dev/null -w '%{http_code}' --max-time 30 "https://$host/api/sync/version" || true)"
+          echo "GET /api/sync/version por IPv4 → HTTP $code"
+
       # Paso 4 — generar. El script imprime líneas `METRIC <clave>=<valor>`
       # (words, courses, modules, lessons, mediaFiles, bytes_total,
       # bytes_audio, bytes_image); el step las publica en el job summary.
