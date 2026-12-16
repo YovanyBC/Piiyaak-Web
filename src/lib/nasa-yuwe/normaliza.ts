@@ -38,8 +38,8 @@ export function claveBusqueda(texto: string): string {
 }
 
 /**
- * Marcas de diacríticos que NO son del alfabeto unificado (diéresis, acentos
- * agudos…). Sirve para señalar formas que pueden venir de otro alfabeto o
+ * Marcas de diacríticos que no usa el Nasa Yuwe del proyecto (acentos agudos,
+ * restos de texto dañado…). Sirve para señalar formas que pueden venir de otro alfabeto o
  * tener un error; no corrige nada.
  */
 export function marcasAjenas(texto: string): string[] {

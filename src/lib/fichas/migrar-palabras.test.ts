@@ -99,8 +99,8 @@ describe("planificarMigracion", () => {
   })
 
   it("señala letras de otro alfabeto sin corregirlas", () => {
-    const plan = planificarMigracion([palabra({ nasaYuwe: "Üus", spanish: "X" })], [], BASE)
-    expect(plan.escrituras[0]!.forma).toBe("Üus")
+    const plan = planificarMigracion([palabra({ nasaYuwe: "Púus", spanish: "X" })], [], BASE)
+    expect(plan.escrituras[0]!.forma).toBe("Púus")
     expect(plan.escrituras[0]!.alfabeto).toBe("por_revisar")
     expect(plan.casos.some((c) => c.tipo === "ALFABETO")).toBe(true)
   })
