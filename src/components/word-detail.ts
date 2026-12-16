@@ -22,6 +22,8 @@ export const CATEGORY_LABELS: Record<string, string> = {
   preposicion: "Preposición",
   conjuncion: "Conjunción",
   interjeccion: "Interjección",
+  expresion: "Expresión",
+  frase: "Frase",
 };
 
 /**

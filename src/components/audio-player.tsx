@@ -175,9 +175,6 @@ function AudioPlayerInner({ src, wordLabel, isCached }: { src: string; wordLabel
 
       {/* Label + Offline indicator */}
       <div className="flex items-center gap-2 pl-1">
-        <p className="text-xs text-muted-foreground">
-          Pronunciación en Nasa Yuwe: <span className="font-medium text-foreground">{wordLabel}</span>
-        </p>
         {isCached && (
           <Badge variant="secondary" className="h-5 gap-1 text-2xs px-1.5 bg-primary/10 text-primary border-primary/20">
             <CloudOff className="h-3 w-3" />

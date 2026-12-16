@@ -59,7 +59,7 @@ describe("WordOfDayCard", () => {
     expect(await screen.findByText("Sol")).toBeDefined()
     expect(screen.getByText("atek")).toBeDefined()
     expect(screen.queryByText("[a-tek]")).toBeNull()
-    expect(screen.getByText("naturaleza")).toBeDefined()
+    expect(screen.getByText("Naturaleza")).toBeDefined()
     // Título en Nasa Yuwe; toda la tarjeta abre la ficha (sin enlace "Ver ficha").
     expect(screen.getByRole("heading", { name: "atek" }).getAttribute("lang")).toBe("pbb")
     expect(screen.getByRole("button", { name: /ver ficha de atek/i })).toBeDefined()
