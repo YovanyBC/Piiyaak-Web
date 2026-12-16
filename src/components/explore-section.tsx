@@ -2,7 +2,6 @@
 
 import {
   BookOpen,
-  Volume2,
   CloudOff,
   Download,
   List,
@@ -371,12 +370,6 @@ export function ExploreSection({ onWordSelect }: ExploreSectionProps) {
                               </span>
                             </div>
                             <div className="flex items-center gap-2 mt-0.5">
-                              {word.pronunciation && (
-                                <span className="flex items-center gap-0.5 text-2xs text-muted-foreground">
-                                  <Volume2 className="h-2.5 w-2.5" />
-                                  [{word.pronunciation}]
-                                </span>
-                              )}
                               {word.category && (
                                 <div className="flex flex-wrap gap-1">
                                   {parseCategories(word.category).map((cat) => (

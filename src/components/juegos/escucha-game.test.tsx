@@ -274,8 +274,8 @@ describe("escucha: escuchar y elegir en español [Fase 4]", () => {
         expect(screen.getByText(w.nasaYuwe)).toBeDefined()
         expect(screen.getByText(w.spanish)).toBeDefined()
       }
-      // La pronunciación solo aparece cuando existe
-      expect(screen.getByText("[pro0]")).toBeDefined()
+      // Sin pronunciación fonética entre corchetes (Entrega 1)
+      expect(screen.queryByText("[pro0]")).toBeNull()
       expect(screen.queryByText("[pro1]")).toBeNull()
   })
 

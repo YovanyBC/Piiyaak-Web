@@ -3,7 +3,6 @@
 import {
   Heart,
   Clock,
-  Volume2,
   Trash2,
   LogIn,
 } from "lucide-react";
@@ -146,12 +145,6 @@ export function PanelContent({
                     <p className="text-sm font-medium text-foreground">
                       {fav.word.spanish}
                     </p>
-                    {fav.word.pronunciation && (
-                      <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                        <Volume2 className="h-3 w-3" />
-                        [{fav.word.pronunciation}]
-                      </p>
-                    )}
                     <p className="mt-2 text-2xs text-muted-foreground">
                       Guardada el{" "}
                       {new Date(fav.createdAt).toLocaleDateString("es-CO", {
@@ -231,12 +224,6 @@ export function PanelContent({
                           <p className="text-sm font-medium text-foreground">
                             {item.word.spanish}
                           </p>
-                          {item.word.pronunciation && (
-                            <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                              <Volume2 className="h-3 w-3" />
-                              [{item.word.pronunciation}]
-                            </p>
-                          )}
                           <p className="mt-2 text-2xs text-muted-foreground">
                             Consultada a las{" "}
                             {new Date(item.createdAt).toLocaleTimeString(

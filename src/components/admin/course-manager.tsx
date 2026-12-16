@@ -1195,9 +1195,9 @@ function CourseManagerInner({ canDelete = false }: { canDelete?: boolean }) {
       <AlertDialog open={guard !== null} onOpenChange={(v) => !v && !savingCourse && setGuard(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Tenés cambios sin guardar?</AlertDialogTitle>
+            <AlertDialogTitle>¿Tienes cambios sin guardar?</AlertDialogTitle>
             <AlertDialogDescription>
-              Guardá tus cambios en este curso antes de continuar o se perderán.
+              Guarda tus cambios en este curso antes de continuar o se perderán.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2">

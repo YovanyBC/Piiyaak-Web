@@ -1,0 +1,77 @@
+/* PIIYAAK · componentes nuevos (requiere tokens.css)
+   Copiados del prototipo y limpiados. Rutas de imágenes relativas a /public/media. */
+
+/* 1. Chumbe: franja tejida que separa secciones.
+   Uso: debajo de la portada, encima del pie, en la pantalla de transición. Nunca detrás de texto. */
+.chumbe {
+  height: 26px;
+  background: url(/media/identidad/chumbe.webp) repeat-x left center / auto 26px;
+}
+
+/* 2. Botón de lugar (territorio). Variante 1: borde de tejido dorado. Variante 2 (.v2): base verde con hojas. */
+.lugar {
+  display: inline-flex; align-items: stretch; gap: 18px; position: relative;
+  margin-top: 16px; padding: 12px 22px 18px 16px; border-radius: var(--radio-l);
+  color: var(--verde); background-color: var(--crema);
+  box-shadow: inset 0 -8px 0 var(--amarillo);
+}
+.lugar .pin { flex: none; width: 30px; align-self: center; }
+.lugar .l1 { font-size: 13px; line-height: 1.1; }
+.lugar .l2 { font: 700 22px/1.1 var(--font-texto); white-space: nowrap; }
+.lugar .l3 { font-size: 14px; line-height: 1.2; }
+.lugar .sep { width: 1px; background: #173F3555; }
+.lugar.v2 { box-shadow: inset 0 -10px 0 var(--verde); }
+.lugar.v2 .hoja { position: absolute; bottom: -14px; height: 84px; pointer-events: none; }
+.lugar.v2 .hoja.izq { left: -30px; transform: rotate(-20deg); }
+.lugar.v2 .hoja.der { right: -26px; transform: rotate(12deg); }
+@media (max-width: 560px) {
+  .lugar { gap: 10px; padding: 10px 14px 16px 10px; flex-wrap: wrap; }
+  .lugar .l2 { font-size: 18px; }
+  .lugar .sep { display: none; }
+  .lugar.v2 .hoja { height: 60px; }
+}
+
+/* 3. Transición «Ahora continuamos con …». Sigue el tema (claro u oscuro), se superpone translúcida
+   y aparece/desaparece con fundido. Solo al pasar de una lección, tema o relato a un juego. */
+.transicion { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; text-align: center;
+  cursor: pointer; background: color-mix(in srgb, var(--fondo-tema) 88%, transparent); backdrop-filter: blur(6px);
+  opacity: 0; transition: opacity .3s ease; }
+.transicion.visible { opacity: 1; }
+.transicion .contenido { position: relative; padding: 22px 34px; border-radius: 28px; background: var(--tarjeta-tema);
+  border: 1px solid var(--linea); box-shadow: 0 18px 50px #0004; }
+.transicion .t1 { font-size: clamp(18px, 3vw, 28px); color: var(--tinta-tema); }
+.transicion .t2 { display: inline-block; margin-top: 6px; padding: 8px 32px 14px; border-radius: var(--radio-pildora);
+  background: var(--acento-tema); color: var(--fondo-tema); font: 800 clamp(36px, 7vw, 72px)/1 var(--font-texto); }
+.transicion .hoja { position: absolute; height: clamp(70px, 12vw, 130px); }
+.transicion .chumbe { position: absolute; left: 0; right: 0; bottom: -34px; }
+@media (prefers-reduced-motion: reduce) { .transicion { transition: none; } }
+/* Variables de tema (claro / oscuro) */
+:root { --fondo-tema: #F5F0E6; --tarjeta-tema: #ECE2CC; --tinta-tema: #1d2b26; --acento-tema: #173F35; }
+@media (prefers-color-scheme: dark) { :root { --fondo-tema: #0f1d19; --tarjeta-tema: #18302a; --tinta-tema: #ece5d6; --acento-tema: #D7AE55; } }
+
+/* 3b. Íconos del menú (motivos del chumbe). Usar los SVG de 06_recursos/iconos; en el menú, la versión _claro. */
+nav a { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 640px) { nav a { flex-direction: column; gap: 2px; font-size: 12px; } }
+
+/* 4. Ejemplo palabra por palabra. */
+.piezas { display: inline-flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; }
+.pieza { font: 600 20px/1.35 var(--font-titulo); background: none; border: 0; padding: 0 2px;
+  border-bottom: 2px dotted var(--verde-2); border-radius: 4px; cursor: pointer; }
+.pieza:hover { background: var(--tarjeta-2); }
+.pieza.sin-audio { border-bottom-style: dashed; border-color: var(--linea); }
+.pieza.sin-ficha { border: 0; color: var(--tenue); cursor: default; }
+.pieza.sonando { background: var(--amarillo); color: var(--tinta); }
+
+/* 5. Equipo (tarjetas cuadradas). */
+.equipo { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 16px; }
+.equipo .persona { border-radius: var(--radio-m); background: var(--tarjeta); border: 1px solid var(--linea); overflow: hidden; }
+.equipo img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
+.equipo .texto { padding: 14px 16px; }
+
+/* 6. Apoya PIIYAAK. */
+.apoyo { background: var(--marca); color: var(--crema); border-radius: var(--radio-l); padding: 34px; }
+.apoyo .opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.apoyo .opcion { background: #ffffff10; border: 1px solid #ffffff26; border-radius: 14px; padding: 18px;
+  display: flex; flex-direction: column; gap: 8px; }
+.apoyo .opcion b { color: var(--beige); }
+.apoyo .pago div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed #ffffff2a; }

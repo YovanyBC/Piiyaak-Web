@@ -63,7 +63,7 @@ describe("LessonEditor", () => {
 
   it("sin bloques muestra el estado vacío con plantillas", () => {
     render(<LessonEditor lessonId="l1" initialTitle="T" initialBlocks={[]} />)
-    expect(screen.getByText(/Empezá desde una plantilla/i)).toBeDefined()
+    expect(screen.getByText(/Empieza desde una plantilla/i)).toBeDefined()
     expect(screen.getByTestId("plantilla-texto")).toBeDefined()
   })
 

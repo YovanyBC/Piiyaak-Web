@@ -1,0 +1,30 @@
+/* PIIYAAK · tokens de diseño
+   Paleta tomada del logo (marca) y de las propuestas de chumbe y botones de lugar. */
+:root {
+  /* Marca (logo) */
+  --marca: #19221a;        /* fondo de cabecera, pie y barra inferior en celular */
+  --beige: #c4ac82;        /* acentos sobre fondo oscuro, botón principal del Inicio */
+
+  /* Chumbe y botones de lugar (coinciden con la paleta del sitio) */
+  --verde: #173F35;        /* títulos, botones primarios, píldora de transición */
+  --verde-2: #496B55;      /* subrayados, barras de progreso */
+  --amarillo: #D7AE55;     /* foco, chumbe, borde del botón de territorio */
+  --terracota: #B96F4A;    /* pin de lugar, avisos suaves */
+  --crema: #F5F0E6;        /* fondo general */
+  --tarjeta: #ECE2CC;
+  --tarjeta-2: #E4D7BA;
+  --linea: #d8cbb0;
+  --tinta: #1d2b26;
+  --tenue: #5d6b64;
+
+  /* Tipografía */
+  --font-texto: Inter, system-ui, sans-serif;
+  --font-titulo: Inter, system-ui, sans-serif; /* títulos en Inter 700/800, como la palabra PIIYAAK del logo */
+
+  /* Forma */
+  --radio-s: 10px;
+  --radio-m: 16px;
+  --radio-l: 22px;
+  --radio-pildora: 999px;
+  --toque-min: 44px;       /* alto mínimo de botones táctiles */
+}

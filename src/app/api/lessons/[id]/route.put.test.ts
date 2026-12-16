@@ -107,7 +107,7 @@ describe("PUT /api/lessons/[id] — edge/adversarial", () => {
     const res = await PUT(req, { params: Promise.resolve({ id: "l1" }) })
     expect(res.status).toBe(400)
     const data = await res.json()
-    expect(data.errors).toContain("content: no puede ser null; para vaciar la lección usá blocks: []")
+    expect(data.errors).toContain("content: no puede ser null; para vaciar la lección usa blocks: []")
   })
 
   it("400 si content inválido (más de maxBlocks)", async () => {

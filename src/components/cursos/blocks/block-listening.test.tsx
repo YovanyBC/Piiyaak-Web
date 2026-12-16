@@ -70,7 +70,7 @@ describe("EscuchaInteractivo", () => {
     await user.click(screen.getByLabelText("Opción 2 de la pregunta 1"))
     await user.click(screen.getByRole("button", { name: "Revisar" }))
 
-    expect(screen.getByRole("alert")).toHaveTextContent("No era esa. Escuchá de nuevo.")
+    expect(screen.getByRole("alert")).toHaveTextContent("No era esa. Escucha de nuevo.")
     expect(screen.getByRole("button", { name: /Intentar de nuevo/ })).toBeDefined()
     expect(onAprobado).not.toHaveBeenCalled()
   })

@@ -554,11 +554,6 @@ export function EscuchaGame({
                           <span className="font-serif font-bold text-foreground">
                             {q.word.nasaYuwe}
                           </span>
-                          {q.word.pronunciation && (
-                            <span className="text-xs text-muted-foreground">
-                              [{q.word.pronunciation}]
-                            </span>
-                          )}
                           {hit === true && (
                             <CheckCircle2
                               className="h-4 w-4 text-montana"
@@ -683,15 +678,6 @@ export function EscuchaGame({
                 <p className="font-serif text-4xl font-bold text-foreground">
                   {mode === "significado" ? current.word.nasaYuwe : current.word.spanish}
                 </p>
-                {current.word.pronunciation ? (
-                  <p className="text-sm text-muted-foreground">
-                    [{current.word.pronunciation}]
-                  </p>
-                ) : (
-                  <p aria-hidden="true" className="invisible text-sm select-none">
-                    ·
-                  </p>
-                )}
                 <p className="text-base text-muted-foreground">
                   {mode === "significado" ? correctSpanish : current.word.nasaYuwe}
                 </p>

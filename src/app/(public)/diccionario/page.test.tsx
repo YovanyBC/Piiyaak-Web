@@ -47,8 +47,8 @@ vi.mock("@/components/word-detail-card", () => ({
     />
   ),
 }));
-vi.mock("@/components/word-card", () => ({
-  WordCard: ({
+vi.mock("@/components/word-preview-tile", () => ({
+  WordPreviewTile: ({
     word,
     onOpen,
   }: {

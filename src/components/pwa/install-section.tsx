@@ -11,7 +11,7 @@ import { useInstallPrompt } from "./use-install-prompt"
 type ManualVariant = InstallVariant
 
 /**
- * Sección "Instalá Piiyaak" de la home. Vive en chunk separado (dynamic +
+ * Sección "Instala Piiyaak" de la home. Vive en chunk separado (dynamic +
  * ssr:false desde InstallSectionLazy): el QR y su runtime nunca tocan
  * la carga inicial.
  *
@@ -92,7 +92,7 @@ export function InstallSection() {
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-6 rounded-xl border bg-card p-6">
           <div className="text-center sm:text-left max-w-sm">
-            <p className="font-semibold text-sm">Descargá la app (APK)</p>
+            <p className="font-semibold text-sm">Descarga la app (APK)</p>
             <p className="text-xs text-muted-foreground mt-1">
               Instalación directa en Android. Versión publicada y con código QR en la página de descarga.
             </p>

@@ -15,7 +15,7 @@ import { SearchBar } from "@/components/search-bar";
 import { WordDetailCard } from "@/components/word-detail-card";
 import { ExploreSection } from "@/components/explore-section";
 import { SuggestedWordsCarousel } from "@/components/suggested-words-carousel";
-import { WordCard } from "@/components/word-card";
+import { WordPreviewTile } from "@/components/word-preview-tile";
 import { FavoritesHistoryPanel } from "@/components/favorites-history-panel";
 import { recordLocalHistory } from "@/lib/demo-storage";
 import { offlineFetch } from "@/lib/offline-fetch";
@@ -55,27 +55,7 @@ function DiccionarioContent() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelTab, setPanelTab] = useState<"favorites" | "history">("favorites");
 
-  // Single audio at a time across featured cards
-  const [playingId, setPlayingId] = useState<string | null>(null);
   const featuredGridRef = useRef<HTMLDivElement | null>(null);
-
-  const pauseGridAudio = useCallback((exceptId: string | null) => {
-    featuredGridRef.current
-      ?.querySelectorAll("audio")
-      .forEach((el) => {
-        if (el.getAttribute("data-word-id") !== exceptId) el.pause();
-      });
-  }, []);
-
-  const handlePlayState = useCallback(
-    (id: string | null) => {
-      setPlayingId(id);
-      // Pause every other card. Their own onPause handler syncs the icon
-      // locally without notifying back, so there is no feedback loop.
-      if (id) pauseGridAudio(id);
-    },
-    [pauseGridAudio]
-  );
 
   // Fetch featured words
   useEffect(() => {
@@ -107,11 +87,10 @@ function DiccionarioContent() {
   }, [featuredRetry]);
 
   const handleWordClick = (wordId: string) => {
-    // Stop featured audio before opening the detail modal
-    if (playingId) {
-      pauseGridAudio(null);
-      setPlayingId(null);
-    }
+    // Pausa el audio de las vistas previas antes de abrir la ficha.
+    document
+      .querySelectorAll<HTMLAudioElement>("audio[data-preview-audio]")
+      .forEach((el) => el.pause());
     setSelectedWordId(wordId);
     setDetailOpen(true);
   };
@@ -211,7 +190,7 @@ function DiccionarioContent() {
             primero en el DOM junto al navbar. */}
         <section data-hero className="relative isolate overflow-hidden bg-background pb-10 sm:pb-14 pt-16 sm:pt-20 min-h-svh flex flex-col">
           <Image
-            src="/banner2.jpg"
+            src="/banner2.webp"
             alt=""
             fill
             sizes="100vw"
@@ -260,7 +239,7 @@ function DiccionarioContent() {
                   className="mt-3 text-lg sm:text-xl font-medium text-crema"
                   style={{ textShadow: "0 2px 6px rgba(0,0,0,0.8), 0 4px 12px rgba(0,0,0,0.6)" }}
                 >
-                  Busca palabras, pronunciaciones y contexto cultural
+                  Busca palabras, escucha a hablantes y conoce el contexto de cada registro
                 </p>
                 <div
                   className="mt-6 flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-sm sm:text-base text-crema/90 lg:justify-start"
@@ -272,7 +251,7 @@ function DiccionarioContent() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Volume2 className="h-4 w-4 text-crema" />
-                    <span>Pronunciación guiada</span>
+                    <span>Audio de hablantes</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <BookOpen className="h-4 w-4 text-crema" />
@@ -287,14 +266,14 @@ function DiccionarioContent() {
         <InstallBanner destino="/#instalar" />
 
         {/* Palabras sugeridas */}
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10">
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 pt-6 sm:pt-8">
           <SuggestedWordsCarousel onWordSelect={handleWordSelect} />
         </section>
 
         {/* Tabbed Section: Featured | Explore */}
-        <section id="explorar" className="mx-auto max-w-7xl px-4 sm:px-6 py-12 sm:py-16">
+        <section id="explorar" className="mx-auto max-w-7xl px-4 sm:px-6 py-6 sm:py-10">
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabType)} className="w-full">
-            <div className="flex items-center justify-center mb-8">
+            <div className="flex items-center justify-center mb-5">
               <TabsList className="gap-2">
                 <TabsTrigger value="featured" className="gap-2">
                   <Star className="h-4 w-4" />
@@ -308,17 +287,17 @@ function DiccionarioContent() {
             </div>
 
             <TabsContent value="featured">
-              <div className="text-center mb-8">
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-primary">
-                  Palabras Destacadas
+              <div className="text-center mb-4">
+                <h2 className="font-sans text-2xl sm:text-3xl font-extrabold tracking-tight text-primary">
+                  Palabras destacadas
                 </h2>
-                <p className="mt-2 text-sm sm:text-base text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground">
                   Las palabras que más ha guardado la comunidad en sus favoritos
                 </p>
               </div>
 
               {featuredLoading ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                   {Array.from({ length: 6 }, (_, i) => (
                     <WordCardSkeleton key={i} />
                   ))}
@@ -333,16 +312,10 @@ function DiccionarioContent() {
               ) : featuredWords.length > 0 ? (
                 <div
                   ref={featuredGridRef}
-                  className="anim-stagger-children grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
+                  className="anim-stagger-children grid grid-cols-2 items-start gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
                 >
                   {featuredWords.map((word) => (
-                    <WordCard
-                      key={word.id}
-                      word={word}
-                      variant="grid"
-                      onOpen={handleWordClick}
-                      onPlayState={handlePlayState}
-                    />
+                    <WordPreviewTile key={word.id} word={word} onOpen={handleWordClick} />
                   ))}
                 </div>
               ) : (

@@ -70,7 +70,7 @@ export function InstallBanner({ destino = "/#instalar" }: { destino?: string }) 
           <Smartphone className="h-4 w-4 text-primary" />
         </span>
         <p className="min-w-0 flex-1 text-xs sm:text-sm">
-          <span className="font-semibold">Llevá Piiyaak en tu celular o PC.</span>{" "}
+          <span className="font-semibold">Lleva PIIYAAK en tu celular o PC.</span>{" "}
           <span className="text-muted-foreground hidden sm:inline">
             Funciona sin conexión con tus favoritas.
           </span>

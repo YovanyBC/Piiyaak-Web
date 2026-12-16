@@ -16,7 +16,7 @@ export default function AdminUsuariosPage() {
         <ShieldAlert className="h-8 w-8 text-muted-foreground" />
         <h1 className="text-xl font-semibold">Sin permiso</h1>
         <p className="max-w-sm text-sm text-muted-foreground">
-          La gestión de usuarios está reservada a administradores. Si necesitás
+          La gestión de usuarios está reservada a administradores. Si necesitas
           acceso, pedile a un admin que te lo otorgue.
         </p>
       </div>

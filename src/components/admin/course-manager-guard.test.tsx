@@ -59,7 +59,7 @@ describe("CourseManager dirty-guard [CU-1]", () => {
     await user.click(screen.getByRole("button", { name: /Intermedio/ }))
 
     const dialogo = await screen.findByRole("alertdialog")
-    expect(dialogo.textContent).toContain("Tenés cambios sin guardar")
+    expect(dialogo.textContent).toContain("Tienes cambios sin guardar")
     // No navegó: c2 nunca se pidió y la edición sigue intacta
     expect(detailCalls("c2")).toHaveLength(0)
     expect((screen.getByLabelText("Título") as HTMLInputElement).value).toBe("Básico editado")
@@ -117,7 +117,7 @@ describe("CourseManager dirty-guard [CU-1]", () => {
     await user.click(screen.getByRole("button", { name: "Contenido de lección L1" }))
 
     const dialogo = await screen.findByRole("alertdialog")
-    expect(dialogo.textContent).toContain("Tenés cambios sin guardar")
+    expect(dialogo.textContent).toContain("Tienes cambios sin guardar")
 
     await user.click(within(dialogo).getByRole("button", { name: "Descartar" }))
     await waitFor(() =>

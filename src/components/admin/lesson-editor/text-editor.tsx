@@ -46,7 +46,7 @@ export function EditorTextoRico({
   disabled = false,
   ariaLabel = "Texto de la lección",
   ariaLabelledBy,
-  placeholder = "Escribí aquí el contenido de la lección…",
+  placeholder = "Escribe aquí el contenido de la lección…",
   mini = false,
 }: EditorTextoRicoProps) {
   /** Último markdown que ESTE editor leyó o emitió. null al montar. */

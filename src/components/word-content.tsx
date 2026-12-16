@@ -2,7 +2,6 @@
 
 import {
   BookOpen,
-  Volume2,
   Heart,
   Loader2,
   MessageCircle,
@@ -21,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { AudioPlayer } from "@/components/audio-player";
 import { getCategoryDisplay, type WordDetail } from "./word-detail";
+import { CopyButton } from "@/components/copy-button";
 
 interface WordContentProps {
   word: WordDetail | null;
@@ -94,9 +94,9 @@ export function WordContent({
       {/* Columna derecha: la ficha. Solo scrollea como red de seguridad
           (contexto largo, muchos ejemplos); la ficha típica entra sin scroll. */}
       <div className="md:min-h-0 md:overflow-y-auto md:p-8 md:pl-4">
-      {/* Category badges */}
-      {categories.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5 mb-2">
+      {/* Categoría (sin badge de "desconocida": no se muestra al público). */}
+      {categories.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 mb-1.5">
           {categories.map((cat) => (
             <Badge
               key={cat}
@@ -108,52 +108,30 @@ export function WordContent({
             </Badge>
           ))}
         </div>
-      ) : (
-        <Badge
-          variant="outline"
-          className="w-fit mb-2 text-xs text-muted-foreground bg-surface-container-highest"
-        >
-          Categoría desconocida
-        </Badge>
       )}
 
-      {/* Spanish word as MAIN title */}
-      <div className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-primary">
-        {word.spanish}
-      </div>
-
-      {/* Nasa Yuwe translation prominently displayed */}
-      <div className="mt-2 flex items-center gap-2">
-        <BookOpen className="h-4 w-4 text-primary shrink-0" />
-        <span className="text-sm text-muted-foreground">Nasa Yuwe:</span>
-        <span className="font-serif text-xl font-semibold text-primary">
-          {word.nasaYuwe || "Traducción no disponible aún"}
-        </span>
-      </div>
-
-      <div className="mt-4 flex flex-col gap-5">
-        {/* Phonetic pronunciation */}
-        {word.pronunciation ? (
-          <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary/5 border border-secondary/20">
-            <Volume2 className="h-5 w-5 text-secondary mt-0.5 shrink-0" />
-            <div>
-              <p className="text-xs text-muted-foreground mb-0.5">
-                Pronunciación fonética
-              </p>
-              <p className="text-lg font-medium text-foreground tracking-wide">
-                [{word.pronunciation}]
-              </p>
-            </div>
+      {/* Título en Nasa Yuwe (con copiar) y el español debajo. Sin
+          pronunciación fonética entre corchetes (Entrega 1). */}
+      {word.nasaYuwe ? (
+        <>
+          <div className="flex items-center gap-1.5">
+            <h2
+              lang="pbb"
+              className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-primary"
+            >
+              {word.nasaYuwe}
+            </h2>
+            <CopyButton text={word.nasaYuwe} />
           </div>
-        ) : (
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
-            <Volume2 className="h-5 w-5 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">
-              Pronunciación no disponible
-            </p>
-          </div>
-        )}
+          <p className="mt-0.5 text-lg text-muted-foreground">{word.spanish}</p>
+        </>
+      ) : (
+        <h2 className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-primary">
+          {word.spanish}
+        </h2>
+      )}
 
+      <div className="mt-3 flex flex-col gap-3">
         {/* Audio player (uses offline audio src if cached) */}
         <AudioPlayer
           src={audioSrc}
@@ -204,51 +182,41 @@ export function WordContent({
           </div>
         )}
 
-        {/* Cultural context */}
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <MessageCircle className="h-4 w-4 text-tertiary" />
-            Contexto cultural
-          </h3>
-          {word.culturalContext ? (
+        {/* Contexto cultural: solo si hay. */}
+        {word.culturalContext && (
+          <div className="flex flex-col gap-1.5">
+            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <MessageCircle className="h-4 w-4 text-tertiary" />
+              Contexto cultural
+            </h3>
             <p className="text-sm text-muted-foreground leading-relaxed border-l-2 border-terracota pl-3">
               {word.culturalContext}
             </p>
-          ) : (
-            <p className="text-sm text-muted-foreground italic">
-              Sin información contextual disponible
-            </p>
-          )}
-        </div>
+          </div>
+        )}
 
-        {/* Examples */}
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-primary" />
-            Ejemplos de uso
-          </h3>
-          {word.examples && word.examples.length > 0 ? (
-            <div className="flex flex-col gap-2">
+        {/* Ejemplos: la sección se oculta si no hay. */}
+        {word.examples && word.examples.length > 0 && (
+          <div className="flex flex-col gap-1.5">
+            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-primary" />
+              Ejemplos de uso
+            </h3>
+            <div className="flex flex-col gap-1.5">
               {word.examples.map((ex, i) => (
                 <div
                   key={i}
-                  className="p-3 rounded-lg bg-surface-container-high border-l-2 border-terracota"
+                  className="px-3 py-2 rounded-lg bg-surface-container-high border-l-2 border-terracota"
                 >
-                  <p className="text-sm text-foreground font-medium">
-                    {ex.spanish}
-                  </p>
-                  <p className="text-sm text-primary mt-0.5">
+                  <p lang="pbb" className="text-sm text-primary font-medium">
                     {ex.nasaYuwe}
                   </p>
+                  <p className="text-sm text-foreground mt-0.5">{ex.spanish}</p>
                 </div>
               ))}
             </div>
-          ) : (
-            <p className="text-sm text-muted-foreground italic">
-              No hay ejemplos de uso disponibles
-            </p>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Favorite button */}
         <div className="flex flex-col gap-2 pb-2">

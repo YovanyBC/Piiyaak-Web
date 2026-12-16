@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Volume2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { PerfilWord } from "./types";
@@ -50,12 +49,6 @@ export function WordListCard({ word, meta, action }: WordListCardProps) {
       </CardHeader>
       <CardContent className="pt-0">
         <p className="text-sm font-medium text-foreground">{word.spanish}</p>
-        {word.pronunciation && (
-          <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-            <Volume2 className="h-3 w-3" aria-hidden="true" />[
-            {word.pronunciation}]
-          </p>
-        )}
         <p className="mt-2 text-2xs text-muted-foreground">{meta}</p>
       </CardContent>
     </Card>
