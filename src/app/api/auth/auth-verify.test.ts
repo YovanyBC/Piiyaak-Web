@@ -55,6 +55,8 @@ describe("verificación y recuperación [B1.2/B1.4]", () => {
     vi.unstubAllEnvs()
     global.fetch = vi.fn()
     vi.stubEnv("RESEND_API_KEY", "re_test")
+    // appBaseUrl() exige NEXTAUTH_URL (fail-closed contra Host header poisoning).
+    vi.stubEnv("NEXTAUTH_URL", "https://piiyaak.test")
     vi.mocked(global.fetch).mockResolvedValue(Response.json({ id: "m1" }) as never)
   })
 
