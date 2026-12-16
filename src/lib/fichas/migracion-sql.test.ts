@@ -1,0 +1,67 @@
+import { describe, it, expect, vi } from "vitest"
+import { createHash } from "crypto"
+import { readFileSync } from "fs"
+import { join } from "path"
+import { MIGRACION_CHECKSUM, MIGRACION_NOMBRE, MIGRACION_SENTENCIAS } from "./migracion-sql"
+import { aplicarMigracionFichas } from "./aplicar-migracion"
+
+const archivo = join(process.cwd(), "prisma/migrations", MIGRACION_NOMBRE, "migration.sql")
+
+describe("migracion-sql (copia embebida de la migración)", () => {
+  it("la suma coincide con el archivo de Prisma (misma que calcula migrate deploy)", () => {
+    const bytes = readFileSync(archivo)
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe(MIGRACION_CHECKSUM)
+  })
+
+  it("las sentencias son las del archivo, sin comentarios", () => {
+    const sql = readFileSync(archivo, "utf8")
+      .split("\n")
+      .filter((l) => !l.trim().startsWith("--"))
+      .join("\n")
+    const esperadas = sql
+      .split(";\n")
+      .map((s) => s.trim().replace(/;$/, ""))
+      .filter(Boolean)
+    expect(MIGRACION_SENTENCIAS).toEqual(esperadas)
+    expect(MIGRACION_SENTENCIAS.every((s) => /^(CREATE TABLE IF NOT EXISTS|ALTER TABLE `\w+` ADD CONSTRAINT)/.test(s))).toBe(true)
+  })
+})
+
+describe("aplicarMigracionFichas", () => {
+  const fake = (yaAplicada: boolean, hayTabla = true) => {
+    const ejecutadas: string[] = []
+    return {
+      ejecutadas,
+      db: {
+        $queryRawUnsafe: vi.fn(async (q: string) =>
+          q.includes("information_schema") ? [{ n: hayTabla ? 1 : 0 }] : [{ n: yaAplicada ? 1 : 0 }]
+        ),
+        $executeRawUnsafe: vi.fn(async (q: string) => {
+          ejecutadas.push(q)
+          return 0
+        }),
+      },
+    }
+  }
+
+  it("no hace nada si ya está registrada", async () => {
+    const f = fake(true)
+    expect(await aplicarMigracionFichas(f.db as never)).toEqual({ estado: "ya-aplicada" })
+    expect(f.ejecutadas).toHaveLength(0)
+  })
+
+  it("aplica todas las sentencias y la registra en _prisma_migrations", async () => {
+    const f = fake(false)
+    const r = await aplicarMigracionFichas(f.db as never)
+    expect(r).toEqual({ estado: "aplicada", sentencias: MIGRACION_SENTENCIAS.length, registradaEnPrisma: true })
+    expect(f.ejecutadas).toHaveLength(MIGRACION_SENTENCIAS.length + 1)
+    expect(f.ejecutadas.at(-1)).toContain("_prisma_migrations")
+  })
+
+  it("si no existe el registro de Prisma, aplica igual y lo informa", async () => {
+    const f = fake(false, false)
+    const r = await aplicarMigracionFichas(f.db as never)
+    expect(r).toMatchObject({ estado: "aplicada", registradaEnPrisma: false })
+    expect(f.ejecutadas).toHaveLength(MIGRACION_SENTENCIAS.length)
+  })
+})
