@@ -202,16 +202,16 @@ describe("aplicarPlan", () => {
     ] as const
     return Object.fromEntries(
       tablas.map((t) => [t, { createMany: vi.fn(async ({ data }: { data: unknown[] }) => ({ count: data.length })) }])
-    ) as unknown as DbFichas & Record<string, { createMany: ReturnType<typeof vi.fn> }>
+    ) as Record<(typeof tablas)[number], { createMany: ReturnType<typeof vi.fn> }>
   }
 
   it("escribe todo con skipDuplicates (idempotente) y deja solo Wila como público", async () => {
     const palabras = [palabra({ culturalContext: "Animal - Ave" }), palabra({ nasaYuwe: "Yat", spanish: "Casa" })]
     const plan = planificarMigracion(palabras, [], BASE)
     const db = fakeDb()
-    const creados = await aplicarPlan(db, plan, construirPublicadas(plan, palabras))
+    const creados = await aplicarPlan(db as unknown as DbFichas, plan, construirPublicadas(plan, palabras))
 
-    for (const t of Object.values(db as unknown as Record<string, { createMany: ReturnType<typeof vi.fn> }>)) {
+    for (const t of Object.values(db)) {
       for (const call of t.createMany.mock.calls) expect(call[0].skipDuplicates).toBe(true)
     }
     expect(creados).toMatchObject({ ficha: 2, glosa: 2, escritura: 2, version: 2, fichaPublicada: 2, tema: 2 })
