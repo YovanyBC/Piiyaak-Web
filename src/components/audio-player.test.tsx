@@ -22,8 +22,8 @@ describe("AudioPlayer", () => {
   it("renders play button when audio is available", () => {
     render(<AudioPlayer src="https://example.com/audio.mp3" wordLabel="atek" />)
     expect(screen.getByLabelText("Reproducir audio")).toBeDefined()
-    expect(screen.getByText(/pronunciación en nasa yuwe/i)).toBeDefined()
-    expect(screen.getByText("atek")).toBeDefined()
+    // El nombre ya es el título de la ficha: el reproductor no lo repite.
+    expect(screen.queryByText(/pronunciación en nasa yuwe/i)).toBeNull()
   })
 
   it("shows offline badge when cached", () => {
