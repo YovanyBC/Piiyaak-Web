@@ -4,6 +4,8 @@ import { testDb, disconnectTestDb } from "../fase-a/test-db"
 import { planificarMigracion, type PalabraOrigen } from "@/lib/fichas/migrar-palabras"
 import { construirPublicadas } from "@/lib/fichas/ficha-publicada"
 import { aplicarPlan, type DbFichas } from "@/lib/fichas/aplicar-plan"
+import { aplicarMigracionFichas } from "@/lib/fichas/aplicar-migracion"
+import { MIGRACION_CHECKSUM, MIGRACION_NOMBRE } from "@/lib/fichas/migracion-sql"
 
 /**
  * Fases 1 y 2 contra MariaDB real (la de CI): la migración crea las tablas y
@@ -34,6 +36,16 @@ afterAll(async () => {
 })
 
 describe("modelo por conceptos contra MariaDB", () => {
+  it("la migración embebida reconoce la que aplicó prisma migrate deploy (misma suma)", async () => {
+    const filas = await db.$queryRawUnsafe<{ checksum: string }[]>(
+      "SELECT checksum FROM `_prisma_migrations` WHERE migration_name = ?",
+      MIGRACION_NOMBRE
+    )
+    expect(filas[0]?.checksum).toBe(MIGRACION_CHECKSUM)
+    expect(await aplicarMigracionFichas(db)).toEqual({ estado: "ya-aplicada" })
+  })
+
+
   it("aplica el plan y repetirlo no duplica nada (idempotente)", async () => {
     await limpiar()
     const plan = planificarMigracion(palabras, [], "")
