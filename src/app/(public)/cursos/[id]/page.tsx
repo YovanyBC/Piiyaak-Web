@@ -450,7 +450,7 @@ export default function CursoDetailPage({
                   Este curso se está preparando
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Todavía no tiene lecciones publicadas. Volvé pronto.
+                  Todavía no tiene lecciones publicadas. Vuelve pronto.
                 </p>
                 <Button asChild variant="outline" className="gap-2">
                   <Link href="/cursos">Ver otros cursos</Link>

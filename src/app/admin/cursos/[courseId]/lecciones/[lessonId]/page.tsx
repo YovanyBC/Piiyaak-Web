@@ -332,7 +332,7 @@ export default function LessonEditorPage() {
           setPendiente(null)
         }}
         titulo="¿Salir sin guardar?"
-        descripcion="Tenés cambios sin guardar en esta lección. Se perderán."
+        descripcion="Tienes cambios sin guardar en esta lección. Se perderán."
         accionLabel="Descartar"
         cancelarLabel="Seguir editando"
       />

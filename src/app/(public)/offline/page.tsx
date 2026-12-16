@@ -26,7 +26,7 @@ const DISPONIBLE = [
     href: "/juegos",
     icon: Gamepad2,
     title: "Juegos con palabras de muestra",
-    description: "Practicá con el vocabulario incluido en la app.",
+    description: "Practica con el vocabulario incluido en la app.",
   },
 ] as const
 

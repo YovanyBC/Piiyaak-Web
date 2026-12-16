@@ -29,7 +29,7 @@ const QUIZ_CONTENT = {
 const AUDIO_CONTENT = {
   version: 2,
   blocks: [
-    { id: "a1", type: "audio", media: { source: "upload", url: "/audio/hola.mp3" }, title: "Escuchá" },
+    { id: "a1", type: "audio", media: { source: "upload", url: "/audio/hola.mp3" }, title: "Escucha" },
   ],
 } as const
 

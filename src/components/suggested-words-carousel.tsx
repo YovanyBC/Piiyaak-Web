@@ -292,7 +292,7 @@ export function SuggestedWordsCarousel({ onWordSelect }: SuggestedWordsCarouselP
               <BookOpen className="h-6 w-6 text-primary/60" />
             </span>
             <p className="text-sm text-muted-foreground">
-              Hoy las palabras descansan — explorá el diccionario
+              Hoy las palabras descansan — explora el diccionario
             </p>
             <Button asChild variant="outline" size="sm">
               <Link href="/diccionario">Explorar el diccionario</Link>

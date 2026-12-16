@@ -24,7 +24,7 @@ export const PLANTILLAS_LECCION: PlantillaLeccion[] = [
       // html vacío a propósito, así que la plantilla trae una oración
       // válida que el docente reemplaza (un "<p></p>" pasaría la
       // validación pero violaría su intención: no guardar bloques vacíos).
-      { id: newBlockId(), type: "text", html: "<p>Escribí acá el contenido de la lección.</p>" },
+      { id: newBlockId(), type: "text", html: "<p>Escribe aquí el contenido de la lección.</p>" },
     ],
   },
   {

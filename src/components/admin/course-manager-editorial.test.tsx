@@ -209,7 +209,7 @@ describe("CourseManager form plegable", () => {
 
     await user.click(screen.getByRole("button", { name: /Intermedio/ }))
     const dialogo = await screen.findByRole("alertdialog")
-    expect(dialogo.textContent).toContain("Tenés cambios sin guardar")
+    expect(dialogo.textContent).toContain("Tienes cambios sin guardar")
   })
 })
 

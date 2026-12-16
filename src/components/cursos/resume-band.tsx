@@ -31,7 +31,7 @@ export function ResumeBand({ course, nextLesson, progressPct }: ResumeBandProps)
           ? `${nextLesson.moduleIndex}.${nextLesson.lessonNumber} `
           : ""
       }${nextLesson.title}`
-    : "Curso completado · repasá desde el inicio"
+    : "Curso completado · repasa desde el inicio"
 
   return (
     <section

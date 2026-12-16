@@ -28,7 +28,7 @@ const audioConfig: Extract<MediaManagerConfig, { field: "audioUrl" }> = {
 
 const audioBulkTexts: MediaBulkCardTexts = {
   description:
-    "Seleccioná varios audios: el nombre (sin extensión) debe coincidir con el español o nasa yuwe de la ficha. Se comprimen a Ogg 24kbps de a uno.",
+    "Selecciona varios audios: el nombre (sin extensión) debe coincidir con el español o nasa yuwe de la ficha. Se comprimen a Ogg 24kbps de a uno.",
   chooseLabel: "Elegir archivos",
   fileAccept: "audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg",
   fileInputAriaLabel: "Elegir audios para el lote",
@@ -38,7 +38,7 @@ const audioBulkTexts: MediaBulkCardTexts = {
   replaceTitle: "Reemplazar por el nuevo audio",
   existingBadge: "ya tiene audio",
   omittedWord: "omitidos",
-  emptyHint: "Seleccioná archivos para previsualizar el lote y su estado.",
+  emptyHint: "Selecciona archivos para previsualizar el lote y su estado.",
 }
 
 /**

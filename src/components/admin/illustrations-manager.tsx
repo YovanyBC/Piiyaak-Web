@@ -29,7 +29,7 @@ const illustrationConfig: Extract<MediaManagerConfig, { field: "illustrationUrl"
 
 const illustrationBulkTexts: MediaBulkCardTexts = {
   description:
-    "Seleccioná varias imágenes: el nombre (sin extensión) debe coincidir con el español o nasa yuwe de la ficha. Se recortan a cuadrado 512×512 y se comprimen a WebP de a una.",
+    "Selecciona varias imágenes: el nombre (sin extensión) debe coincidir con el español o nasa yuwe de la ficha. Se recortan a cuadrado 512×512 y se comprimen a WebP de a una.",
   chooseLabel: "Elegir imágenes",
   fileAccept: "image/png,image/jpeg,image/webp,image/avif,.png,.jpg,.jpeg,.webp,.avif",
   fileInputAriaLabel: "Elegir imágenes para el lote",
@@ -39,7 +39,7 @@ const illustrationBulkTexts: MediaBulkCardTexts = {
   replaceTitle: "Reemplazar por la nueva imagen",
   existingBadge: "ya tiene ilustración",
   omittedWord: "omitidas",
-  emptyHint: "Seleccioná archivos para previsualizar el lote y su estado.",
+  emptyHint: "Selecciona archivos para previsualizar el lote y su estado.",
 }
 
 /**

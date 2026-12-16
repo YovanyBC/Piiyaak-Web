@@ -116,7 +116,7 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
 
     if (body.content !== undefined) {
       if (body.content === null) {
-        errors.push("content: no puede ser null; para vaciar la lección usá blocks: []")
+        errors.push("content: no puede ser null; para vaciar la lección usa blocks: []")
       } else {
         const parsed = parseLessonContent(body.content)
         if (parsed.ok) {

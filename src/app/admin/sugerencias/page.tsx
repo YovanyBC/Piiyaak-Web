@@ -8,7 +8,7 @@ export default function AdminSuggestionsPage() {
     <>
       <AdminPageHeader
         title="Sugerencias de la comunidad"
-        description="Palabras que la comunidad sugirió desde el buscador. Creá la ficha o verificá si ya existe."
+        description="Palabras que la comunidad sugirió desde el buscador. Crea la ficha o verifica si ya existe."
       />
       <SuggestionsManager />
     </>

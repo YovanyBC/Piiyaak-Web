@@ -111,7 +111,7 @@ export function SuggestionsManager() {
       // puede reintentar; el toast hace visible el fallo.
       toast({
         title: "No se pudo guardar la decisión",
-        description: "Reintentá en unos segundos; si sigue fallando, refrescá la página.",
+        description: "Reintenta en unos segundos; si sigue fallando, refresca la página.",
         variant: "destructive",
       })
     } finally {
@@ -197,7 +197,7 @@ export function SuggestionsManager() {
           <p className="text-xs max-w-sm">
             {tab === "PENDING"
               ? "Cuando la comunidad sugiera palabras desde el buscador, aparecen acá para revisar."
-              : "Probá con otro estado o búsqueda."}
+              : "Prueba con otro estado o búsqueda."}
           </p>
         </div>
       ) : (

@@ -129,7 +129,7 @@ export function WordOfDayCard({ onWordSelect }: WordOfDayCardProps) {
               <BookOpen className="h-6 w-6 text-primary/60" />
             </span>
             <p className="text-sm text-muted-foreground">
-              Hoy la palabra descansa — explorá el diccionario
+              Hoy la palabra descansa — explora el diccionario
             </p>
             <Button asChild variant="outline" size="sm">
               <Link href="/diccionario">Explorar el diccionario</Link>

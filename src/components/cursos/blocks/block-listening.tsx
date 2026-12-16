@@ -115,7 +115,7 @@ export function EscuchaInteractivo({
           <>
             {estado === "error" ? (
               <p className="text-sm text-destructive" role="alert">
-                No era esa. Escuchá de nuevo.
+                No era esa. Escucha de nuevo.
               </p>
             ) : null}
             <Button

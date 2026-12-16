@@ -213,7 +213,7 @@ export function LessonEditor({
         {editor.blocks.length === 0 ? (
           <div className="space-y-3 rounded-lg border border-dashed border-outline-variant/40 px-4 py-6">
             <p className="text-center text-sm text-muted-foreground">
-              Empezá desde una plantilla o agregá un bloque.
+              Empieza desde una plantilla o agrega un bloque.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {PLANTILLAS_LECCION.filter((p) => p.id !== "vacia").map((p) => {
