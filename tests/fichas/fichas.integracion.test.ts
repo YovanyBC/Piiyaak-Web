@@ -1,0 +1,70 @@
+import "../fase-a/test-db"
+import { describe, it, expect, afterAll } from "vitest"
+import { testDb, disconnectTestDb } from "../fase-a/test-db"
+import { planificarMigracion, type PalabraOrigen } from "@/lib/fichas/migrar-palabras"
+import { construirPublicadas } from "@/lib/fichas/ficha-publicada"
+import { aplicarPlan, type DbFichas } from "@/lib/fichas/aplicar-plan"
+
+/**
+ * Fases 1 y 2 contra MariaDB real (la de CI): la migración crea las tablas y
+ * `aplicarPlan` escribe con claves foráneas, enums y JSON reales. Usa ids con
+ * prefijo propio y limpia al final; nunca toca `DictionaryWord`.
+ */
+const P = "itfichas"
+const palabras: PalabraOrigen[] = [
+  { id: `${P}-1`, spanish: "Frijol", nasaYuwe: "Us", category: "sustantivo", culturalContext: "Vegetal - Grano", examples: null, audioUrl: null, illustrationUrl: null, status: "PUBLISHED", createdAt: new Date(2026, 0, 1) },
+  { id: `${P}-2`, spanish: "Entregar", nasaYuwe: "Ũs", category: "verbo", culturalContext: null, examples: null, audioUrl: null, illustrationUrl: null, status: "PUBLISHED", createdAt: new Date(2026, 0, 2) },
+  { id: `${P}-3`, spanish: "Yo (Femenino)", nasaYuwe: "U’w", category: "pronombre", culturalContext: null, examples: null, audioUrl: null, illustrationUrl: null, status: "DRAFT", createdAt: new Date(2026, 0, 3) },
+]
+
+const db = testDb()
+const ids = palabras.map((p) => p.id)
+
+async function limpiar() {
+  await db.fichaPublicada.deleteMany({ where: { fichaId: { in: ids } } })
+  await db.version.deleteMany({ where: { elementoId: { in: ids } } })
+  await db.ficha.deleteMany({ where: { id: { in: ids } } }) // cascada: glosas, escrituras, temas de ficha
+  await db.tema.deleteMany({ where: { id: { in: ["tema-vegetal-grano"] } } })
+  await db.tema.deleteMany({ where: { id: { in: ["tema-vegetal"] } } })
+}
+
+afterAll(async () => {
+  await limpiar()
+  await disconnectTestDb()
+})
+
+describe("modelo por conceptos contra MariaDB", () => {
+  it("aplica el plan y repetirlo no duplica nada (idempotente)", async () => {
+    await limpiar()
+    const plan = planificarMigracion(palabras, [], "")
+    const publicadas = construirPublicadas(plan, palabras)
+
+    const primera = await aplicarPlan(db as unknown as DbFichas, plan, publicadas)
+    expect(primera).toMatchObject({ ficha: 3, glosa: 3, escritura: 3, version: 3, fichaPublicada: 2 })
+
+    const segunda = await aplicarPlan(db as unknown as DbFichas, plan, publicadas)
+    expect(segunda).toMatchObject({ ficha: 0, glosa: 0, escritura: 0, version: 0, fichaPublicada: 0 })
+
+    const ficha = await db.ficha.findUnique({
+      where: { id: `${P}-3` },
+      include: { glosas: true, escrituras: { include: { territorio: true, fuente: true } } },
+    })
+    expect(ficha?.estado).toBe("BORRADOR")
+    expect(ficha?.glosas[0]?.texto).toBe("Yo")
+    expect(ficha?.escrituras[0]).toMatchObject({ forma: "U'w", formaBusqueda: "uw", rasgos: { generoHablante: "femenino" } })
+    expect(ficha?.escrituras[0]?.territorio?.publico).toBe(true)
+    expect(ficha?.escrituras[0]?.fuente?.codigo).toBe("S01")
+  })
+
+  it("la forma distingue ũ de u; la clave de búsqueda las iguala", async () => {
+    const exacta = await db.escritura.findMany({ where: { fichaId: { in: ids }, forma: "Us" } })
+    expect(exacta.map((e) => e.fichaId)).toEqual([`${P}-1`])
+    const busqueda = await db.escritura.findMany({ where: { fichaId: { in: ids }, formaBusqueda: "us" } })
+    expect(busqueda).toHaveLength(2)
+  })
+
+  it("la ficha publicada conserva los campos que usa la app actual", async () => {
+    const pub = await db.fichaPublicada.findUnique({ where: { fichaId: `${P}-1` } })
+    expect(pub?.datos).toMatchObject({ spanish: "Frijol", nasaYuwe: "Us", category: "sustantivo", temas: ["Vegetal › Grano"] })
+  })
+})
