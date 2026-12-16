@@ -241,3 +241,503 @@ model AuditLog {
   @@index([createdAt])
   @@index([userId, createdAt])
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Modelo por conceptos (fases 1 y 2 del plan, dic-2026). Convive con
+// DictionaryWord hasta la fase 7. Ver docs/modelo-fichas.md.
+// - Ficha.id = id de DictionaryWord al migrar (favoritas e historial siguen).
+// - Escritura.forma es COLLATE utf8mb4_bin en la migración SQL (ũ ≠ u).
+// - Nadie publica solo: Sugerencia + Revision (75 % de los votos emitidos,
+//   mínimo Territorio.minimoVotos). Cada cambio aplicado deja una Version.
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum Origen {
+  FUENTE     // tomado de una fuente documental («Según la fuente»)
+  PROPIO     // elaborado por el equipo PIIYAAK («Propio de PIIYAAK»)
+  COMUNIDAD  // propuesto por un colaborador
+}
+
+enum EstadoRevision {
+  BORRADOR
+  EN_REVISION
+  SEGUN_FUENTE   // publicado tal como viene de la fuente; pendiente de validación comunitaria
+  CAMBIOS_PEDIDOS
+  VALIDADO
+  RECHAZADO
+  RETIRADO
+}
+
+enum Decision {
+  APROBAR
+  PEDIR_CAMBIOS
+  RECHAZAR
+}
+
+enum TipoElemento {
+  FICHA
+  GLOSA
+  ESCRITURA
+  AUDIO
+  ILUSTRACION
+  EJEMPLO
+  FORMA_GRAMATICAL
+}
+
+enum TipoRelacion {
+  SINONIMO
+  ANTONIMO
+  DERIVADO
+  PARTE_DE
+  VER_TAMBIEN
+}
+
+enum RolTerritorio {
+  COLABORADOR
+  REPRESENTANTE
+}
+
+enum TipoSugerencia {
+  CREAR          // ficha o elemento nuevo
+  CAMBIAR        // cambio a algo existente
+  VOLVER_A       // volver a una Version anterior
+  RETIRAR        // sacar del público (pasa a papelera)
+}
+
+enum EstadoSugerencia {
+  ABIERTA
+  CAMBIOS_PEDIDOS
+  APROBADA       // ya aplicada: generó una Version
+  RECHAZADA
+  SUPERADA       // otra sugerencia sobre lo mismo se aprobó antes
+  RETIRADA_AUTOR
+}
+
+enum ResultadoTaller {
+  CONSENSO
+  SIN_CONSENSO
+  APLAZADA
+}
+
+model Territorio {
+  id           String   @id            // "wila", "toribio"
+  nombre       String                  // Wila (Kwẽe Zi'j)
+  corto        String
+  lugar        String?
+  lugarSub     String?
+  variante     String?
+  varianteSub  String?
+  publico      Boolean  @default(false) // true solo cuando la comunidad lo valida
+  porcentajeAprobacion Int @default(75)  // % de los votos emitidos
+  minimoVotos          Int @default(3)   // para que dos personas no decidan solas
+
+  cercanos     TerritorioCercano[] @relation("origen")
+  cercanoDe    TerritorioCercano[] @relation("destino")
+  escrituras   Escritura[]
+  miembros     MiembroTerritorio[]
+}
+
+model TerritorioCercano {
+  territorioId String
+  cercanoId    String
+  orden        Int
+  territorio   Territorio @relation("origen", fields: [territorioId], references: [id])
+  cercano      Territorio @relation("destino", fields: [cercanoId], references: [id])
+
+  @@id([territorioId, cercanoId])
+}
+
+/// Mandato: quién puede revisar y confirmar por un territorio, y hasta cuándo.
+model MiembroTerritorio {
+  id           String   @id @default(cuid())
+  userId       String
+  territorioId String
+  rol          RolTerritorio
+  elegidoPor   String?                 // "asamblea", "cabildo"…
+  acta         String?                 // clave del acta en R2
+  desde        DateTime @default(now())
+  hasta        DateTime?
+  territorio   Territorio @relation(fields: [territorioId], references: [id])
+
+  @@index([userId, territorioId])
+}
+
+model Fuente {
+  id         String  @id @default(cuid())
+  codigo     String  @unique           // S01
+  nombre     String
+  corto      String                    // lo que ve el público
+  tipo       String?
+  autor      String?
+  anio       Int?
+  territorioId String?
+  url        String?
+  licencia   String?
+  permisos   String? @db.Text
+
+  escrituras Escritura[]
+}
+
+model CategoriaGramatical {
+  id      String  @id                  // "sustantivo", "sufijo"…
+  nombre  String                       // "Sustantivo"
+  orden   Int     @default(0)
+  fichas  Ficha[]
+}
+
+model Tema {
+  id       String  @id @default(cuid())
+  nombre   String                      // "Mamífero"
+  slug     String  @unique
+  padreId  String?
+  padre    Tema?   @relation("arbol", fields: [padreId], references: [id])
+  hijos    Tema[]  @relation("arbol")
+  fichas   FichaTema[]
+}
+
+model Ficha {
+  id            String   @id @default(cuid())   // = DictionaryWord.id al migrar
+  codigo        String   @unique                 // C-00345
+  slug          String   @unique                 // yu-c00345
+  categoriaId   String?
+  notaCultural  String?  @db.Text
+  prestamoDe    String?                          // "mico"
+  prestamoLengua String?                         // "español"
+  uso           String?  @db.Text                // sufijos y marcas
+  estado        EstadoRevision @default(BORRADOR)
+  creadoPor     String?
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+  eliminadoEn   DateTime?
+
+  categoria     CategoriaGramatical? @relation(fields: [categoriaId], references: [id])
+  glosas        Glosa[]
+  escrituras    Escritura[]
+  temas         FichaTema[]
+  ilustraciones Ilustracion[]
+  relaciones    Relacion[] @relation("desde")
+  relacionadaEn Relacion[] @relation("hacia")
+  piezas        PiezaFrase[]
+  publicada     FichaPublicada?
+
+  @@index([estado, eliminadoEn])
+  @@index([actualizadoEn])
+}
+
+model FichaTema {
+  fichaId String
+  temaId  String
+  ficha   Ficha @relation(fields: [fichaId], references: [id], onDelete: Cascade)
+  tema    Tema  @relation(fields: [temaId], references: [id])
+
+  @@id([fichaId, temaId])
+}
+
+model Glosa {
+  id            String   @id @default(cuid())
+  fichaId       String
+  texto         String                            // "Caña de azúcar"
+  textoBusqueda String                            // "cana de azucar"
+  principal     Boolean  @default(false)
+  nota          String?
+  estado        EstadoRevision @default(BORRADOR)
+  creadoPor     String?
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+  eliminadoEn   DateTime?
+  ficha         Ficha @relation(fields: [fichaId], references: [id], onDelete: Cascade)
+
+  @@index([textoBusqueda])
+  @@index([fichaId])
+}
+
+model Escritura {
+  id            String   @id @default(cuid())
+  codigo        String   @unique                  // F-00358
+  fichaId       String
+  /// Forma exacta, NFC, glotal normalizada. En la migración SQL esta columna
+  /// debe declararse COLLATE utf8mb4_bin (Prisma no lo expresa por columna).
+  forma         String
+  formaBusqueda String                            // "yu"
+  territorioId  String?
+  alfabeto      String   @default("unificado")    // unificado | anterior | otro
+  /// Rasgos de la variante: {"generoHablante":"femenino","registro":"cotidiano","uso":"actual"}
+  rasgos        Json?
+  fuenteId      String?
+  origen        Origen   @default(FUENTE)
+  estado        EstadoRevision @default(BORRADOR)
+  principal     Boolean  @default(false)
+  creadoPor     String?
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+  eliminadoEn   DateTime?
+
+  ficha         Ficha       @relation(fields: [fichaId], references: [id], onDelete: Cascade)
+  territorio    Territorio? @relation(fields: [territorioId], references: [id])
+  fuente        Fuente?     @relation(fields: [fuenteId], references: [id])
+  audios        Audio[]
+  formas        FormaGramatical[]
+  piezas        PiezaFrase[]
+
+  // Sin @@unique en forma: la misma escritura puede tener varios significados.
+  @@index([formaBusqueda])
+  @@index([fichaId, territorioId])
+  @@index([estado, territorioId])
+}
+
+model FormaGramatical {
+  id           String  @id @default(cuid())
+  escrituraId  String
+  forma        String                             // Ewa'
+  significado  String?
+  rasgos       Json?
+  orden        Int     @default(0)
+  estado       EstadoRevision @default(BORRADOR)
+  escritura    Escritura @relation(fields: [escrituraId], references: [id], onDelete: Cascade)
+}
+
+model Relacion {
+  fichaId       String
+  relacionadaId String
+  tipo          TipoRelacion
+  ficha         Ficha @relation("desde", fields: [fichaId], references: [id], onDelete: Cascade)
+  relacionada   Ficha @relation("hacia", fields: [relacionadaId], references: [id], onDelete: Cascade)
+
+  @@id([fichaId, relacionadaId, tipo])
+}
+
+model Persona {
+  id           String  @id @default(cuid())
+  nombre       String
+  pueblo       String?
+  rol          String?                            // hablante, ilustrador, equipo
+  territorioId String?
+  userId       String?  @unique                   // si también tiene cuenta
+  foto         String?
+  consentimientos Consentimiento[]
+  audios       Audio[]
+  ilustraciones Ilustracion[]
+}
+
+model Consentimiento {
+  id         String    @id @default(cuid())
+  personaId  String
+  /// ["web","app","cursos","impresos"]
+  alcance    Json
+  otorgadoEn DateTime
+  retiradoEn DateTime?
+  documento  String?                              // clave del documento firmado en R2
+  persona    Persona @relation(fields: [personaId], references: [id])
+  audios     Audio[]
+}
+
+model Audio {
+  id                 String   @id @default(cuid())
+  escrituraId        String
+  mediaAssetId       String                       // MediaAsset existente (R2 + sha256)
+  hablanteId         String?
+  territorioHablante String?
+  consentimientoId   String?
+  esPrueba           Boolean  @default(false)
+  nota               String?
+  estado             EstadoRevision @default(BORRADOR)
+  creadoPor          String?
+  creadoEn           DateTime @default(now())
+  actualizadoEn      DateTime @updatedAt
+  eliminadoEn        DateTime?
+  escritura          Escritura @relation(fields: [escrituraId], references: [id], onDelete: Cascade)
+  hablante           Persona?  @relation(fields: [hablanteId], references: [id])
+  consentimiento     Consentimiento? @relation(fields: [consentimientoId], references: [id])
+
+  @@index([escrituraId, estado])
+}
+
+model Ilustracion {
+  id            String   @id @default(cuid())
+  fichaId       String
+  mediaAssetId  String
+  autorId       String?
+  credito       String?                           // texto visible
+  licencia      String?
+  generadaIa    Boolean  @default(false)
+  derechosDeclarados Boolean @default(false)       // el autor declara tener los derechos
+  estado        EstadoRevision @default(BORRADOR)
+  creadoPor     String?
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+  eliminadoEn   DateTime?
+  ficha         Ficha    @relation(fields: [fichaId], references: [id], onDelete: Cascade)
+  autor         Persona? @relation(fields: [autorId], references: [id])
+
+  @@index([fichaId, estado])
+}
+
+model Regla {
+  id         String  @id @default(cuid())
+  grupo      String?
+  numero     Int?
+  titulo     String
+  cuando     String? @db.Text
+  queSeHace  String? @db.Text
+  estado     EstadoRevision @default(EN_REVISION)
+  origen     String?
+  version    Int     @default(1)
+  publica    Boolean @default(true)
+}
+
+model Ejemplo {
+  id            String   @id @default(cuid())
+  territorioId  String?
+  lenta         String                            // Taaluul a' dee wẽe a'
+  rapida        String?                           // Taaluula' deewẽ'
+  es            String
+  origen        Origen   @default(PROPIO)
+  fuenteId      String?
+  audioAssetId  String?
+  plantilla     String?
+  reglasVersion Int?
+  estado        EstadoRevision @default(BORRADOR)
+  creadoPor     String?
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+  eliminadoEn   DateTime?
+  piezas        PiezaFrase[]
+}
+
+model PiezaFrase {
+  ejemploId   String
+  orden       Int
+  texto       String                              // dee
+  fichaId     String?
+  escrituraId String?
+  ejemplo     Ejemplo    @relation(fields: [ejemploId], references: [id], onDelete: Cascade)
+  ficha       Ficha?     @relation(fields: [fichaId], references: [id])
+  escritura   Escritura? @relation(fields: [escrituraId], references: [id])
+
+  @@id([ejemploId, orden])
+}
+
+/// Todo cambio propuesto (por cualquiera). Lo publicado no cambia hasta que
+/// la sugerencia se aprueba; entonces se aplica y se crea una Version.
+model Sugerencia {
+  id            String           @id @default(cuid())
+  tipo          TipoSugerencia
+  elemento      TipoElemento
+  elementoId    String?                          // null si es CREAR
+  fichaId       String?                          // para agrupar en la bandeja
+  territorioId  String?                          // qué representantes la revisan
+  /// Lo que se propone (campos nuevos, o la Version a la que se vuelve).
+  contenido     Json
+  baseVersionId String?                          // versión sobre la que se propuso
+  version       Int              @default(1)     // sube si el autor la edita (reinicia aprobaciones)
+  estado        EstadoSugerencia @default(ABIERTA)
+  autorId       String
+  creadoEn      DateTime         @default(now())
+  actualizadoEn DateTime         @updatedAt
+  revisiones    Revision[]
+
+  @@index([territorioId, estado, creadoEn])
+  @@index([fichaId])
+  @@index([autorId])
+}
+
+/// Foto de un elemento cada vez que se aplica una sugerencia aprobada:
+/// permite comparar versiones y proponer volver a una anterior.
+model Version {
+  id           String       @id @default(cuid())
+  elemento     TipoElemento
+  elementoId   String
+  numero       Int
+  datos        Json
+  sugerenciaId String?
+  creadoEn     DateTime     @default(now())
+
+  @@unique([elemento, elementoId, numero])
+}
+
+/// Decisión de un representante sobre UNA versión de una sugerencia, a solas
+/// o como confirmación de un taller.
+model Revision {
+  id                String     @id @default(cuid())
+  sugerenciaId      String
+  versionSugerencia Int                            // si la sugerencia cambia, esta deja de contar
+  territorioId      String?
+  userId            String
+  decision          Decision
+  comentario        String?    @db.Text
+  tallerId          String?                        // si se decidió en un taller
+  creadoEn          DateTime   @default(now())
+  sugerencia        Sugerencia @relation(fields: [sugerenciaId], references: [id], onDelete: Cascade)
+  taller            Taller?    @relation(fields: [tallerId], references: [id])
+
+  @@unique([sugerenciaId, versionSugerencia, userId])
+  @@index([territorioId, creadoEn])
+  @@index([userId, creadoEn])
+}
+
+model Taller {
+  id           String   @id @default(cuid())
+  territorioId String
+  fecha        DateTime
+  lugar        String?
+  moderadorId  String?
+  acta         String?  @db.Text
+  grabacionAssetId String?
+  creadoEn     DateTime @default(now())
+  asistentes   TallerAsistente[]
+  agenda       TallerFicha[]
+  revisiones   Revision[]
+
+  @@index([territorioId, fecha])
+}
+
+model TallerAsistente {
+  tallerId   String
+  personaId  String
+  papel      String                              // representante, hablante mayor, dinamizador, comunero
+  taller     Taller @relation(fields: [tallerId], references: [id], onDelete: Cascade)
+
+  @@id([tallerId, personaId])
+}
+
+/// Cada ficha tratada en un taller: agenda, lo conversado y el resultado.
+model TallerFicha {
+  tallerId          String
+  fichaId           String
+  orden             Int
+  notasHistoria     String?  @db.Text            // con quién lo contó
+  audioAcordadoId   String?                      // pronunciación acordada (MediaAsset)
+  escrituraPropuesta String?
+  resultado         ResultadoTaller?
+  motivo            String?  @db.Text
+  preguntasAbiertas String?  @db.Text
+  retomarConFichaId String?                      // «se resuelve discutiendo otra palabra»
+  sugerenciaId      String?                      // la sugerencia que confirman los representantes
+  taller            Taller   @relation(fields: [tallerId], references: [id], onDelete: Cascade)
+
+  @@id([tallerId, fichaId])
+}
+
+model SolicitudBorrado {
+  id          String       @id @default(cuid())
+  tipo        TipoElemento
+  elementoId  String
+  pedidoPor   String
+  motivo      String?      @db.Text
+  /// [{"userId":"…","fecha":"…"}] — se borra al llegar a 3 aprobaciones
+  aprobaciones Json
+  resueltaEn  DateTime?
+  creadoEn    DateTime     @default(now())
+
+  @@index([tipo, elementoId])
+}
+
+/// Lectura para la web, la API y el paquete sin conexión: una fila por ficha
+/// con SOLO lo aprobado, aplanado. Se regenera cuando algo de la ficha cambia.
+model FichaPublicada {
+  fichaId       String   @id
+  datos         Json
+  actualizadoEn DateTime @updatedAt
+  ficha         Ficha    @relation(fields: [fichaId], references: [id], onDelete: Cascade)
+
+  @@index([actualizadoEn])
+}
