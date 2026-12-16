@@ -25,12 +25,12 @@ describe("WordCard", () => {
     mockMedia()
   })
 
-  it("renders nasaYuwe, spanish, pronunciation and category", () => {
+  it("renders nasaYuwe, spanish and category, without pronunciation", () => {
     render(<WordCard word={baseWord} variant="grid" onOpen={() => {}} />)
 
     expect(screen.getByText("Yu'")).toBeDefined()
     expect(screen.getByText("Agua")).toBeDefined()
-    expect(screen.getByText("[yu']")).toBeDefined()
+    expect(screen.queryByText("[yu']")).toBeNull()
     expect(screen.getByText("sustantivo")).toBeDefined()
   })
 
