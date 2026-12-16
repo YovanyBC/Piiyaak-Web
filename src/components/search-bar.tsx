@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo, Fragment } from "react";
-import { Search, Loader2, Volume2, Pause, Play, CloudOff, Cloud, Database, WifiOff, Lightbulb } from "lucide-react";
+import { Search, Loader2, Pause, Play, CloudOff, Cloud, Database, WifiOff, Lightbulb } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -180,12 +180,6 @@ function SearchResultRow({
           </span>
         </div>
         <div className="flex items-center gap-2 mt-0.5">
-          {result.pronunciation && (
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Volume2 className="h-3 w-3 text-secondary" />
-              [{result.pronunciation}]
-            </span>
-          )}
           {result.category && (
             <Badge
               variant="secondary"

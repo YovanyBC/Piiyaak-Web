@@ -114,7 +114,7 @@ describe("WordDetailCard", () => {
     renderCard()
     expect(await screen.findByText("yu'")).toBeDefined()
     expect((await screen.findAllByText("agua")).length).toBeGreaterThan(0)
-    expect(screen.getByText("[yuʔ]")).toBeDefined()
+    expect(screen.queryByText("[yuʔ]")).toBeNull()
     expect(screen.getByText("El agua es esencial en la cultura Nasa")).toBeDefined()
   })
 
@@ -178,11 +178,24 @@ describe("WordDetailCard", () => {
     expect(await screen.findByText("Sustantivo")).toBeDefined()
   })
 
-  it("shows no pronunciation section when missing", async () => {
-    const wordWithoutPron = { ...mockWord, pronunciation: null }
-    vi.mocked(fetch).mockResolvedValue(Response.json(wordWithoutPron))
+  it("no muestra pronunciación fonética ni secciones vacías (Entrega 1)", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      Response.json({ ...mockWord, culturalContext: null, examples: [] })
+    )
     renderCard()
-    expect(await screen.findByText("Pronunciación no disponible")).toBeDefined()
+    await screen.findByRole("heading", { name: mockWord.nasaYuwe })
+    expect(screen.queryByText(/Pronunciación/)).toBeNull()
+    expect(screen.queryByText(/\[.*\]/)).toBeNull()
+    expect(screen.queryByText(/No hay ejemplos/)).toBeNull()
+    expect(screen.queryByText(/Sin información contextual/)).toBeNull()
+  })
+
+  it("título en Nasa Yuwe con botón de copiar", async () => {
+    vi.mocked(fetch).mockResolvedValue(Response.json(mockWord))
+    renderCard()
+    const titulo = await screen.findByRole("heading", { name: mockWord.nasaYuwe })
+    expect(titulo.getAttribute("lang")).toBe("pbb")
+    expect(screen.getByRole("button", { name: new RegExp(`Copiar «${mockWord.nasaYuwe}»`) })).toBeDefined()
   })
 
   it("shows audio player", async () => {

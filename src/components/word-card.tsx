@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Pause, Play, Volume2 } from "lucide-react"
+import { Pause, Play } from "lucide-react"
 
 interface WordCardProps {
   word: {
@@ -205,12 +205,6 @@ export function WordCard({ word, variant, onOpen, onPlayState }: WordCardProps) 
       <p className="mt-1 text-[15px] font-medium text-foreground">
         {word.spanish}
       </p>
-      {word.pronunciation && (
-        <p className="mt-1 flex items-center gap-1 text-[13px] text-muted-foreground">
-          <Volume2 className="h-3 w-3" aria-hidden="true" />[
-          {word.pronunciation}]
-        </p>
-      )}
       {audioElement}
     </article>
   )
