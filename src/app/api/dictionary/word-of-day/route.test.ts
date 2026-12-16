@@ -49,12 +49,21 @@ describe("GET /api/dictionary/word-of-day", () => {
     expect(body.word.examples[0].spanish).toBe("Agua fría")
   })
 
-  it("elige entre palabras publicadas con imagen y/o audio", async () => {
+  it("prefiere palabras publicadas con ilustración", async () => {
     vi.mocked(db.dictionaryWord.count).mockResolvedValue(10)
     vi.mocked(db.dictionaryWord.findMany).mockResolvedValue([word] as never)
     await GET(req("2026-12-13"))
     const where = vi.mocked(db.dictionaryWord.findMany).mock.calls[0][0]?.where as any
-    expect(where.status).toBe("PUBLISHED")
+    expect(where).toEqual({ status: "PUBLISHED", illustrationUrl: { not: null } })
+  })
+
+  it("sin ilustradas, elige entre las que tienen imagen o audio", async () => {
+    vi.mocked(db.dictionaryWord.count)
+      .mockResolvedValueOnce(0)
+      .mockResolvedValueOnce(5)
+    vi.mocked(db.dictionaryWord.findMany).mockResolvedValue([word] as never)
+    await GET(req("2026-12-13"))
+    const where = vi.mocked(db.dictionaryWord.findMany).mock.calls[0][0]?.where as any
     expect(where.OR).toEqual([
       { illustrationUrl: { not: null } },
       { audioUrl: { not: null } },
@@ -63,6 +72,7 @@ describe("GET /api/dictionary/word-of-day", () => {
 
   it("si no hay palabras con medios, usa todas las publicadas", async () => {
     vi.mocked(db.dictionaryWord.count)
+      .mockResolvedValueOnce(0)
       .mockResolvedValueOnce(0)
       .mockResolvedValueOnce(7)
     vi.mocked(db.dictionaryWord.findMany).mockResolvedValue([word] as never)

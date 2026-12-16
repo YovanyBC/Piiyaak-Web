@@ -38,15 +38,21 @@ export async function GET(request: Request) {
     }
     const dateKey = dateParam ?? projectDateKey()
 
-    const withMedia = {
-      status: "PUBLISHED",
-      OR: [{ illustrationUrl: { not: null } }, { audioUrl: { not: null } }],
-    }
-    let where: Record<string, unknown> = withMedia
-    let total = await db.dictionaryWord.count({ where: withMedia })
-    if (total === 0) {
-      where = { status: "PUBLISHED" }
+    // Grupos por prioridad: con ilustración → con audio → cualquiera publicada.
+    const tiers: Record<string, unknown>[] = [
+      { status: "PUBLISHED", illustrationUrl: { not: null } },
+      {
+        status: "PUBLISHED",
+        OR: [{ illustrationUrl: { not: null } }, { audioUrl: { not: null } }],
+      },
+      { status: "PUBLISHED" },
+    ]
+    let where: Record<string, unknown> = tiers[0]
+    let total = 0
+    for (const tier of tiers) {
+      where = tier
       total = await db.dictionaryWord.count({ where })
+      if (total > 0) break
     }
 
     if (total === 0) {

@@ -3,6 +3,7 @@
 import { useCallback } from "react"
 import { PreviewAudioButton } from "@/components/preview-audio-button"
 import { cn } from "@/lib/utils"
+import { getCategoryDisplay, parseCategories } from "@/components/word-detail"
 
 export interface WordPreview {
   id: string
@@ -55,6 +56,9 @@ export function WordPreviewTile({
   const hasImage = Boolean(word.illustrationUrl)
   const horizontal = layout === "horizontal"
   const title = word.nasaYuwe || word.spanish
+  const category = parseCategories(word.category ?? null)
+    .map(getCategoryDisplay)
+    .join(" · ")
   const subtitle = word.nasaYuwe ? word.spanish : null
 
   return (
@@ -67,7 +71,9 @@ export function WordPreviewTile({
       data-testid="word-preview-tile"
       className={cn(
         "group relative cursor-pointer rounded-xl border border-outline-variant/30 bg-surface-container-low transition-[box-shadow,border-color,transform] hover:border-secondary/40 motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary",
-        horizontal ? "flex items-center gap-3 p-2.5" : "flex flex-col p-2",
+        horizontal
+          ? cn("flex items-center gap-3 p-2.5", !hasImage && "w-fit min-w-56 max-w-full pr-5")
+          : "flex flex-col p-2",
         className
       )}
     >
@@ -123,9 +129,9 @@ export function WordPreviewTile({
             {subtitle}
           </p>
         )}
-        {word.category && (
+        {category && (
           <span className="mt-1 inline-flex max-w-full truncate rounded-full border border-secondary/30 bg-secondary-container px-1.5 py-px text-2xs font-medium text-montana">
-            {word.category}
+            {category}
           </span>
         )}
       </div>
