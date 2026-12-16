@@ -57,8 +57,11 @@ export async function backfillMediaSha256(opts: {
   // ---- 1. Filas MediaAsset sin hash, por lotes reanudables ----
   let cursor: string | undefined;
   for (;;) {
+    // `select` mínimo: filas legacy con `updatedAt`/`createdAt` en
+    // '0000-00-00' hacen fallar a Prisma si se leen esas columnas.
     const batch = await db.mediaAsset.findMany({
       where: { sha256: null },
+      select: { id: true, objectKey: true },
       orderBy: { id: "asc" },
       take: batchSize,
       ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
@@ -85,7 +88,8 @@ export async function backfillMediaSha256(opts: {
         report.missingInR2.push({ objectKey: row.objectKey, mediaAssetId: row.id });
         continue;
       }
-      await db.mediaAsset.update({
+      // updateMany no devuelve la fila (evita leer fechas inválidas).
+      await db.mediaAsset.updateMany({
         where: { id: row.id },
         data: { sha256: sha256Hex(bytes) },
       });
