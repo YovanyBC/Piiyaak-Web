@@ -11,6 +11,7 @@ import {
   CloudOff,
   HardDrive,
   CheckCircle2,
+  MapPin,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ import { AudioPlayer } from "@/components/audio-player";
 import { getCategoryDisplay, type WordDetail } from "./word-detail";
 import { CopyButton } from "@/components/copy-button";
 import { SugerirCambio } from "@/components/revision/sugerir-cambio";
+import { SelloFicha } from "@/components/revision/sello-ficha";
 
 interface WordContentProps {
   word: WordDetail | null;
@@ -71,6 +73,12 @@ export function WordContent({
   // Sin ilustración la grilla colapsa a una sola columna: WordIllustration
   // retorna null y no se reserva su hueco (misma regla que el skeleton).
   const hasIllustration = Boolean(word.illustrationUrl);
+  // Fase 5: si hay ficha comunitaria, su categoría manda (tiene nombres
+  // nuevos como «Interrogativo» que la lista vieja no conoce).
+  const ficha = word.ficha ?? null;
+  const catLabels = ficha?.categoria ? [ficha.categoria] : categories.map(getCategoryDisplay);
+  const otrasEscrituras = ficha ? ficha.escrituras.filter((e) => !e.principal || e.forma !== word.nasaYuwe) : [];
+  const territorioPrincipal = ficha?.escrituras.find((e) => e.principal)?.territorio ?? null;
 
   return (
     <div
@@ -96,18 +104,19 @@ export function WordContent({
           (contexto largo, muchos ejemplos); la ficha típica entra sin scroll. */}
       <div className="md:min-h-0 md:overflow-y-auto md:p-8 md:pl-4">
       {/* Categoría (sin badge de "desconocida": no se muestra al público). */}
-      {categories.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mb-1.5">
-          {categories.map((cat) => (
+      {(catLabels.length > 0 || ficha) && (
+        <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+          {catLabels.map((label) => (
             <Badge
-              key={cat}
+              key={label}
               variant="secondary"
               className="text-xs gap-1 bg-surface-container-highest text-foreground hover:bg-secondary-container transition-colors cursor-pointer"
             >
               <Tag className="h-3 w-3" />
-              {getCategoryDisplay(cat)}
+              {label}
             </Badge>
           ))}
+          {ficha && <SelloFicha sello={ficha.sello} />}
         </div>
       )}
 
@@ -125,6 +134,12 @@ export function WordContent({
             <CopyButton text={word.nasaYuwe} />
           </div>
           <p className="mt-0.5 text-lg text-muted-foreground">{word.spanish}</p>
+          {ficha && ficha.glosas.length > 0 && (
+            <p className="text-sm text-muted-foreground">También: {ficha.glosas.join(", ")}</p>
+          )}
+          {territorioPrincipal && (
+            <p className="text-xs text-muted-foreground">Escritura de {territorioPrincipal}</p>
+          )}
           {isAuthenticated && isOnline && word.id && (
             <div className="-ml-2 mt-1">
               <SugerirCambio wordId={word.id} />
@@ -202,6 +217,32 @@ export function WordContent({
         )}
 
         {/* Ejemplos: la sección se oculta si no hay. */}
+        {otrasEscrituras.length > 0 && (
+          <div className="flex flex-col gap-1.5">
+            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-primary" />
+              Otras formas de escribirla
+            </h3>
+            <ul className="flex flex-col gap-1">
+              {otrasEscrituras.map((e, i) => (
+                <li key={`${e.forma}-${i}`} className="flex flex-wrap items-center gap-2 text-sm">
+                  <span lang="pbb" className="font-semibold text-primary">{e.forma}</span>
+                  {e.territorio && <span className="text-muted-foreground">{e.territorio}</span>}
+                  <SelloFicha sello={e.sello} pequeno />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {ficha && ficha.temas.length > 0 && (
+          <div className="flex flex-wrap gap-1.5" aria-label="Temas">
+            {ficha.temas.map((t) => (
+              <Badge key={t} variant="outline" className="text-xs font-normal">{t}</Badge>
+            ))}
+          </div>
+        )}
+
         {word.examples && word.examples.length > 0 && (
           <div className="flex flex-col gap-1.5">
             <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">

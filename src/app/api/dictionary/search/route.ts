@@ -1,5 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { claveBusqueda } from '@/lib/nasa-yuwe/normaliza'
+
+/**
+ * Otras escrituras y traducciones visibles que coinciden con la búsqueda.
+ * Devuelve fichaId → textos que coincidieron. Nunca falla: sin tablas de
+ * fichas (o en tests sin ellas) devuelve vacío y la búsqueda sigue igual.
+ */
+async function buscarAlternas(query: string): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>()
+  const clave = claveBusqueda(query)
+  if (clave.length < 2) return out
+  try {
+    const visible = { in: ["VALIDADO", "SEGUN_FUENTE"] as ("VALIDADO" | "SEGUN_FUENTE")[] }
+    const [esc, glo] = await Promise.all([
+      db.escritura.findMany({
+        where: { formaBusqueda: { contains: clave }, estado: visible, eliminadoEn: null },
+        select: { fichaId: true, forma: true },
+        take: 30,
+      }),
+      db.glosa.findMany({
+        where: { textoBusqueda: { contains: clave }, estado: visible, eliminadoEn: null },
+        select: { fichaId: true, texto: true },
+        take: 30,
+      }),
+    ])
+    for (const e of esc) out.set(e.fichaId, [...(out.get(e.fichaId) ?? []), e.forma])
+    for (const g of glo) out.set(g.fichaId, [...(out.get(g.fichaId) ?? []), g.texto])
+  } catch {
+    // sin fichas: búsqueda clásica
+  }
+  return out
+}
 
 /**
  * Normalize a string for comparison:
@@ -89,6 +121,10 @@ export async function GET(request: NextRequest) {
       take: 50,
     })
 
+    // Fase 5: también encuentra la palabra por sus otras escrituras
+    // (otros territorios) y otras traducciones al español.
+    const altPromise = buscarAlternas(query)
+
     const rawResults = await Promise.race([searchPromise, timeoutPromise])
 
     // If timeout occurred, return empty results
@@ -100,13 +136,27 @@ export async function GET(request: NextRequest) {
       })
     }
 
+    const alternas = await Promise.race([altPromise, timeoutPromise.then(() => new Map<string, string[]>())])
+    const yaEsta = new Set(rawResults.map((w) => w.id))
+    const faltan = [...alternas.keys()].filter((id) => !yaEsta.has(id))
+    const extra = faltan.length
+      ? await db.dictionaryWord
+          .findMany({
+            where: { id: { in: faltan }, status: "PUBLISHED" },
+            select: { id: true, spanish: true, nasaYuwe: true, pronunciation: true, category: true, audioUrl: true },
+          })
+          .catch(() => [])
+      : []
+
     // Rank results by relevance: exact → prefix → partial
-    const ranked = rawResults
+    const ranked = [...rawResults, ...extra]
       .map((word) => {
-        // Best relevance across both fields (spanish and nasaYuwe)
+        // Best relevance across both fields (spanish and nasaYuwe) and the
+        // other writings/translations of the same ficha.
         const relSpanish = getRelevance(word.spanish, query)
         const relNasa = getRelevance(word.nasaYuwe, query)
-        const bestRelevance = Math.min(relSpanish, relNasa)
+        const relAlt = Math.min(3, ...(alternas.get(word.id) ?? []).map((t) => getRelevance(t, query)))
+        const bestRelevance = Math.min(relSpanish, relNasa, relAlt)
         return { ...word, relevance: bestRelevance }
       })
       .sort((a, b) => {

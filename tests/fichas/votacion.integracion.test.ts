@@ -3,6 +3,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest"
 import { testDb, disconnectTestDb } from "../fase-a/test-db"
 import { crearSugerencia, votar, editarSugerencia, ErrorSugerencia, validarNueva } from "@/lib/fichas/sugerencias"
 import { listarBandeja, detalleSugerencia } from "@/lib/fichas/bandeja"
+import { fichaPublica } from "@/lib/fichas/ficha-publica"
 
 /**
  * Motor de sugerencias y votación contra MariaDB real: nadie publica solo,
@@ -70,6 +71,7 @@ describe("sugerencias y votación contra MariaDB", () => {
     await espera403(votar(db, { sugerenciaId: s.id, userId: U[0]!, responsable: "autor", decision: "APROBAR" })) // autor
     await espera403(votar(db, { sugerenciaId: s.id, userId: U[5]!, responsable: "ex", decision: "APROBAR" })) // mandato vencido
 
+    expect((await fichaPublica(db, W))?.sello.tipo).toBe("SEGUN_FUENTE")
     const v0 = await version()
     let r = await votar(db, { sugerenciaId: s.id, userId: U[1]!, responsable: "u1", decision: "APROBAR" })
     r = await votar(db, { sugerenciaId: s.id, userId: U[2]!, responsable: "u2", decision: "APROBAR" })
@@ -92,6 +94,9 @@ describe("sugerencias y votación contra MariaDB", () => {
     const pub = await db.fichaPublicada.findUnique({ where: { fichaId: W } })
     expect(pub?.datos).toMatchObject({ nasaYuwe: "Kũse" })
     expect(await version()).toBeGreaterThan(v0)
+    const vista = await fichaPublica(db, W)
+    expect(vista?.sello).toMatchObject({ tipo: "VALIDADO", texto: "Validado por la comunidad" })
+    expect(vista?.escrituras[0]).toMatchObject({ forma: "Kũse", territorio: "Prueba" })
 
     // Ya no se puede votar una sugerencia aplicada.
     await expect(votar(db, { sugerenciaId: s.id, userId: U[4]!, responsable: "u4", decision: "APROBAR" })).rejects.toThrow(/abierta/)
