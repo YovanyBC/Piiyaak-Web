@@ -65,3 +65,13 @@ describe("aplicarMigracionFichas", () => {
     expect(f.ejecutadas).toHaveLength(MIGRACION_SENTENCIAS.length)
   })
 })
+
+describe("migración de identidad de territorios (embebida)", () => {
+  it("la suma y la sentencia coinciden con el archivo de Prisma", async () => {
+    const { MIGRACION_TERRITORIOS } = await import("./migracion-territorios")
+    const ruta = join(process.cwd(), "prisma/migrations", MIGRACION_TERRITORIOS.nombre, "migration.sql")
+    expect(createHash("sha256").update(readFileSync(ruta)).digest("hex")).toBe(MIGRACION_TERRITORIOS.checksum)
+    const sql = readFileSync(ruta, "utf8").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n").trim().replace(/;$/, "")
+    expect(MIGRACION_TERRITORIOS.sentencias).toEqual([sql])
+  })
+})

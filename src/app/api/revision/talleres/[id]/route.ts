@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { requireAuth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { ErrorSugerencia } from "@/lib/fichas/sugerencias"
-import { agregarAsistente, agregarFichas, detalleTaller, guardarActa, quitarAsistente } from "@/lib/fichas/talleres"
+import { agregarAsistente, agregarFichas, agregarSugeridas, detalleTaller, guardarActa, quitarAsistente } from "@/lib/fichas/talleres"
 
 type Ctx = { params: Promise<{ id: string }> }
 
@@ -17,7 +17,8 @@ export async function GET(_req: Request, { params }: Ctx) {
 
 /**
  * PATCH: una acción por llamada.
- * { fichaIds: [...] } agrega a la agenda · { asistente: { nombre, papel } }
+ * { fichaIds: [...] } agrega a la agenda · { sugeridas: 10 } agrega fichas sin
+ * escritura de este territorio · { asistente: { nombre, papel } }
  * · { quitarAsistente: personaId } · { acta: "..." }
  */
 export async function PATCH(req: Request, { params }: Ctx) {
@@ -29,6 +30,9 @@ export async function PATCH(req: Request, { params }: Ctx) {
     if (Array.isArray(b.fichaIds)) {
       const n = await agregarFichas(db, session.user, id, b.fichaIds.filter((x): x is string => typeof x === "string").slice(0, 200))
       return NextResponse.json({ agregadas: n })
+    }
+    if (typeof b.sugeridas === "number") {
+      return NextResponse.json({ agregadas: await agregarSugeridas(db, session.user, id, b.sugeridas) })
     }
     if (b.asistente && typeof b.asistente === "object") {
       const a = b.asistente as Record<string, unknown>

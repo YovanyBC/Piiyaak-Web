@@ -28,6 +28,8 @@ const texto = (v: unknown) => (v === null || v === undefined || v === "" ? "(vac
 
 /** Resumen corto de lo que propone una sugerencia. */
 export function describe(tipo: string, c: Contenido): { titulo: string; antes?: string; despues?: string; nota?: string } {
+  if (tipo === "CREAR" && c.forma)
+    return { titulo: `Agregar la escritura de ${texto(c.territorio)}`, despues: texto(c.forma), nota: (c.comentario as string) || undefined }
   if (tipo === "CREAR")
     return { titulo: "Ficha nueva", despues: `${texto(c.nasaYuwe)} — ${texto(c.spanish)}`, nota: (c.comentario as string) || undefined }
   if (tipo === "RETIRAR") return { titulo: "Retirar la ficha del diccionario", nota: `Motivo: ${texto(c.motivo)}` }

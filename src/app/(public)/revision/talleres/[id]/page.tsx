@@ -19,6 +19,7 @@ type Item = {
   spanish: string
   categoria: string | null
   escrituras: { forma: string; territorio: string | null }[]
+  formaTerritorio: string | null
   notaCultural: string | null
   audioUrl: string | null
   illustrationUrl: string | null
@@ -33,6 +34,7 @@ type Item = {
 }
 type Taller = {
   id: string
+  territorioId: string
   territorio: { corto: string; nombre: string } | null
   fecha: string
   lugar: string | null
@@ -96,7 +98,7 @@ export default function TallerPage() {
     setForm({
       historia: n.historia,
       pronunciacion: n.pronunciacion,
-      escritura: it.escrituraPropuesta ?? it.nasaYuwe,
+      escritura: it.escrituraPropuesta ?? it.formaTerritorio ?? "",
       preguntas: it.preguntasAbiertas ?? "",
       motivo: it.motivo ?? "",
       retomar: it.retomarConFichaId ?? "",
@@ -190,6 +192,9 @@ export default function TallerPage() {
       </Link>
       <header>
         <h1 className="text-2xl font-semibold">Taller de {t.territorio?.nombre}</h1>
+        <p className="text-xs text-muted-foreground">
+          <Link className="underline" href={`/territorios/${t.territorioId}`}>Ver el territorio y su avance</Link>
+        </p>
         <p className="text-sm text-muted-foreground">{fecha(t.fecha)}{t.lugar ? ` · ${t.lugar}` : ""}</p>
       </header>
       {error && <p className="text-sm text-destructive">{error}</p>}
@@ -243,7 +248,11 @@ export default function TallerPage() {
                   <h2 className="font-semibold">3. Escritura</h2>
                   <Input lang="pbb" disabled={!editable || !!it.sugerenciaId} aria-label="Escritura acordada" className="text-lg"
                     value={form.escritura} onChange={(e) => setForm({ ...form, escritura: e.target.value })} />
-                  <p className="text-xs text-muted-foreground">Si queda igual, el consenso confirma la escritura actual.</p>
+                  <p className="text-xs text-muted-foreground">
+                    {it.formaTerritorio
+                      ? `Hoy en ${t.territorio?.corto ?? "este territorio"} se escribe «${it.formaTerritorio}». Si queda igual, el consenso la confirma.`
+                      : `Esta ficha aún no tiene escritura de ${t.territorio?.corto ?? "este territorio"}: lo que acuerden se agrega como su forma, sin cambiar la de otros territorios. Como referencia: ${it.nasaYuwe}${it.escrituras[0]?.territorio ? ` (${it.escrituras[0].territorio})` : ""}.`}
+                  </p>
                   <Textarea rows={2} disabled={!editable} placeholder="Preguntas que quedan abiertas (opcional)"
                     value={form.preguntas} onChange={(e) => setForm({ ...form, preguntas: e.target.value })} />
                 </li>
@@ -305,6 +314,9 @@ export default function TallerPage() {
                     <Plus className="h-3 w-3" />{h.nasaYuwe} — {h.spanish}
                   </button>
                 ))}
+                <Button size="sm" variant="outline" className="w-full" onClick={() => void patch({ sugeridas: 10 })}>
+                  Agregar 10 palabras para empezar
+                </Button>
                 <Button size="sm" variant="ghost" className="w-full" onClick={() =>
                   pedir<{ casos: Caso[] }>("/api/revision/casos").then((r) => setCasos(r.casos)).catch((e: Error) => setError(e.message))}>
                   Ver casos por revisar

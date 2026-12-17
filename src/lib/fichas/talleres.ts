@@ -58,6 +58,37 @@ export async function agregarFichas(db: Db, user: { id: string; role?: string | 
   return r.count
 }
 
+/**
+ * Para empezar un taller: agrega `n` fichas que aún no tienen escritura de
+ * este territorio, primero las que tienen ilustración y audio (más fáciles
+ * de presentar).
+ */
+export async function agregarSugeridas(db: Db, user: { id: string; role?: string | null }, tallerId: string, n = 10) {
+  const t = await tallerEditable(db, user, tallerId)
+  const enAgenda = await db.tallerFicha.findMany({ where: { tallerId }, select: { fichaId: true } })
+  const conEscritura = await db.escritura.findMany({
+    where: { territorioId: t.territorioId, eliminadoEn: null, estado: { not: "RETIRADO" } },
+    select: { fichaId: true },
+  })
+  const excluir = new Set([...enAgenda, ...conEscritura].map((x) => x.fichaId))
+  const visibles = await db.ficha.findMany({
+    where: { estado: { in: ["VALIDADO", "SEGUN_FUENTE"] }, eliminadoEn: null },
+    select: { id: true },
+  })
+  const candidatas = visibles.map((f) => f.id).filter((id) => !excluir.has(id))
+  if (!candidatas.length) return 0
+  const words = await db.dictionaryWord.findMany({
+    where: { id: { in: candidatas }, status: "PUBLISHED" },
+    select: { id: true, audioUrl: true, illustrationUrl: true, spanish: true },
+  })
+  const puntaje = (w: (typeof words)[number]) => (w.illustrationUrl ? 2 : 0) + (w.audioUrl ? 1 : 0)
+  const elegidas = words
+    .sort((a, b) => puntaje(b) - puntaje(a) || a.spanish.localeCompare(b.spanish, "es"))
+    .slice(0, Math.min(Math.max(n, 1), 50))
+    .map((w) => w.id)
+  return agregarFichas(db, user, tallerId, elegidas)
+}
+
 export async function agregarAsistente(
   db: Db,
   user: { id: string; role?: string | null },
@@ -121,24 +152,26 @@ export async function guardarFicha(
   if (resultado === "CONSENSO") {
     if (!escrituraFinal) throw new ErrorSugerencia("Con consenso hay que anotar la escritura acordada")
     if (!sugerenciaId) {
-      const principal = await db.escritura.findFirst({
-        where: { fichaId, eliminadoEn: null },
+      // La escritura que se acuerda es la de ESTE territorio: si la ficha ya
+      // la tiene, se propone cambiarla (o confirmarla); si no, agregarla.
+      // Nunca se toca la escritura de otro territorio.
+      const propia = await db.escritura.findFirst({
+        where: { fichaId, territorioId: t.territorioId, eliminadoEn: null, estado: { not: "RETIRADO" } },
         orderBy: [{ principal: "desc" }, { creadoEn: "asc" }],
       })
-      if (!principal) throw new ErrorSugerencia("La ficha no tiene escritura")
       const fechaTxt = t.fecha.toISOString().slice(0, 10)
-      const s = await crearSugerencia(
-        db,
-        {
-          tipo: "CAMBIAR",
-          elemento: "ESCRITURA",
-          elementoId: principal.id,
-          campo: "forma",
-          valor: normalizaForma(escrituraFinal),
-          comentario: `Consenso del taller del ${fechaTxt}${t.lugar ? ` en ${t.lugar}` : ""}.`,
-        },
-        user.id
-      )
+      const comentario = `Consenso del taller del ${fechaTxt}${t.lugar ? ` en ${t.lugar}` : ""}.`
+      const s = propia
+        ? await crearSugerencia(
+            db,
+            { tipo: "CAMBIAR", elemento: "ESCRITURA", elementoId: propia.id, campo: "forma", valor: normalizaForma(escrituraFinal), comentario },
+            user.id
+          )
+        : await crearSugerencia(
+            db,
+            { tipo: "AGREGAR_ESCRITURA", fichaId, territorioId: t.territorioId, forma: escrituraFinal, comentario },
+            user.id
+          )
       sugerenciaId = s.id
     }
   }
@@ -232,6 +265,8 @@ export async function detalleTaller(db: Db, user: { id: string; role?: string | 
         spanish: f?.glosas[0]?.texto ?? "",
         categoria: f?.categoria?.nombre ?? null,
         escrituras: (f?.escrituras ?? []).map((e) => ({ forma: e.forma, territorio: e.territorio?.corto ?? null })),
+        // La escritura de ESTE territorio, si ya existe (si no, el consenso la agrega).
+        formaTerritorio: f?.escrituras.find((e) => e.territorioId === t.territorioId && e.estado !== "RETIRADO")?.forma ?? null,
         notaCultural: f?.notaCultural ?? w?.culturalContext ?? null,
         audioUrl: w?.audioUrl ?? null,
         illustrationUrl: w?.illustrationUrl ?? null,

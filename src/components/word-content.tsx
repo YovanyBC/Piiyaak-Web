@@ -78,7 +78,7 @@ export function WordContent({
   const ficha = word.ficha ?? null;
   const catLabels = ficha?.categoria ? [ficha.categoria] : categories.map(getCategoryDisplay);
   const otrasEscrituras = ficha ? ficha.escrituras.filter((e) => !e.principal || e.forma !== word.nasaYuwe) : [];
-  const territorioPrincipal = ficha?.escrituras.find((e) => e.principal)?.territorio ?? null;
+  const escrituraPrincipal = ficha?.escrituras.find((e) => e.principal) ?? null;
 
   return (
     <div
@@ -137,8 +137,13 @@ export function WordContent({
           {ficha && ficha.glosas.length > 0 && (
             <p className="text-sm text-muted-foreground">También: {ficha.glosas.join(", ")}</p>
           )}
-          {territorioPrincipal && (
-            <p className="text-xs text-muted-foreground">Escritura de {territorioPrincipal}</p>
+          {escrituraPrincipal?.territorio && (
+            <p className="text-xs text-muted-foreground">
+              Escritura de{" "}
+              <a className="underline underline-offset-2 hover:text-primary" href={`/territorios/${escrituraPrincipal.territorioId}`}>
+                {escrituraPrincipal.territorio}
+              </a>
+            </p>
           )}
           {isAuthenticated && isOnline && word.id && (
             <div className="-ml-2 mt-1">
@@ -227,7 +232,11 @@ export function WordContent({
               {otrasEscrituras.map((e, i) => (
                 <li key={`${e.forma}-${i}`} className="flex flex-wrap items-center gap-2 text-sm">
                   <span lang="pbb" className="font-semibold text-primary">{e.forma}</span>
-                  {e.territorio && <span className="text-muted-foreground">{e.territorio}</span>}
+                  {e.territorio && (
+                    <a className="text-muted-foreground underline-offset-2 hover:underline" href={`/territorios/${e.territorioId}`}>
+                      {e.territorio}
+                    </a>
+                  )}
                   <SelloFicha sello={e.sello} pequeno />
                 </li>
               ))}

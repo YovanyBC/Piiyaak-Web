@@ -327,6 +327,15 @@ model Territorio {
   variante     String?
   varianteSub  String?
   publico      Boolean  @default(false) // true solo cuando la comunidad lo valida
+  /// Identidad del territorio (la edita el equipo; `nombre` y `corto` se
+  /// recalculan a partir de estos campos para mostrarlos en todas partes).
+  nombreNasa    String?               // Kwẽe Zi'j
+  nombreOficial String?               // Resguardo Indígena de Huila
+  otrosNombres  Json?                 // ["Wila", "Resguardo de Huila", "Mesa de Caloto"]
+  notaNombre    String?  @db.Text     // «En proceso de llamarse Territorio Ancestral Kwẽe Zi'j»
+  municipio     String?
+  departamento  String?
+  descripcion   String?  @db.Text
   porcentajeAprobacion Int @default(75)  // % de los votos emitidos
   minimoVotos          Int @default(3)   // para que dos personas no decidan solas
 

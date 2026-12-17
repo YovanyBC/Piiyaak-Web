@@ -1,5 +1,13 @@
 import { randomUUID } from "crypto"
 import { MIGRACION_CHECKSUM, MIGRACION_NOMBRE, MIGRACION_SENTENCIAS } from "./migracion-sql"
+import { MIGRACION_TERRITORIOS } from "./migracion-territorios"
+
+export type Migracion = { nombre: string; checksum: string; sentencias: string[] }
+
+const FICHAS: Migracion = { nombre: MIGRACION_NOMBRE, checksum: MIGRACION_CHECKSUM, sentencias: MIGRACION_SENTENCIAS }
+
+/** Migraciones que Hostinger no aplica solo, en orden. */
+export const MIGRACIONES_PENDIENTES: Migracion[] = [FICHAS, MIGRACION_TERRITORIOS]
 
 type DbRaw = {
   $queryRawUnsafe: <T = unknown>(q: string, ...v: unknown[]) => Promise<T>
@@ -16,6 +24,11 @@ export type ResultadoMigracion =
  * `prisma migrate deploy`, para que el historial de Prisma quede al día.
  */
 export async function aplicarMigracionFichas(db: DbRaw): Promise<ResultadoMigracion> {
+  return aplicarMigracion(db, FICHAS)
+}
+
+/** Aplica una migración embebida (idempotente) y la registra como Prisma. */
+export async function aplicarMigracion(db: DbRaw, m: Migracion): Promise<ResultadoMigracion> {
   const tablaPrisma = await db.$queryRawUnsafe<{ n: number | bigint }[]>(
     "SELECT COUNT(*) AS n FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = '_prisma_migrations'"
   )
@@ -24,13 +37,13 @@ export async function aplicarMigracionFichas(db: DbRaw): Promise<ResultadoMigrac
   if (hayRegistro) {
     const ya = await db.$queryRawUnsafe<{ n: number | bigint }[]>(
       "SELECT COUNT(*) AS n FROM `_prisma_migrations` WHERE migration_name = ? AND finished_at IS NOT NULL AND rolled_back_at IS NULL",
-      MIGRACION_NOMBRE
+      m.nombre
     )
     if (Number(ya[0]?.n ?? 0) > 0) return { estado: "ya-aplicada" }
   }
 
   const inicio = new Date()
-  for (const sentencia of MIGRACION_SENTENCIAS) {
+  for (const sentencia of m.sentencias) {
     await db.$executeRawUnsafe(sentencia)
   }
 
@@ -38,10 +51,10 @@ export async function aplicarMigracionFichas(db: DbRaw): Promise<ResultadoMigrac
     await db.$executeRawUnsafe(
       "INSERT INTO `_prisma_migrations` (id, checksum, finished_at, migration_name, logs, rolled_back_at, started_at, applied_steps_count) VALUES (?, ?, CURRENT_TIMESTAMP(3), ?, NULL, NULL, ?, 1)",
       randomUUID(),
-      MIGRACION_CHECKSUM,
-      MIGRACION_NOMBRE,
+      m.checksum,
+      m.nombre,
       inicio
     )
   }
-  return { estado: "aplicada", sentencias: MIGRACION_SENTENCIAS.length, registradaEnPrisma: hayRegistro }
+  return { estado: "aplicada", sentencias: m.sentencias.length, registradaEnPrisma: hayRegistro }
 }

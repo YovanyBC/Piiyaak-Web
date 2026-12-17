@@ -1,26 +1,27 @@
 import { NextResponse } from "next/server"
 import { requireRole } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { aplicarMigracionFichas } from "@/lib/fichas/aplicar-migracion"
+import { aplicarMigracion, MIGRACIONES_PENDIENTES } from "@/lib/fichas/aplicar-migracion"
 
 /**
- * POST /api/admin/db/migrar-fichas (solo admin) — USO ÚNICO.
+ * POST /api/admin/db/migrar-fichas (solo admin).
  *
- * Crea en la base de producción las tablas nuevas del modelo por conceptos
- * (migración 20261217000000_modelo_fichas). Solo agrega tablas: no modifica
- * ni borra nada existente. Si ya se aplicó, no hace nada.
- * Se puede retirar del código cuando la migración figure en producción.
+ * Aplica en producción las migraciones del modelo por conceptos que Hostinger
+ * no corre al publicar (tablas de fichas e identidad de territorios). Solo
+ * agregan tablas o columnas: no modifican ni borran nada. Las ya aplicadas
+ * se saltan.
  */
 export async function POST() {
   const { error } = await requireRole("admin")
   if (error) return error
   try {
-    const resultado = await aplicarMigracionFichas(db)
-    return NextResponse.json(resultado)
+    const resultados: Record<string, unknown> = {}
+    for (const m of MIGRACIONES_PENDIENTES) resultados[m.nombre] = await aplicarMigracion(db, m)
+    return NextResponse.json(resultados)
   } catch (err) {
-    console.error("Migración de tablas de fichas:", err)
+    console.error("Migraciones de fichas:", err)
     return NextResponse.json(
-      { message: "Error al crear las tablas", detalle: err instanceof Error ? err.message : String(err) },
+      { message: "Error al aplicar las migraciones", detalle: err instanceof Error ? err.message : String(err) },
       { status: 500 }
     )
   }

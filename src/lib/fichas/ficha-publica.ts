@@ -18,7 +18,8 @@ export type FichaPublica = {
   glosas: string[] // otras traducciones al español (sin la principal)
   escrituras: {
     forma: string
-    territorio: string | null
+    territorio: string | null // nombre visible: «Kwẽe Zi'j (Resguardo Indígena de Huila)»
+    territorioId: string | null
     alfabeto: string
     principal: boolean
     sello: Sello
@@ -41,7 +42,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
       glosas: { where: { eliminadoEn: null } },
       escrituras: {
         where: { eliminadoEn: null },
-        include: { territorio: { select: { corto: true } }, fuente: { select: { corto: true } } },
+        include: { territorio: { select: { nombre: true } }, fuente: { select: { corto: true } } },
       },
       temas: { include: { tema: { include: { padre: { select: { nombre: true } } } } } },
     },
@@ -59,7 +60,8 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
     glosas: f.glosas.filter((g) => visible(g.estado) && !g.principal).map((g) => g.texto),
     escrituras: escrituras.map((e) => ({
       forma: e.forma,
-      territorio: e.territorio?.corto ?? null,
+      territorio: e.territorio?.nombre ?? null,
+      territorioId: e.territorioId,
       alfabeto: e.alfabeto,
       principal: e.principal,
       sello: sello(e.estado, e.fuente?.corto ?? null),
