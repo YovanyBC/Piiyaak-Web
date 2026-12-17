@@ -96,7 +96,12 @@ export default function DetalleRevisionPage() {
     try {
       const r = await pedir<{ aplicada: boolean; faltanVotos: number }>(`/api/revision/sugerencias/${id}/votos`, {
         method: "POST",
-        body: JSON.stringify({ decision, comentario }),
+        body: JSON.stringify({
+          decision,
+          comentario,
+          // Si se vota desde un taller, el voto queda asociado a ese taller.
+          tallerId: new URLSearchParams(window.location.search).get("taller") || undefined,
+        }),
       })
       setAviso(r.aplicada ? "Tu voto completó la aprobación: el cambio ya está publicado." : "Tu voto quedó registrado. Puedes cambiarlo mientras siga en votación.")
       setComentario("")

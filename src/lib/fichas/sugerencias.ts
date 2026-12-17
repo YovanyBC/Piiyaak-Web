@@ -220,6 +220,12 @@ export async function votar(
   if ((p.decision === "RECHAZAR" || p.decision === "PEDIR_CAMBIOS") && !p.comentario?.trim())
     throw new ErrorSugerencia("Para rechazar o pedir cambios hay que escribir un comentario")
 
+  // Un voto de taller solo se asocia a un taller real del mismo territorio.
+  const tallerId =
+    p.tallerId && (await db.taller.findFirst({ where: { id: p.tallerId, territorioId: s.territorioId }, select: { id: true } }))
+      ? p.tallerId
+      : null
+
   return db.$transaction(async (tx) => {
     await tx.revision.upsert({
       where: {
@@ -232,9 +238,9 @@ export async function votar(
         userId: p.userId,
         decision: p.decision,
         comentario: p.comentario?.trim() || null,
-        tallerId: p.tallerId ?? null,
+        tallerId,
       },
-      update: { decision: p.decision, comentario: p.comentario?.trim() || null, creadoEn: new Date() },
+      update: { decision: p.decision, comentario: p.comentario?.trim() || null, creadoEn: new Date(), ...(tallerId ? { tallerId } : {}) },
     })
     const resultado = await estadoVotacion(tx, s.id)
     let aplicada = false

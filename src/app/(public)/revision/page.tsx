@@ -3,11 +3,12 @@
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
-import { Plus, Vote } from "lucide-react"
+import { Plus, Users, Vote } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { BarraVotos } from "@/components/revision/barra-votos"
+import { SugerirCambio } from "@/components/revision/sugerir-cambio"
 import { DECISION, ESTADO, describe, fecha, pedir, type Contenido } from "@/components/revision/textos"
 
 type Item = {
@@ -33,7 +34,10 @@ const FILTROS = [
   { id: "abiertas", texto: "Todas en votación" },
   { id: "mias", texto: "Mis sugerencias" },
   { id: "aprobadas", texto: "Aprobadas" },
+  { id: "casos", texto: "Casos por revisar" },
 ] as const
+
+type Caso = { clave: string; titulo: string; ayuda: string; detalle: string; fichas: { id: string; nasaYuwe: string; spanish: string }[] }
 type Filtro = (typeof FILTROS)[number]["id"]
 
 /**
@@ -47,6 +51,7 @@ export default function RevisionPage() {
   const [filtro, setFiltro] = useState<Filtro>("abiertas")
   const [territorio, setTerritorio] = useState("")
   const [items, setItems] = useState<Item[] | null>(null)
+  const [casos, setCasos] = useState<Caso[] | null>(null)
   const [error, setError] = useState("")
 
   useEffect(() => {
@@ -61,6 +66,15 @@ export default function RevisionPage() {
 
   const cargar = useCallback(async () => {
     setItems(null)
+    if (filtro === "casos") {
+      try {
+        setCasos((await pedir<{ casos: Caso[] }>("/api/revision/casos")).casos)
+      } catch (e) {
+        setError((e as Error).message)
+      }
+      setItems([])
+      return
+    }
     const q = new URLSearchParams()
     if (territorio) q.set("territorio", territorio)
     if (filtro === "pendientes") q.set("pendientes", "1")
@@ -103,9 +117,14 @@ export default function RevisionPage() {
             {soyRepresentante ? " Eres representante, puedes votar." : " Puedes proponer cambios; votan los representantes."}
           </p>
         </div>
-        <Button asChild size="sm">
-          <Link href="/revision/nueva"><Plus className="mr-1 h-4 w-4" />Proponer ficha nueva</Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link href="/revision/talleres"><Users className="mr-1 h-4 w-4" />Talleres</Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link href="/revision/nueva"><Plus className="mr-1 h-4 w-4" />Proponer ficha nueva</Link>
+          </Button>
+        </div>
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -126,7 +145,35 @@ export default function RevisionPage() {
       </div>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
-      {!items ? (
+      {filtro === "casos" ? (
+        !casos ? (
+          <Skeleton className="h-40" />
+        ) : (
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">
+              {casos.length} casos que el diccionario anterior dejó dudosos. Desaparecen solos cuando se resuelven.
+              También se pueden llevar a un taller.
+            </p>
+            <ul className="space-y-2">
+              {casos.map((c) => (
+                <li key={c.clave} className="rounded-lg border p-3 space-y-1">
+                  <p className="font-medium">{c.titulo}</p>
+                  <p className="text-xs text-muted-foreground">{c.ayuda}</p>
+                  <ul className="text-sm">
+                    {c.fichas.map((f) => (
+                      <li key={f.id} className="flex flex-wrap items-center gap-2">
+                        <span lang="pbb" className="font-semibold">{f.nasaYuwe}</span>
+                        <span className="text-muted-foreground">{f.spanish}</span>
+                        <SugerirCambio wordId={f.id} />
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      ) : !items ? (
         <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-24" />)}</div>
       ) : items.length === 0 ? (
         <p className="py-10 text-center text-muted-foreground">
