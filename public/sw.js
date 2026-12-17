@@ -20,7 +20,11 @@ const SHELL_CACHE = "piiyaak-shell-v6"
 const SHELL_MAX_ENTRIES = 60
 const RSC_CACHE = "piiyaak-rsc-v1"
 const RSC_MAX_ENTRIES = 40
-const AUDIO_CACHE = "piiyaak-audio-v1"
+// v2: la v1 guardaba las respuestas parciales (206) que pide el <audio>;
+// servirlas luego a una petición sin rango da «Failed to fetch» y el audio
+// no queda realmente disponible sin conexión. Al cambiar el nombre, la v1 se
+// borra al activar y el sync de medios vuelve a descargar los audios.
+const AUDIO_CACHE = "piiyaak-audio-v2"
 const AUDIO_MAX_ENTRIES = 400
 const IMAGE_CACHE = "piiyaak-image-v1"
 const IMAGE_MAX_ENTRIES = 120
@@ -221,14 +225,23 @@ self.addEventListener("fetch", (event) => {
   if (isAudio) {
     event.respondWith(
       caches.open(AUDIO_CACHE).then(async (cache) => {
-        const hit = await cache.match(req)
+        const sameOrigin = url.origin === self.location.origin
+        // Una petición CORS a otro origen (R2 no manda CORS) no puede
+        // recibir una respuesta opaca: va directo a la red, sin caché.
+        if (req.mode === "cors" && !sameOrigin) return fetch(req)
+        // Se guarda y se busca por URL, siempre el archivo COMPLETO: nunca la
+        // respuesta parcial del rango que pidió el <audio>.
+        const hit = await cache.match(req.url)
         if (hit) return hit
         try {
-          const res = await fetch(req)
-          if (isCacheable(res)) {
-            await putWithBudget(AUDIO_CACHE, req, res.clone(), BUDGETS[AUDIO_CACHE])
+          const full = await fetch(req.url, {
+            mode: sameOrigin ? "same-origin" : "no-cors",
+            credentials: sameOrigin ? "same-origin" : "omit",
+          })
+          if (isCacheable(full)) {
+            await putWithBudget(AUDIO_CACHE, req.url, full.clone(), BUDGETS[AUDIO_CACHE])
           }
-          return res
+          return full
         } catch {
           return new Response("Audio no disponible sin conexión", {
             status: 503,

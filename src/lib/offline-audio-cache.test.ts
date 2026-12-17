@@ -67,7 +67,7 @@ describe("offline-audio-cache", () => {
       const result = await cacheAudio(url)
       expect(result).toBe(true)
       expect(globalThis.fetch).toHaveBeenCalledWith(url, { mode: "no-cors" })
-      expect(mockCaches.open).toHaveBeenCalledWith("piiyaak-audio-v1")
+      expect(mockCaches.open).toHaveBeenCalledWith("piiyaak-audio-v2")
       expect(mockCache.put).toHaveBeenCalledWith(url, opaca)
     })
   })

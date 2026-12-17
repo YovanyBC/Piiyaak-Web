@@ -5,7 +5,7 @@
  */
 
 /**
- * Por qué hay dos cachés: `piiyaak-audio-v1` es la que usa el service worker
+ * Por qué hay dos cachés: `piiyaak-audio-v2` es la que usa el service worker
  * (public/sw.js) para servir los audios sin conexión, así que guardamos ahí.
  * `nasa-yuwe-audio-v1` es la antigua: solo se lee y se limpia.
  *
@@ -15,7 +15,7 @@
  * respuesta es opaca (no se puede leer), pero se puede guardar y el SW la
  * sirve al <audio> cuando no hay conexión.
  */
-const CACHE_NAME = "piiyaak-audio-v1";
+const CACHE_NAME = "piiyaak-audio-v2";
 const LEGACY_CACHE_NAME = "nasa-yuwe-audio-v1";
 
 /**

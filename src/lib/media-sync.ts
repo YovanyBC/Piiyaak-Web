@@ -95,7 +95,7 @@ async function isUrlCached(url: string): Promise<boolean> {
 
 // Nombres de cache compartidos con public/sw.js (NO cambiarlos sin sincronizar
 // ambos archivos): el sync guarda acá y el SW sirve offline desde acá.
-const AUDIO_CACHE_NAME = "piiyaak-audio-v1"
+const AUDIO_CACHE_NAME = "piiyaak-audio-v2"
 const IMAGE_CACHE_NAME = "piiyaak-image-v1"
 
 function cacheNameForUrl(url: string): string {
