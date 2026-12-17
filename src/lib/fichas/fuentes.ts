@@ -40,7 +40,7 @@ export const FUENTES_PIIYAAK = [
 
 /** Crea o actualiza las fuentes de PIIYAAK (idempotente). */
 export async function asegurarFuentes(db: PrismaClient) {
-  const out = []
+  const out: { id: string; codigo: string; corto: string }[] = []
   for (const f of FUENTES_PIIYAAK) {
     const { id, ...datos } = f
     const r = await db.fuente.upsert({ where: { id }, create: { id, ...datos }, update: datos })
