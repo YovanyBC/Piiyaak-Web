@@ -58,6 +58,18 @@ describe("offline-audio-cache", () => {
       const result = await cacheAudio("/audio/test.wav")
       expect(result).toBe(false)
     })
+
+    it("pide los audios de otro origen (R2, sin CORS) en modo no-cors y guarda la respuesta opaca", async () => {
+      const opaca = { ok: false, status: 0, type: "opaque", clone() { return this } }
+      globalThis.fetch = vi.fn().mockResolvedValue(opaca)
+
+      const url = "https://pub-x.r2.dev/audios/a.ogg"
+      const result = await cacheAudio(url)
+      expect(result).toBe(true)
+      expect(globalThis.fetch).toHaveBeenCalledWith(url, { mode: "no-cors" })
+      expect(mockCaches.open).toHaveBeenCalledWith("piiyaak-audio-v1")
+      expect(mockCache.put).toHaveBeenCalledWith(url, opaca)
+    })
   })
 
   describe("isAudioCached", () => {
@@ -83,6 +95,13 @@ describe("offline-audio-cache", () => {
 
       const result = await getCachedAudioBlobUrl("/audio/test.wav")
       expect(result).toBe("blob:mock")
+    })
+
+    it("devuelve null si la respuesta guardada es opaca (la sirve el service worker)", async () => {
+      mockCache.match.mockResolvedValue({ type: "opaque" })
+
+      const result = await getCachedAudioBlobUrl("https://pub-x.r2.dev/a.ogg")
+      expect(result).toBeNull()
     })
 
     it("returns null when audio is not cached", async () => {

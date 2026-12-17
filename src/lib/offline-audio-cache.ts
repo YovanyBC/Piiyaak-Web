@@ -4,7 +4,19 @@
  * This module is client-only — do not import from server-side code.
  */
 
-const CACHE_NAME = "nasa-yuwe-audio-v1";
+/**
+ * Por qué hay dos cachés: `piiyaak-audio-v1` es la que usa el service worker
+ * (public/sw.js) para servir los audios sin conexión, así que guardamos ahí.
+ * `nasa-yuwe-audio-v1` es la antigua: solo se lee y se limpia.
+ *
+ * Los audios viven en Cloudflare R2, que no envía CORS: un fetch normal
+ * falla («Failed to fetch») y por eso la descarga nunca terminaba. Igual que
+ * el sync de medios (lib/media-sync.ts), se pide en modo no-cors: la
+ * respuesta es opaca (no se puede leer), pero se puede guardar y el SW la
+ * sirve al <audio> cuando no hay conexión.
+ */
+const CACHE_NAME = "piiyaak-audio-v1";
+const LEGACY_CACHE_NAME = "nasa-yuwe-audio-v1";
 
 /**
  * Check if the Cache API is available (client-side only)
@@ -17,32 +29,51 @@ function isCacheAvailable(): boolean {
   );
 }
 
-/**
- * Open the audio cache. Returns null if Cache API is unavailable.
- */
-async function getCache(): Promise<Cache | null> {
+async function openCache(name: string): Promise<Cache | null> {
   if (!isCacheAvailable()) return null;
   try {
-    return await caches.open(CACHE_NAME);
+    return await caches.open(name);
   } catch {
     return null;
   }
 }
 
+function isSameOrigin(url: string): boolean {
+  if (url.startsWith("/")) return true;
+  try {
+    return typeof location !== "undefined" && new URL(url).origin === location.origin;
+  } catch {
+    return false;
+  }
+}
+
+async function matchAny(audioUrl: string): Promise<Response | undefined> {
+  for (const name of [CACHE_NAME, LEGACY_CACHE_NAME]) {
+    const cache = await openCache(name);
+    if (!cache) continue;
+    try {
+      const hit = await cache.match(audioUrl);
+      if (hit) return hit;
+    } catch {
+      // probar la siguiente
+    }
+  }
+  return undefined;
+}
+
 /**
- * Fetch an audio file and store it in the cache.
- * @param audioUrl - The relative URL of the audio file (e.g. "/audio/wala.wav")
- * @returns true if caching succeeded, false otherwise
+ * Descarga el audio y lo guarda para usarlo sin conexión.
+ * @returns true si quedó guardado
  */
 export async function cacheAudio(audioUrl: string): Promise<boolean> {
-  const cache = await getCache();
+  const cache = await openCache(CACHE_NAME);
   if (!cache) return false;
 
   try {
-    const response = await fetch(audioUrl);
-    if (!response.ok) return false;
-
-    // Clone the response before caching so we can still read it
+    const sameOrigin = isSameOrigin(audioUrl);
+    const response = await fetch(audioUrl, { mode: sameOrigin ? "cors" : "no-cors" });
+    // Opaca (otro origen sin CORS): status 0 y ok=false, pero es válida.
+    if (!response.ok && response.type !== "opaque") return false;
     await cache.put(audioUrl, response.clone());
     return true;
   } catch {
@@ -50,62 +81,38 @@ export async function cacheAudio(audioUrl: string): Promise<boolean> {
   }
 }
 
-/**
- * Check if a given audio URL is stored in the offline cache.
- * @param audioUrl - The relative URL of the audio file
- * @returns true if the URL is cached
- */
+/** ¿Está guardado este audio para usarlo sin conexión? */
 export async function isAudioCached(audioUrl: string): Promise<boolean> {
-  const cache = await getCache();
-  if (!cache) return false;
-
-  try {
-    const response = await cache.match(audioUrl);
-    return !!response;
-  } catch {
-    return false;
-  }
+  return !!(await matchAny(audioUrl));
 }
 
 /**
- * Get a blob URL for a cached audio file, suitable for use as an <audio> src.
- * Returns null if the audio is not cached or Cache API is unavailable.
- *
- * IMPORTANT: The caller is responsible for revoking the blob URL when done
- * (via URL.revokeObjectURL) to avoid memory leaks.
- *
- * @param audioUrl - The relative URL of the audio file
- * @returns A blob URL string, or null if not cached
+ * URL blob del audio guardado, para el <audio>. Devuelve null si no está
+ * guardado o si la respuesta es opaca (no se puede leer): en ese caso se usa
+ * la URL original y el service worker la sirve desde la caché sin conexión.
+ * Quien llama debe revocar la URL blob al terminar.
  */
 export async function getCachedAudioBlobUrl(
   audioUrl: string
 ): Promise<string | null> {
-  const cache = await getCache();
-  if (!cache) return null;
-
   try {
-    const response = await cache.match(audioUrl);
-    if (!response) return null;
-
+    const response = await matchAny(audioUrl);
+    if (!response || response.type === "opaque") return null;
     const blob = await response.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    return blobUrl;
+    return URL.createObjectURL(blob);
   } catch {
     return null;
   }
 }
 
-/**
- * Remove a cached audio entry from the offline cache.
- * @param audioUrl - The relative URL of the audio file
- * @returns true if the entry was deleted (or didn't exist), false on error
- */
+/** Quita el audio de las cachés (la actual y la antigua). */
 export async function removeCachedAudio(audioUrl: string): Promise<boolean> {
-  const cache = await getCache();
-  if (!cache) return false;
-
+  if (!isCacheAvailable()) return false;
   try {
-    await cache.delete(audioUrl);
+    for (const name of [CACHE_NAME, LEGACY_CACHE_NAME]) {
+      const cache = await openCache(name);
+      await cache?.delete(audioUrl);
+    }
     return true;
   } catch {
     return false;
