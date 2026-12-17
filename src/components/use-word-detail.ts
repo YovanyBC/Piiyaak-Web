@@ -185,6 +185,20 @@ export function useWordDetail(wordId: string | null, open: boolean) {
     }
   }, [isFavorite, word?.audioUrl, isCached, downloadForOffline, removeFromCache, toast, storageInfo]);
 
+  // Favorita sin audio guardado (p. ej. marcada antes de esta corrección o
+  // desde otro dispositivo): se descarga en silencio una vez al abrirla.
+  const autoDescargado = useRef<string | null>(null);
+  useEffect(() => {
+    const url = word?.audioUrl;
+    if (!isFavorite || !url || isCached || !isOnline || pendingOfflineAction.current) return;
+    if (autoDescargado.current === url) return;
+    const t = setTimeout(() => {
+      autoDescargado.current = url;
+      void downloadForOffline();
+    }, 800);
+    return () => clearTimeout(t);
+  }, [isFavorite, word?.audioUrl, isCached, isOnline, downloadForOffline]);
+
   const handleToggleFavorite = useCallback(async () => {
     if (!isAuthenticated) {
       setAuthModalOpen(true);
