@@ -24,6 +24,7 @@ import { getCategoryDisplay, type WordDetail } from "./word-detail";
 import { CopyButton } from "@/components/copy-button";
 import { SugerirCambio } from "@/components/revision/sugerir-cambio";
 import { SelloFicha } from "@/components/revision/sello-ficha";
+import { agruparEscrituras } from "@/lib/fichas/ficha-publica";
 
 interface WordContentProps {
   word: WordDetail | null;
@@ -77,8 +78,11 @@ export function WordContent({
   // nuevos como «Interrogativo» que la lista vieja no conoce).
   const ficha = word.ficha ?? null;
   const catLabels = ficha?.categoria ? [ficha.categoria] : categories.map(getCategoryDisplay);
-  const otrasEscrituras = ficha ? ficha.escrituras.filter((e) => !e.principal || e.forma !== word.nasaYuwe) : [];
+  const grupos = ficha ? agruparEscrituras(ficha.escrituras) : { principal: null, otras: [] };
   const escrituraPrincipal = ficha?.escrituras.find((e) => e.principal) ?? null;
+  // Territorios que escriben igual que la forma principal (sin el principal).
+  const igualEn = grupos.principal?.territorios.filter((t) => t.id !== escrituraPrincipal?.territorioId) ?? [];
+  const totalOtros = igualEn.length + grupos.otras.reduce((n, g) => n + g.territorios.length, 0);
 
   return (
     <div
@@ -222,26 +226,41 @@ export function WordContent({
         )}
 
         {/* Ejemplos: la sección se oculta si no hay. */}
-        {otrasEscrituras.length > 0 && (
-          <div className="flex flex-col gap-1.5">
-            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+        {totalOtros > 0 && (
+          <details className="group rounded-lg border border-outline-variant/60 px-3 py-2">
+            <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground">
               <MapPin className="h-4 w-4 text-primary" />
-              Otras formas de escribirla
-            </h3>
-            <ul className="flex flex-col gap-1">
-              {otrasEscrituras.map((e, i) => (
-                <li key={`${e.forma}-${i}`} className="flex flex-wrap items-center gap-2 text-sm">
-                  <span lang="pbb" className="font-semibold text-primary">{e.forma}</span>
-                  {e.territorio && (
-                    <a className="text-muted-foreground underline-offset-2 hover:underline" href={`/territorios/${e.territorioId}`}>
-                      {e.territorio}
-                    </a>
-                  )}
-                  <SelloFicha sello={e.sello} pequeno />
-                </li>
+              En otros territorios ({totalOtros})
+              <span className="ml-auto text-xs font-normal text-muted-foreground group-open:hidden">Ver</span>
+            </summary>
+            <div className="mt-2 flex flex-col gap-2 text-sm">
+              {igualEn.length > 0 && (
+                <p>
+                  <span className="text-muted-foreground">Se escribe igual en: </span>
+                  {igualEn.map((t, i) => (
+                    <span key={`${t.id}-${i}`}>
+                      {i > 0 && ", "}
+                      <a className="underline-offset-2 hover:underline" href={`/territorios/${t.id}`} title={t.nombre}>{t.corto}</a>
+                    </span>
+                  ))}
+                </p>
+              )}
+              {grupos.otras.map((g) => (
+                <div key={g.forma} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span lang="pbb" className="font-semibold text-primary">{g.forma}</span>
+                  <span className="text-muted-foreground">
+                    {g.territorios.map((t, i) => (
+                      <span key={`${t.id}-${i}`}>
+                        {i > 0 && ", "}
+                        <a className="underline-offset-2 hover:underline" href={`/territorios/${t.id}`} title={t.nombre}>{t.corto}</a>
+                      </span>
+                    ))}
+                  </span>
+                  <SelloFicha sello={g.sello} pequeno />
+                </div>
               ))}
-            </ul>
-          </div>
+            </div>
+          </details>
         )}
 
         {ficha && ficha.temas.length > 0 && (

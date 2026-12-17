@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sincronizarSeguro } from "@/lib/fichas/sincronizar";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
 import { bumpContentVersion } from "@/lib/content-version";
@@ -40,6 +41,7 @@ export async function POST(request: Request) {
     // N filas aplicadas = +1, no +N). 0 filas efectivas → sin bump.
     // Re-chequeo de duplicados en una sola consulta dentro de la
     // transacción (evita N roundtrips); case-insensitive con trim.
+    const creadas: string[] = [];
     const result = await db.$transaction(async (tx) => {
       let created = 0;
       let skipped = 0;
@@ -73,6 +75,7 @@ export async function POST(request: Request) {
             },
           });
           created++;
+          creadas.push(createdWord.id);
           report.push({ spanish: row.spanish, nasaYuwe: row.nasaYuwe, resultado: `creada (${row.status})` });
         } catch {
           skipped++;
@@ -86,6 +89,9 @@ export async function POST(request: Request) {
 
       return { created, skipped, total: rows.length, report };
     });
+
+    // Fichas comunitarias de las palabras importadas (puente entre bases).
+    await sincronizarSeguro(db, creadas);
 
     // Nota spec §2.3.6 (C1): el legacy `POST /api/admin/import` también
     // bumpea (+1 por request aplicada); cada flujo bumpea lo suyo, sin

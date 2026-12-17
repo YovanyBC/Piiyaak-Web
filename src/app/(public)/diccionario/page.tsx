@@ -183,12 +183,14 @@ function DiccionarioContent() {
             tratamiento que el hero home; stops reforzados porque la foto
             es clara: muro blanco sobreexpuesto). data-hero: el header
             frosted mide este hero para mutar a sólido al salir de él.
-            min-h-svh + flex-col con el wrapper centrado en sm+
+            En móvil el hero mide lo que su contenido (sin min-h-svh) para
+            que las palabras sugeridas aparezcan enseguida, sin un vacío
+            abajo. sm+: min-h-svh + flex-col con el wrapper centrado
             (sm:my-auto) y anclado arriba en móvil: el panel queda
             centrado en desktop sin saltos al escribir
             (marco de resultados fijo, cero CLS). En móvil el panel va
             primero en el DOM junto al navbar. */}
-        <section data-hero className="relative isolate overflow-hidden bg-background pb-10 sm:pb-14 pt-16 sm:pt-20 min-h-svh flex flex-col">
+        <section data-hero className="relative isolate overflow-hidden bg-background pb-8 sm:pb-14 pt-16 sm:pt-20 sm:min-h-svh flex flex-col">
           <Image
             src="/banner2.webp"
             alt=""

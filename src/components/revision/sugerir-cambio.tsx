@@ -32,10 +32,23 @@ const OPCIONES: { id: Tipo; texto: string }[] = [
   { id: "retirar", texto: "Retirar esta ficha" },
 ]
 
+// Una sola consulta por visita: ¿esta persona puede proponer cambios?
+let permisoCache: Promise<boolean> | null = null
+function puedoSugerir(): Promise<boolean> {
+  permisoCache ??= pedir<{ puedoSugerir?: boolean }>("/api/revision/opciones")
+    .then((o) => !!o.puedoSugerir)
+    .catch(() => {
+      permisoCache = null
+      return false
+    })
+  return permisoCache
+}
+
 /**
  * Botón «Sugerir un cambio» de la ficha pública. Abre un formulario corto;
  * la sugerencia va a la bandeja de revisión y solo se aplica con votos.
- * Solo se muestra a personas con sesión y en línea (lo decide quien lo usa).
+ * Solo se muestra a personas con sesión y en línea (lo decide quien lo usa)
+ * que se ofrecieron como colaboradores; a las demás se les ofrece colaborar.
  */
 export function SugerirCambio({ wordId }: { wordId: string }) {
   const [abierto, setAbierto] = useState(false)
@@ -47,6 +60,15 @@ export function SugerirCambio({ wordId }: { wordId: string }) {
   const [territorioId, setTerritorioId] = useState("")
   const [error, setError] = useState("")
   const [enviando, setEnviando] = useState(false)
+  const [permitido, setPermitido] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    let vivo = true
+    void puedoSugerir().then((v) => vivo && setPermitido(v))
+    return () => {
+      vivo = false
+    }
+  }, [])
 
   useEffect(() => {
     if (!abierto || d) return
@@ -99,6 +121,14 @@ export function SugerirCambio({ wordId }: { wordId: string }) {
       setEnviando(false)
     }
   }
+
+  if (permitido === null) return null
+  if (!permitido)
+    return (
+      <a href="/revision/colaborar" className="inline-flex items-center gap-1 px-2 text-xs text-muted-foreground hover:text-primary hover:underline">
+        <PencilLine className="h-3.5 w-3.5" />¿Conoces esta palabra? Colabora
+      </a>
+    )
 
   return (
     <>

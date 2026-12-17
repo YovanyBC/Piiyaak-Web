@@ -3,7 +3,7 @@ import { requireAuth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit"
 import { listarBandeja } from "@/lib/fichas/bandeja"
-import { crearSugerencia, ErrorSugerencia, validarNueva } from "@/lib/fichas/sugerencias"
+import { crearSugerencia, ErrorSugerencia, puedeSugerir, validarNueva } from "@/lib/fichas/sugerencias"
 
 /**
  * GET /api/revision/sugerencias?territorio=wila&estado=ABIERTA&mias=1&pendientes=1
@@ -30,6 +30,11 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const { session, error } = await requireAuth()
   if (error) return error
+  if (!(await puedeSugerir(db, session.user)))
+    return NextResponse.json(
+      { message: "Para proponer cambios, primero ofrécete como colaborador en Revisión comunitaria → Colaborar." },
+      { status: 403 }
+    )
   const { allowed, retryAfterMs } = checkRateLimit(`sugerencia:${session.user.id}`, 20, 60_000)
   if (!allowed) return rateLimitResponse(retryAfterMs)
   try {

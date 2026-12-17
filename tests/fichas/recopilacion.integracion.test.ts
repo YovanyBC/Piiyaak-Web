@@ -64,7 +64,19 @@ describe("recopilación por territorio contra MariaDB", () => {
     expect(pub?.sello).toMatchObject({ texto: "Fuente: Conocimiento propio PIIYAAK - YBC", codigo: "S01" })
     expect(pub?.escrituras[1]?.sello.texto).toBe("Fuente: Recopilado por PIIYAAK - YBC")
 
+    // En la línea ambigua, la persona escoge la ficha en el desplegable.
+    const amb = plan[1]!
+    expect(amb.candidatas.map((c) => c.fichaId).sort()).toEqual([W[1], W[2]].sort())
+    const r2 = await aplicarRecopilacion(db, { territorioId: B, fuenteId: "fuente-s02", texto, asignaciones: { [amb.linea]: W[2]! }, userId: "x", responsable: "prueba" })
+    expect(r2.agregadas).toBe(1)
+    expect((await db.escritura.findFirst({ where: { fichaId: W[2]!, territorioId: B } }))?.forma).toBe("Yät")
+
+    // Una parte del español basta: «jigra» encuentra «Jigra, morral, mochila».
+    await db.glosa.updateMany({ where: { fichaId: W[0]! }, data: { texto: "ItRecop perro, can", textoBusqueda: "itrecop perro, can" } })
+    const p3 = await planificarRecopilacion(db, A + "x", "itrecop perro ; Älku")
+    expect(p3[0]).toMatchObject({ estado: "NUEVA", fichaId: W[0] })
+
     // Repetir no duplica.
-    expect((await aplicarRecopilacion(db, { territorioId: B, fuenteId: "fuente-s02", texto, userId: "x", responsable: "prueba" })).agregadas).toBe(0)
+    expect((await aplicarRecopilacion(db, { territorioId: B, fuenteId: "fuente-s02", texto, asignaciones: { [amb.linea]: W[2]! }, userId: "x", responsable: "prueba" })).agregadas).toBe(0)
   })
 })

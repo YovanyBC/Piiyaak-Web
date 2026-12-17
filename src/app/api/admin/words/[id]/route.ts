@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { sincronizarSeguro } from '@/lib/fichas/sincronizar'
 import { NextResponse } from 'next/server'
 import { requireAdmin, requireRole } from '@/lib/auth'
 import { audioRefToKey } from '@/lib/media/storage'
@@ -159,6 +160,7 @@ export async function PUT(
       await bumpContentVersion(tx)
       return updated
     })
+    await sincronizarSeguro(db, [id])
 
     // Build response, including previousAudioUrl if audioUrl changed
     const response: Record<string, unknown> = {
@@ -263,6 +265,7 @@ export async function DELETE(
 
       await bumpContentVersion(tx)
     })
+    await sincronizarSeguro(db, [id])
 
     return NextResponse.json(
       { message: 'Palabra eliminada', id },
@@ -361,6 +364,7 @@ export async function PATCH(
       await bumpContentVersion(tx)
       return updated
     })
+    await sincronizarSeguro(db, [id])
 
     return NextResponse.json(
       { word: updatedWord, previousStatus },

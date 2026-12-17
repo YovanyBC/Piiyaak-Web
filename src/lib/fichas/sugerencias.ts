@@ -489,3 +489,16 @@ export async function retirarPropia(db: Db, id: string, autorId: string) {
   if (s.estado !== "ABIERTA" && s.estado !== "CAMBIOS_PEDIDOS") throw new ErrorSugerencia("Ya no se puede retirar", 409)
   return db.sugerencia.update({ where: { id }, data: { estado: "RETIRADA_AUTOR" } })
 }
+
+/**
+ * ¿Puede proponer cambios? Solo quienes se ofrecieron como colaboradores
+ * (o son representantes), y el equipo (editor/admin).
+ */
+export async function puedeSugerir(db: Tx, user: { id: string; role?: string | null }, ahora = new Date()) {
+  if (user.role === "editor" || user.role === "admin") return true
+  const m = await db.miembroTerritorio.findFirst({
+    where: { userId: user.id, desde: { lte: ahora }, OR: [{ hasta: null }, { hasta: { gt: ahora } }] },
+    select: { id: true },
+  })
+  return !!m
+}
