@@ -16,8 +16,12 @@ export const GLOTAL = "'"
 /** Variantes del apóstrofo que aparecen en los datos o en los teclados. */
 const VARIANTES_GLOTAL = /[’‘´`ʼʹ′＇]/g
 
-/** Marcas combinantes propias del alfabeto unificado: tilde (nasal) y cedilla. */
-const MARCAS_PROPIAS = new Set(["̃", "̧"])
+/**
+ * Marcas combinantes que aparecen en el Nasa Yuwe escrito del proyecto:
+ * tilde (vocal nasal en la variante de Wila: ã ẽ ĩ ũ), diéresis (vocal nasal
+ * en otros territorios: ä ë ï ü) y cedilla.
+ */
+const MARCAS_PROPIAS = new Set(["\u0303", "\u0308", "\u0327"])
 
 export function normalizaForma(texto: string): string {
   return texto
@@ -38,8 +42,8 @@ export function claveBusqueda(texto: string): string {
 }
 
 /**
- * Marcas de diacríticos que NO son del alfabeto unificado (diéresis, acentos
- * agudos…). Sirve para señalar formas que pueden venir de otro alfabeto o
+ * Marcas de diacríticos que no usa el Nasa Yuwe del proyecto (acentos agudos,
+ * restos de texto dañado…). Sirve para señalar formas que pueden venir de otro alfabeto o
  * tener un error; no corrige nada.
  */
 export function marcasAjenas(texto: string): string[] {

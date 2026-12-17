@@ -248,7 +248,7 @@ export function planificarMigracion(
     const forma = normalizaForma(ny.texto)
     const ajenas = marcasAjenas(forma)
     if (ajenas.length) {
-      plan.casos.push({ tipo: "ALFABETO", fichaIds: [p.id], detalle: `«${forma}» tiene letras fuera del alfabeto unificado` })
+      plan.casos.push({ tipo: "ALFABETO", fichaIds: [p.id], detalle: `«${forma}» tiene marcas que el Nasa Yuwe del proyecto no usa (¿texto dañado o acento?)` })
     }
     const escrituraId = `esc-${p.id}`
     plan.escrituras.push({

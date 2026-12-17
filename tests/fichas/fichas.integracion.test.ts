@@ -1,5 +1,9 @@
 import "../fase-a/test-db"
-import { describe, it, expect, afterAll } from "vitest"
+import { describe, it, expect, afterAll, vi } from "vitest"
+
+vi.mock("@/lib/auth", () => ({
+  requireRole: vi.fn(async () => ({ session: { user: { id: "admin-test", name: "Admin", role: "admin" } }, error: null })),
+}))
 import { testDb, disconnectTestDb } from "../fase-a/test-db"
 import { planificarMigracion, type PalabraOrigen } from "@/lib/fichas/migrar-palabras"
 import { construirPublicadas } from "@/lib/fichas/ficha-publicada"
@@ -26,8 +30,9 @@ async function limpiar() {
   await db.fichaPublicada.deleteMany({ where: { fichaId: { in: ids } } })
   await db.version.deleteMany({ where: { elementoId: { in: ids } } })
   await db.ficha.deleteMany({ where: { id: { in: ids } } }) // cascada: glosas, escrituras, temas de ficha
-  await db.tema.deleteMany({ where: { id: { in: ["tema-vegetal-grano"] } } })
-  await db.tema.deleteMany({ where: { id: { in: ["tema-vegetal"] } } })
+  await db.sugerencia.deleteMany({ where: { fichaId: { in: ids } } })
+  await db.tema.deleteMany({ where: { id: { in: ["tema-vegetal-grano", "tema-plantas--hortalizas-y-granos", "tema-acciones--dar-y-recibir"] } } })
+  await db.tema.deleteMany({ where: { id: { in: ["tema-vegetal", "tema-plantas", "tema-acciones"] } } })
 }
 
 afterAll(async () => {
@@ -80,3 +85,51 @@ describe("modelo por conceptos contra MariaDB", () => {
     expect(pub?.datos).toMatchObject({ spanish: "Frijol", nasaYuwe: "Us", category: "sustantivo", temas: ["Vegetal › Grano"] })
   })
 })
+
+describe("ajustes de clasificación contra MariaDB", () => {
+  it("asigna categoría y temas, retira un duplicado con motivo y deja versiones", async () => {
+    const { POST } = await import("@/app/api/admin/fichas/clasificacion/route")
+    const cuerpo = {
+      categoriasNuevas: [{ id: "interrogativo", nombre: "Interrogativo" }],
+      categorias: [{ fichaId: `${P}-3`, categoriaId: "interrogativo" }],
+      temas: {
+        arbol: [
+          { nombre: "Plantas", hijos: ["Hortalizas y granos"] },
+          { nombre: "Acciones", hijos: ["Dar y recibir"] },
+        ],
+        asignaciones: [
+          { fichaId: `${P}-1`, ruta: ["Plantas", "Hortalizas y granos"] },
+          { fichaId: `${P}-2`, ruta: ["Acciones", "Dar y recibir"] },
+        ],
+      },
+      retirar: [{ fichaId: `${P}-2`, conservarId: `${P}-1`, motivo: "prueba de retiro" }],
+    }
+    const req = (q: string) =>
+      new Request(`http://localhost/api/admin/fichas/clasificacion${q}`, { method: "POST", body: JSON.stringify(cuerpo) })
+
+    const ensayo = await (await POST(req(""))).json()
+    expect(ensayo).toMatchObject({ modo: "ensayo", errores: [] })
+    expect(await db.ficha.findUnique({ where: { id: `${P}-2` } })).toMatchObject({ estado: "SEGUN_FUENTE" })
+
+    const res = await POST(req("?aplicar=1"))
+    const body = await res.json()
+    expect(res.status).toBe(200)
+    expect(body.resultado).toMatchObject({ categoriasAsignadas: 1, asignacionesTema: 2, retiradas: 1 })
+
+    expect(await db.ficha.findUnique({ where: { id: `${P}-3` } })).toMatchObject({ categoriaId: "interrogativo" })
+    expect(await db.ficha.findUnique({ where: { id: `${P}-2` } })).toMatchObject({ estado: "RETIRADO" })
+    expect(await db.fichaPublicada.findUnique({ where: { fichaId: `${P}-2` } })).toBeNull()
+    const sug = await db.sugerencia.findFirst({ where: { fichaId: `${P}-2`, tipo: "RETIRAR" } })
+    expect(sug?.contenido).toMatchObject({ motivo: "prueba de retiro", conservarId: `${P}-1` })
+    const versiones = await db.version.findMany({ where: { elementoId: `${P}-2` }, orderBy: { numero: "asc" } })
+    expect(versiones.map((x) => x.numero)).toEqual([1, 2])
+    expect(await db.fichaTema.findMany({ where: { fichaId: `${P}-1` } })).toEqual([
+      { fichaId: `${P}-1`, temaId: "tema-plantas--hortalizas-y-granos" },
+    ])
+
+    // Repetirlo no vuelve a retirar ni duplica versiones de retiro.
+    const otra = await (await POST(req("?aplicar=1"))).json()
+    expect(otra.resultado).toMatchObject({ retiradas: 0, categoriasAsignadas: 0 })
+  })
+})
+
