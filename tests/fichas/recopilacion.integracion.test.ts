@@ -1,0 +1,70 @@
+import "../fase-a/test-db"
+import { describe, it, expect, beforeAll, afterAll } from "vitest"
+import { testDb, disconnectTestDb } from "../fase-a/test-db"
+import { asegurarFuentes } from "@/lib/fichas/fuentes"
+import { aplicarRecopilacion, planificarRecopilacion } from "@/lib/fichas/recopilacion"
+import { fichaPublica } from "@/lib/fichas/ficha-publica"
+
+/** Recopilación S02 contra MariaDB: solo agrega formas del territorio, «según la fuente». */
+const P = "itrecop"
+const db = testDb()
+const A = `${P}-a`
+const B = `${P}-b`
+const W = [`${P}-w1`, `${P}-w2`, `${P}-w3`]
+
+async function limpiar() {
+  await db.version.deleteMany({ where: { elementoId: { in: W } } })
+  await db.ficha.deleteMany({ where: { id: { in: W } } })
+  await db.dictionaryWord.deleteMany({ where: { id: { in: W } } })
+  await db.territorio.deleteMany({ where: { id: { in: [A, B] } } })
+}
+
+beforeAll(async () => {
+  await limpiar()
+  await asegurarFuentes(db)
+  await db.territorio.create({ data: { id: A, nombre: "A", corto: "A" } })
+  await db.territorio.create({ data: { id: B, nombre: "B", corto: "B" } })
+  const esp = ["itrecop perro", "itrecop casa", "itrecop casa"] // dos fichas con el mismo español
+  for (const [i, id] of W.entries()) {
+    await db.dictionaryWord.create({ data: { id, spanish: esp[i]!, nasaYuwe: `Rc${i}`, status: "PUBLISHED" } })
+    await db.ficha.create({ data: { id, codigo: `C-${id}`, slug: id, estado: "SEGUN_FUENTE" } })
+    await db.glosa.create({ data: { fichaId: id, texto: esp[i]!, textoBusqueda: esp[i]!, principal: true, estado: "SEGUN_FUENTE" } })
+    await db.escritura.create({
+      data: { codigo: `F-${id}`, fichaId: id, forma: `Rc${i}`, formaBusqueda: `rc${i}`, territorioId: A, fuenteId: "fuente-s01", estado: "SEGUN_FUENTE", principal: true },
+    })
+  }
+})
+
+afterAll(async () => {
+  await limpiar()
+  await disconnectTestDb()
+})
+
+describe("recopilación por territorio contra MariaDB", () => {
+  it("las fuentes de PIIYAAK quedan con su texto", async () => {
+    const s1 = await db.fuente.findUnique({ where: { id: "fuente-s01" } })
+    const s2 = await db.fuente.findUnique({ where: { id: "fuente-s02" } })
+    expect(s1?.corto).toBe("Conocimiento propio PIIYAAK - YBC")
+    expect(s2?.corto).toBe("Recopilado por PIIYAAK - YBC")
+    expect(s2?.autor).toContain("Kwe'w yuwe piiynxi yat")
+  })
+
+  it("revisa, agrega solo lo nuevo y lo marca según la fuente", async () => {
+    const texto = "# comentario\nItRecop Perro ; Älku ; Cartilla 1, pág. 12\nitrecop casa ; Yät\nnadaquever ; Xx\nsolo español"
+    const plan = await planificarRecopilacion(db, B, texto)
+    expect(plan.map((l) => l.estado)).toEqual(["NUEVA", "AMBIGUA", "SIN_FICHA", "INVALIDA"])
+
+    const r = await aplicarRecopilacion(db, { territorioId: B, fuenteId: "fuente-s02", texto, userId: "x", responsable: "prueba" })
+    expect(r.agregadas).toBe(1)
+    const e = await db.escritura.findFirst({ where: { fichaId: W[0]!, territorioId: B } })
+    expect(e).toMatchObject({ forma: "Älku", estado: "SEGUN_FUENTE", principal: false, fuenteId: "fuente-s02", rasgos: { referencia: "Cartilla 1, pág. 12" } })
+    expect((await db.dictionaryWord.findUnique({ where: { id: W[0]! } }))!.nasaYuwe).toBe("Rc0")
+
+    const pub = await fichaPublica(db, W[0]!)
+    expect(pub?.sello).toMatchObject({ texto: "Fuente: Conocimiento propio PIIYAAK - YBC", codigo: "S01" })
+    expect(pub?.escrituras[1]?.sello.texto).toBe("Fuente: Recopilado por PIIYAAK - YBC")
+
+    // Repetir no duplica.
+    expect((await aplicarRecopilacion(db, { territorioId: B, fuenteId: "fuente-s02", texto, userId: "x", responsable: "prueba" })).agregadas).toBe(0)
+  })
+})

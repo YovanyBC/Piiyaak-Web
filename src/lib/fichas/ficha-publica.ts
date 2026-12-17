@@ -9,7 +9,15 @@ import type { PrismaClient } from "@prisma/client"
 const VISIBLE = ["VALIDADO", "SEGUN_FUENTE"] as const
 const visible = (e: string) => (VISIBLE as readonly string[]).includes(e)
 
-export type Sello = { tipo: "VALIDADO" | "SEGUN_FUENTE"; texto: string; fuente: string | null }
+export type Sello = {
+  tipo: "VALIDADO" | "SEGUN_FUENTE"
+  texto: string
+  fuente: string | null
+  /** Código de la fuente (S01…): enlaza a /fuentes#S01. */
+  codigo?: string | null
+  /** Explicación de la fuente (de dónde viene y quién la recopiló). */
+  detalle?: string | null
+}
 
 export type FichaPublica = {
   codigo: string
@@ -28,10 +36,18 @@ export type FichaPublica = {
   prestamoLengua: string | null
 }
 
-function sello(estado: string, fuente: string | null): Sello {
+type FuenteFila = { codigo: string; corto: string; nombre: string; permisos: string | null } | null | undefined
+
+function sello(estado: string, fuente: FuenteFila): Sello {
   return estado === "VALIDADO"
-    ? { tipo: "VALIDADO", texto: "Validado por la comunidad", fuente: null }
-    : { tipo: "SEGUN_FUENTE", texto: fuente ? `Según la fuente: ${fuente}` : "Según la fuente", fuente }
+    ? { tipo: "VALIDADO", texto: "Validado por la comunidad", fuente: null, detalle: null }
+    : {
+        tipo: "SEGUN_FUENTE",
+        texto: fuente ? `Fuente: ${fuente.corto}` : "Según la fuente",
+        fuente: fuente?.corto ?? null,
+        codigo: fuente?.codigo ?? null,
+        detalle: fuente ? [fuente.nombre, fuente.permisos].filter(Boolean).join(". ") : null,
+      }
 }
 
 export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaPublica | null> {
@@ -42,7 +58,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
       glosas: { where: { eliminadoEn: null } },
       escrituras: {
         where: { eliminadoEn: null },
-        include: { territorio: { select: { nombre: true } }, fuente: { select: { corto: true } } },
+        include: { territorio: { select: { nombre: true } }, fuente: { select: { codigo: true, corto: true, nombre: true, permisos: true } } },
       },
       temas: { include: { tema: { include: { padre: { select: { nombre: true } } } } } },
     },
@@ -51,7 +67,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
   const escrituras = f.escrituras
     .filter((e) => visible(e.estado))
     .sort((a, b) => Number(b.principal) - Number(a.principal))
-  const fuentePrincipal = escrituras[0]?.fuente?.corto ?? null
+  const fuentePrincipal = escrituras[0]?.fuente ?? null
   return {
     codigo: f.codigo,
     // El sello sigue a la escritura principal: es lo que la comunidad valida.
@@ -64,7 +80,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
       territorioId: e.territorioId,
       alfabeto: e.alfabeto,
       principal: e.principal,
-      sello: sello(e.estado, e.fuente?.corto ?? null),
+      sello: sello(e.estado, e.fuente),
     })),
     temas: f.temas
       .map((t) => (t.tema.padre ? `${t.tema.padre.nombre} › ${t.tema.nombre}` : t.tema.nombre))

@@ -1,0 +1,107 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { AdminPageHeader } from "@/components/admin/admin-page-header"
+import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
+import { pedir } from "@/components/revision/textos"
+
+type Linea = { linea: number; spanish: string; forma: string; referencia: string | null; estado: string; detalle?: string }
+type Fuente = { id: string; codigo: string; corto: string }
+
+const ESTADO: Record<string, string> = {
+  NUEVA: "Se agrega",
+  YA_TIENE: "Ya tiene escritura de este territorio",
+  SIN_FICHA: "No hay ficha con ese español",
+  AMBIGUA: "Varias fichas con ese español",
+  INVALIDA: "Línea incompleta",
+}
+
+/**
+ * /admin/recopilacion — Cargar formas de un territorio tomadas de libros y
+ * cartillas. Quedan con el sello «Fuente: Recopilado por PIIYAAK - YBC»
+ * hasta que la comunidad las valide.
+ */
+export default function RecopilacionPage() {
+  const [terrs, setTerrs] = useState<{ id: string; nombre: string }[]>([])
+  const [fuentes, setFuentes] = useState<Fuente[]>([])
+  const [territorioId, setTerritorioId] = useState("")
+  const [fuenteId, setFuenteId] = useState("fuente-s02")
+  const [texto, setTexto] = useState("")
+  const [plan, setPlan] = useState<Linea[] | null>(null)
+  const [aviso, setAviso] = useState("")
+  const [error, setError] = useState("")
+
+  useEffect(() => {
+    pedir<{ territorios: { id: string; nombre: string }[] }>("/api/territorios")
+      .then((r) => {
+        setTerrs(r.territorios)
+        setTerritorioId(r.territorios.find((t) => t.id !== "wila")?.id ?? "")
+      })
+      .catch((e: Error) => setError(e.message))
+    pedir<{ fuentes: Fuente[] }>("/api/admin/fichas/fuentes").then((r) => setFuentes(r.fuentes)).catch(() => {})
+  }, [])
+
+  async function enviar(aplicar: boolean) {
+    setError("")
+    setAviso("")
+    try {
+      const r = await pedir<{ plan: Linea[]; agregadas: number }>("/api/admin/fichas/recopilacion", {
+        method: "POST",
+        body: JSON.stringify({ territorioId, fuenteId, texto, aplicar }),
+      })
+      setPlan(r.plan)
+      if (aplicar) setAviso(`Listo: se agregaron ${r.agregadas} formas, pendientes de validación comunitaria.`)
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+
+  const nuevas = plan?.filter((l) => l.estado === "NUEVA").length ?? 0
+  return (
+    <>
+      <AdminPageHeader
+        title="Recopilación por territorio"
+        description="Formas tomadas de libros y cartillas. Se muestran con su fuente hasta que la comunidad las valide; no cambian la escritura de otros territorios."
+      />
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <select aria-label="Territorio" className="h-9 rounded-md border bg-background px-2 text-sm" value={territorioId}
+            onChange={(e) => { setTerritorioId(e.target.value); setPlan(null) }}>
+            {terrs.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
+          </select>
+          <select aria-label="Fuente" className="h-9 rounded-md border bg-background px-2 text-sm" value={fuenteId}
+            onChange={(e) => setFuenteId(e.target.value)}>
+            {fuentes.map((f) => <option key={f.id} value={f.id}>{f.codigo} · {f.corto}</option>)}
+          </select>
+        </div>
+        <Textarea
+          rows={10}
+          className="font-mono text-sm"
+          placeholder={"Una palabra por línea:  español ; forma ; libro o cartilla (opcional)\nperro ; Alku ; Cartilla 1, pág. 12"}
+          value={texto}
+          onChange={(e) => { setTexto(e.target.value); setPlan(null) }}
+        />
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => enviar(false)} disabled={!texto.trim() || !territorioId}>Revisar</Button>
+          <Button onClick={() => enviar(true)} disabled={!plan || nuevas === 0}>Agregar {nuevas} formas</Button>
+        </div>
+        {error && <p className="text-sm text-destructive">{error}</p>}
+        {aviso && <p className="text-sm text-emerald-700">{aviso}</p>}
+        {plan && (
+          <table className="w-full text-sm">
+            <thead><tr className="text-left text-muted-foreground"><th>Línea</th><th>Español</th><th>Forma</th><th>Referencia</th><th>Resultado</th></tr></thead>
+            <tbody>
+              {plan.map((l) => (
+                <tr key={l.linea} className={l.estado === "NUEVA" ? "" : "text-muted-foreground"}>
+                  <td>{l.linea}</td><td>{l.spanish}</td><td lang="pbb">{l.forma}</td><td>{l.referencia}</td>
+                  <td>{ESTADO[l.estado] ?? l.estado}{l.detalle && l.estado !== "NUEVA" ? "" : ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </>
+  )
+}
