@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { safeParseExamples } from '@/lib/utils'
-import { fichaPublica } from '@/lib/fichas/ficha-publica'
+import { fichaPublica, type FichaPublica } from '@/lib/fichas/ficha-publica'
 
 export async function GET(
   _request: NextRequest,
@@ -37,7 +37,7 @@ export async function GET(
     // Parse examples JSON if it exists
     // Fase 5: datos de la ficha comunitaria. Si fallan, la palabra se
     // muestra igual que antes (la ficha es un complemento).
-    let ficha = null
+    let ficha: FichaPublica | null = null
     try {
       ficha = await fichaPublica(db, id)
     } catch (e) {
