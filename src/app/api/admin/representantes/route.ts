@@ -24,6 +24,15 @@ export async function GET() {
       id: t.id,
       nombre: t.nombre,
       corto: t.corto,
+      identidad: {
+        nombreNasa: t.nombreNasa,
+        nombreOficial: t.nombreOficial,
+        otrosNombres: Array.isArray(t.otrosNombres) ? (t.otrosNombres as string[]) : [],
+        notaNombre: t.notaNombre,
+        municipio: t.municipio,
+        departamento: t.departamento,
+        descripcion: t.descripcion,
+      },
       porcentajeAprobacion: t.porcentajeAprobacion,
       minimoVotos: t.minimoVotos,
       representantes: t.miembros.map((m) => ({

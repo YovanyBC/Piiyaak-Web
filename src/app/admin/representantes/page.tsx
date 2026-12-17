@@ -5,11 +5,28 @@ import { AdminPageHeader } from "@/components/admin/admin-page-header"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { Textarea } from "@/components/ui/textarea"
 import { Skeleton } from "@/components/ui/skeleton"
 import { fecha, pedir } from "@/components/revision/textos"
 
 type Rep = { id: string; nombre: string | null; email: string | null; elegidoPor: string | null; desde: string; hasta: string | null; vigente: boolean }
-type Terr = { id: string; nombre: string; corto: string; porcentajeAprobacion: number; minimoVotos: number; representantes: Rep[] }
+type Identidad = {
+  nombreNasa: string | null
+  nombreOficial: string | null
+  otrosNombres: string[]
+  notaNombre: string | null
+  municipio: string | null
+  departamento: string | null
+  descripcion: string | null
+}
+type Terr = { id: string; nombre: string; corto: string; identidad: Identidad; porcentajeAprobacion: number; minimoVotos: number; representantes: Rep[] }
+
+/** Misma regla que lib/fichas/territorios.ts (nombresVisibles). */
+function vistaPrevia(i: Record<string, string>, corto: string) {
+  const principal = i.nombreNasa?.trim() || i.nombreOficial?.trim() || corto
+  const segundo = i.nombreNasa?.trim() ? i.nombreOficial?.trim() || i.departamento?.trim() : i.departamento?.trim()
+  return segundo && segundo !== principal ? `${principal} (${segundo})` : principal
+}
 
 /**
  * /admin/representantes — Registrar a las personas que cada territorio eligió
@@ -20,6 +37,33 @@ export default function RepresentantesPage() {
   const [terrs, setTerrs] = useState<Terr[] | null>(null)
   const [error, setError] = useState("")
   const [form, setForm] = useState<Record<string, { email: string; elegidoPor: string }>>({})
+  const [editando, setEditando] = useState<string | null>(null)
+  const [ident, setIdent] = useState<Record<string, string>>({})
+
+  function abrirEdicion(t: Terr) {
+    const i = t.identidad
+    setIdent({
+      nombreNasa: i.nombreNasa ?? "",
+      nombreOficial: i.nombreOficial ?? "",
+      otrosNombres: i.otrosNombres.join("; "),
+      notaNombre: i.notaNombre ?? "",
+      municipio: i.municipio ?? "",
+      departamento: i.departamento ?? "",
+      descripcion: i.descripcion ?? "",
+    })
+    setEditando(t.id)
+  }
+
+  async function guardarIdentidad(id: string) {
+    setError("")
+    try {
+      await pedir(`/api/admin/territorios/${id}`, { method: "PATCH", body: JSON.stringify(ident) })
+      setEditando(null)
+      await cargar()
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
 
   const cargar = useCallback(async () => {
     try {
@@ -56,7 +100,7 @@ export default function RepresentantesPage() {
   return (
     <>
       <AdminPageHeader
-        title="Representantes por territorio"
+        title="Territorios y representantes"
         description="Personas elegidas por la comunidad para aprobar las fichas. Cada cambio necesita el 75 % de los votos y al menos el mínimo de votos del territorio."
       />
       {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
@@ -70,12 +114,46 @@ export default function RepresentantesPage() {
             return (
               <section key={t.id} className="rounded-lg border p-4 space-y-3">
                 <div>
-                  <h2 className="font-semibold">{t.nombre}</h2>
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="font-semibold">{t.nombre}</h2>
+                    <Button size="sm" variant="ghost" onClick={() => (editando === t.id ? setEditando(null) : abrirEdicion(t))}>
+                      {editando === t.id ? "Cerrar" : "Editar nombres"}
+                    </Button>
+                  </div>
                   <p className="text-xs text-muted-foreground">
                     {vigentes.length} {vigentes.length === 1 ? "representante vigente" : "representantes vigentes"} · se aprueba con {t.porcentajeAprobacion} % y mínimo {t.minimoVotos} votos
                     {vigentes.length < t.minimoVotos && " · aún no hay suficientes para aprobar"}
                   </p>
                 </div>
+                {editando === t.id && (
+                  <div className="space-y-2 rounded-md bg-muted/40 p-3">
+                    {[
+                      ["nombreNasa", "Nombre en Nasa Yuwe", "Kwẽe Zi'j"],
+                      ["nombreOficial", "Nombre oficial", "Resguardo Indígena de Huila"],
+                      ["otrosNombres", "Otros nombres (separados por ;)", "Wila; Resguardo de Huila; Mesa de Caloto"],
+                      ["municipio", "Municipio", ""],
+                      ["departamento", "Departamento", ""],
+                    ].map(([k, label, ej]) => (
+                      <label key={k} className="block text-xs">
+                        {label}
+                        <Input value={ident[k!] ?? ""} placeholder={ej} onChange={(e) => setIdent({ ...ident, [k!]: e.target.value })} />
+                      </label>
+                    ))}
+                    <label className="block text-xs">
+                      Nota sobre el nombre
+                      <Textarea rows={2} value={ident.notaNombre ?? ""} placeholder="En proceso de llamarse Territorio Ancestral…"
+                        onChange={(e) => setIdent({ ...ident, notaNombre: e.target.value })} />
+                    </label>
+                    <label className="block text-xs">
+                      Descripción para el público
+                      <Textarea rows={3} value={ident.descripcion ?? ""} onChange={(e) => setIdent({ ...ident, descripcion: e.target.value })} />
+                    </label>
+                    <p className="text-xs text-muted-foreground">
+                      Se mostrará como: «{vistaPrevia(ident, t.corto)}»
+                    </p>
+                    <Button size="sm" onClick={() => guardarIdentidad(t.id)}>Guardar</Button>
+                  </div>
+                )}
                 <ul className="space-y-1 text-sm">
                   {t.representantes.map((r) => (
                     <li key={r.id} className={`flex items-center justify-between gap-2 ${r.vigente ? "" : "opacity-50"}`}>

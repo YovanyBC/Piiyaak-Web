@@ -15,15 +15,17 @@ type FichaDetalle = {
     categoriaId: string | null
     notaCultural: string | null
     glosas: { id: string; texto: string; principal: boolean }[]
-    escrituras: { id: string; forma: string; territorio: string | null; principal: boolean }[]
+    escrituras: { id: string; forma: string; territorio: string | null; territorioId: string | null; principal: boolean }[]
   }
   categorias: { id: string; nombre: string }[]
+  territorios: { id: string; nombre: string }[]
 }
 
-type Tipo = "forma" | "texto" | "categoriaId" | "notaCultural" | "retirar"
+type Tipo = "forma" | "agregar" | "texto" | "categoriaId" | "notaCultural" | "retirar"
 
 const OPCIONES: { id: Tipo; texto: string }[] = [
   { id: "forma", texto: "La escritura en Nasa Yuwe" },
+  { id: "agregar", texto: "Agregar cómo se escribe en otro territorio" },
   { id: "texto", texto: "La traducción al español" },
   { id: "categoriaId", texto: "La categoría" },
   { id: "notaCultural", texto: "La nota cultural" },
@@ -42,6 +44,7 @@ export function SugerirCambio({ wordId }: { wordId: string }) {
   const [elementoId, setElementoId] = useState("")
   const [valor, setValor] = useState("")
   const [comentario, setComentario] = useState("")
+  const [territorioId, setTerritorioId] = useState("")
   const [error, setError] = useState("")
   const [enviando, setEnviando] = useState(false)
 
@@ -62,6 +65,11 @@ export function SugerirCambio({ wordId }: { wordId: string }) {
       setValor(g?.texto ?? "")
     } else if (tipo === "categoriaId") setValor(d.ficha.categoriaId ?? "")
     else if (tipo === "notaCultural") setValor(d.ficha.notaCultural ?? "")
+    else if (tipo === "agregar") {
+      const tiene = new Set(d.ficha.escrituras.map((e) => e.territorioId))
+      setTerritorioId(d.territorios.find((t) => !tiene.has(t.id))?.id ?? "")
+      setValor("")
+    }
     else setValor("")
   }, [tipo, d])
 
@@ -73,7 +81,9 @@ export function SugerirCambio({ wordId }: { wordId: string }) {
     const body =
       tipo === "retirar"
         ? { tipo: "RETIRAR", fichaId: d.ficha.id, motivo: valor }
-        : {
+        : tipo === "agregar"
+          ? { tipo: "AGREGAR_ESCRITURA", fichaId: d.ficha.id, territorioId, forma: valor, comentario }
+          : {
             tipo: "CAMBIAR",
             elemento: tipo === "forma" ? "ESCRITURA" : tipo === "texto" ? "GLOSA" : "FICHA",
             elementoId: tipo === "forma" || tipo === "texto" ? elementoId : d.ficha.id,
@@ -117,6 +127,14 @@ export function SugerirCambio({ wordId }: { wordId: string }) {
                   {d.ficha.escrituras.map((x) => <option key={x.id} value={x.id}>{x.forma}{x.territorio ? ` (${x.territorio})` : ""}</option>)}
                 </select>
               )}
+              {tipo === "agregar" && (
+                <select aria-label="Territorio" className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={territorioId}
+                  onChange={(e) => setTerritorioId(e.target.value)}>
+                  {d.territorios
+                    .filter((t) => !d.ficha.escrituras.some((e) => e.territorioId === t.id))
+                    .map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
+                </select>
+              )}
               {tipo === "categoriaId" ? (
                 <select aria-label="Categoría" className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={valor} onChange={(e) => setValor(e.target.value)}>
                   <option value="">Sin definir</option>
@@ -132,7 +150,14 @@ export function SugerirCambio({ wordId }: { wordId: string }) {
                   onChange={(e) => setValor(e.target.value)}
                 />
               ) : (
-                <Input aria-label="Nuevo valor" required value={valor} onChange={(e) => setValor(e.target.value)} />
+                <Input
+                  aria-label={tipo === "agregar" ? "Cómo se escribe en ese territorio" : "Nuevo valor"}
+                  placeholder={tipo === "agregar" ? "Cómo se escribe en ese territorio" : ""}
+                  lang={tipo === "forma" || tipo === "agregar" ? "pbb" : undefined}
+                  required
+                  value={valor}
+                  onChange={(e) => setValor(e.target.value)}
+                />
               )}
               {tipo !== "retirar" && (
                 <Textarea aria-label="Comentario" placeholder="¿Por qué? Fuente o explicación (opcional)" rows={2} value={comentario} onChange={(e) => setComentario(e.target.value)} />

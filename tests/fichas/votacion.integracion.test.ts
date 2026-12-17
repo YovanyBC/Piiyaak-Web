@@ -96,7 +96,7 @@ describe("sugerencias y votación contra MariaDB", () => {
     expect(await version()).toBeGreaterThan(v0)
     const vista = await fichaPublica(db, W)
     expect(vista?.sello).toMatchObject({ tipo: "VALIDADO", texto: "Validado por la comunidad" })
-    expect(vista?.escrituras[0]).toMatchObject({ forma: "Kũse", territorio: "Prueba" })
+    expect(vista?.escrituras[0]).toMatchObject({ forma: "Kũse", territorio: "Territorio de prueba", territorioId: T })
 
     // Ya no se puede votar una sugerencia aplicada.
     await expect(votar(db, { sugerenciaId: s.id, userId: U[4]!, responsable: "u4", decision: "APROBAR" })).rejects.toThrow(/abierta/)

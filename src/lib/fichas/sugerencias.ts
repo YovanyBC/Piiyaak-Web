@@ -14,6 +14,7 @@ import type { Prisma, PrismaClient } from "@prisma/client"
 import { bumpContentVersion } from "@/lib/content-version"
 import { claveBusqueda, normalizaForma, slugify } from "@/lib/nasa-yuwe/normaliza"
 import { regenerarPublicada } from "./publicada-db"
+import { alfabetoDe } from "./clasificacion"
 import { registrarVersion, retirarFicha } from "./retirar"
 import { REGLA_POR_DEFECTO, resultadoVotacion, votosVigentes, type DecisionVoto, type Resultado } from "./votacion"
 
@@ -26,6 +27,7 @@ export type NuevaSugerencia =
   | { tipo: "CAMBIAR"; elemento: "ESCRITURA" | "GLOSA" | "FICHA"; elementoId: string; campo: Campo; valor: string | null; comentario?: string }
   | { tipo: "CREAR"; spanish: string; nasaYuwe: string; territorioId: string; categoriaId?: string | null; notaCultural?: string | null; comentario?: string }
   | { tipo: "RETIRAR"; fichaId: string; motivo: string; conservarId?: string | null }
+  | { tipo: "AGREGAR_ESCRITURA"; fichaId: string; territorioId: string; forma: string; comentario?: string }
 
 export class ErrorSugerencia extends Error {
   constructor(
@@ -79,6 +81,13 @@ export function validarNueva(input: unknown): NuevaSugerencia {
     const conservarId = limpio(i.conservarId, 64) || null
     if (conservarId === fichaId) throw new ErrorSugerencia("La ficha que se conserva debe ser otra")
     return { tipo: "RETIRAR", fichaId, motivo, conservarId }
+  }
+  if (i.tipo === "AGREGAR_ESCRITURA") {
+    const fichaId = limpio(i.fichaId, 64)
+    const territorioId = limpio(i.territorioId, 64)
+    const forma = limpio(i.forma, 200)
+    if (!fichaId || !territorioId || !forma) throw new ErrorSugerencia("Faltan la ficha, el territorio o la escritura")
+    return { tipo: "AGREGAR_ESCRITURA", fichaId, territorioId, forma, comentario: limpio(i.comentario, 1000) || undefined }
   }
   throw new ErrorSugerencia("Tipo de sugerencia no válido")
 }
@@ -149,6 +158,32 @@ export async function crearSugerencia(db: Db, input: NuevaSugerencia, autorId: s
           notaCultural: input.notaCultural ?? null,
           comentario: input.comentario ?? null,
         },
+        autorId,
+      },
+    })
+  }
+  if (input.tipo === "AGREGAR_ESCRITURA") {
+    const ficha = await db.ficha.findUnique({ where: { id: input.fichaId }, select: { id: true } })
+    if (!ficha) throw new ErrorSugerencia("La ficha no existe", 404)
+    const t = await db.territorio.findUnique({ where: { id: input.territorioId }, select: { id: true, nombre: true } })
+    if (!t) throw new ErrorSugerencia("Territorio desconocido")
+    const forma = normalizaForma(input.forma)
+    const ya = await db.escritura.findFirst({
+      where: { fichaId: input.fichaId, territorioId: input.territorioId, eliminadoEn: null, estado: { not: "RETIRADO" } },
+      select: { id: true, forma: true },
+    })
+    if (ya)
+      throw new ErrorSugerencia(
+        `Esta ficha ya tiene escritura de ese territorio («${ya.forma}»). Propón un cambio a esa escritura en lugar de agregar otra.`,
+        409
+      )
+    return db.sugerencia.create({
+      data: {
+        tipo: "CREAR",
+        elemento: "ESCRITURA",
+        fichaId: input.fichaId,
+        territorioId: input.territorioId,
+        contenido: { forma, territorioId: t.id, territorio: t.nombre, comentario: input.comentario ?? null },
         autorId,
       },
     })
@@ -322,6 +357,31 @@ export async function aplicarSugerencia(tx: Prisma.TransactionClient, sugerencia
       }
     }
     await registrarVersion(tx, fichaId!, { cambio: "sugerencia", campo, antes: c.antes, despues: valor, votantes, responsable }, s.id)
+  } else if (s.tipo === "CREAR" && s.elemento === "ESCRITURA") {
+    // Forma de escribir la ficha en otro territorio (no cambia la principal).
+    const forma = normalizaForma(c.forma!)
+    const n = (await tx.escritura.count()) + 1
+    const nueva = await tx.escritura.create({
+      data: {
+        codigo: await codigoEscrituraLibre(tx, `F-${String(n).padStart(5, "0")}`),
+        fichaId: s.fichaId!,
+        forma,
+        formaBusqueda: claveBusqueda(forma),
+        territorioId: s.territorioId,
+        alfabeto: alfabetoDe(forma, s.territorioId),
+        origen: "COMUNIDAD",
+        estado: "VALIDADO",
+        principal: false,
+        creadoPor: s.autorId,
+      },
+    })
+    await tx.sugerencia.update({ where: { id: s.id }, data: { elementoId: nueva.id } })
+    await registrarVersion(
+      tx,
+      s.fichaId!,
+      { cambio: "sugerencia", campo: "escritura de territorio", antes: null, despues: `${forma} (${c.territorio ?? s.territorioId})`, votantes, responsable },
+      s.id
+    )
   } else if (s.tipo === "CREAR") {
     const word = await tx.dictionaryWord.create({
       data: {
@@ -412,7 +472,7 @@ export async function editarSugerencia(db: Db, id: string, autorId: string, camb
   if (s.autorId !== autorId) throw new ErrorSugerencia("Solo el autor puede corregir su sugerencia", 403)
   if (s.estado !== "ABIERTA" && s.estado !== "CAMBIOS_PEDIDOS") throw new ErrorSugerencia("Ya no se puede corregir", 409)
   const contenido = { ...(s.contenido as Record<string, unknown>) }
-  for (const k of ["valor", "spanish", "nasaYuwe", "motivo", "comentario", "categoriaId", "notaCultural"]) {
+  for (const k of ["valor", "spanish", "nasaYuwe", "motivo", "comentario", "categoriaId", "notaCultural", "forma"]) {
     if (k in cambios) contenido[k] = typeof cambios[k] === "string" ? (cambios[k] as string).trim() : cambios[k]
   }
   if (s.tipo === "RETIRAR" && !String(contenido.motivo ?? "").trim()) throw new ErrorSugerencia("Retirar exige motivo")

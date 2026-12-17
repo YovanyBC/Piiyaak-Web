@@ -1,0 +1,2 @@
+-- Identidad de los territorios: nombre en Nasa Yuwe, nombre oficial, otros nombres y ubicación.
+ALTER TABLE `Territorio` ADD COLUMN IF NOT EXISTS `nombreNasa` VARCHAR(191) NULL, ADD COLUMN IF NOT EXISTS `nombreOficial` VARCHAR(191) NULL, ADD COLUMN IF NOT EXISTS `otrosNombres` JSON NULL, ADD COLUMN IF NOT EXISTS `notaNombre` TEXT NULL, ADD COLUMN IF NOT EXISTS `municipio` VARCHAR(191) NULL, ADD COLUMN IF NOT EXISTS `departamento` VARCHAR(191) NULL, ADD COLUMN IF NOT EXISTS `descripcion` TEXT NULL;
