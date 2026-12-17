@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
-import { BookOpen, Wifi, WifiOff, Settings, Shield, LogIn, LogOut, Heart, Clock, Gamepad2, GraduationCap, UserRound, UserPlus } from "lucide-react"
+import { BookOpen, Wifi, WifiOff, Settings, Shield, LogIn, LogOut, Heart, Clock, Gamepad2, GraduationCap, UserRound, UserPlus, Vote } from "lucide-react"
 import { useOnlineStatus } from "@/hooks/use-online-status"
 import { usePwaMode } from "@/hooks/use-pwa-mode"
 import { Badge } from "@/components/ui/badge"
@@ -318,6 +318,12 @@ export function NavBar() {
                     <Link href="/perfil">
                       <UserRound className="mr-2 h-4 w-4 text-primary" />
                       Mi perfil
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-pointer" asChild>
+                    <Link href="/revision">
+                      <Vote className="mr-2 h-4 w-4 text-primary" />
+                      Revisión comunitaria
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />

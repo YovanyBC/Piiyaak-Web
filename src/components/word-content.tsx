@@ -21,6 +21,7 @@ import { Progress } from "@/components/ui/progress";
 import { AudioPlayer } from "@/components/audio-player";
 import { getCategoryDisplay, type WordDetail } from "./word-detail";
 import { CopyButton } from "@/components/copy-button";
+import { SugerirCambio } from "@/components/revision/sugerir-cambio";
 
 interface WordContentProps {
   word: WordDetail | null;
@@ -124,6 +125,11 @@ export function WordContent({
             <CopyButton text={word.nasaYuwe} />
           </div>
           <p className="mt-0.5 text-lg text-muted-foreground">{word.spanish}</p>
+          {isAuthenticated && isOnline && word.id && (
+            <div className="-ml-2 mt-1">
+              <SugerirCambio wordId={word.id} />
+            </div>
+          )}
         </>
       ) : (
         <h2 className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-primary">
