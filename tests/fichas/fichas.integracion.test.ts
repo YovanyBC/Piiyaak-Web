@@ -27,6 +27,11 @@ const db = testDb()
 const ids = palabras.map((p) => p.id)
 
 async function limpiar() {
+  // El plan usa códigos fijos (C-00001…, F-00001…). Otras pruebas que pasan
+  // por las rutas del panel crean fichas con el puente panel → fichas y
+  // pueden haber tomado esos códigos en esta base de pruebas: se liberan.
+  await db.escritura.deleteMany({ where: { codigo: { in: ["F-00001", "F-00002", "F-00003"] } } })
+  await db.ficha.deleteMany({ where: { codigo: { in: ["C-00001", "C-00002", "C-00003"] } } })
   await db.fichaPublicada.deleteMany({ where: { fichaId: { in: ids } } })
   await db.version.deleteMany({ where: { elementoId: { in: ids } } })
   await db.ficha.deleteMany({ where: { id: { in: ids } } }) // cascada: glosas, escrituras, temas de ficha
