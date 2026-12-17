@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   Lightbulb,
   Users,
+  Vote,
 } from "lucide-react"
 import type { ComponentType } from "react"
 import {
@@ -71,7 +72,10 @@ const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Sistema",
-    items: [{ title: "Usuarios", href: "/admin/usuarios", icon: Users, adminOnly: true }],
+    items: [
+      { title: "Usuarios", href: "/admin/usuarios", icon: Users, adminOnly: true },
+      { title: "Representantes", href: "/admin/representantes", icon: Vote, adminOnly: true },
+    ],
   },
 ]
 
