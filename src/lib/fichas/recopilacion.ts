@@ -35,44 +35,97 @@ export function leerLineas(texto: string) {
     })
 }
 
-export async function planificarRecopilacion(db: PrismaClient, territorioId: string, texto: string): Promise<LineaRecopilada[]> {
+export type Candidata = { fichaId: string; nasaYuwe: string; spanish: string; motivo: string }
+
+/** «Jigra, morral, mochila» → claves de cada parte y de la frase completa. */
+export function partesClave(texto: string): string[] {
+  const partes = [texto, ...texto.split(/[,;/]| o /)].map((x) => claveBusqueda(x.trim())).filter((x) => x.length >= 2)
+  return [...new Set(partes)]
+}
+
+const VISIBLE = ["VALIDADO", "SEGUN_FUENTE"] as ("VALIDADO" | "SEGUN_FUENTE")[]
+
+export async function planificarRecopilacion(
+  db: PrismaClient,
+  territorioId: string,
+  texto: string,
+  asignaciones: Record<number, string> = {}
+): Promise<(LineaRecopilada & { candidatas: Candidata[] })[]> {
   const lineas = leerLineas(texto)
-  const claves = [...new Set(lineas.map((l) => claveBusqueda(l.spanish)).filter(Boolean))]
-  const glosas = claves.length
-    ? await db.glosa.findMany({
-        where: { textoBusqueda: { in: claves }, eliminadoEn: null, estado: { in: ["VALIDADO", "SEGUN_FUENTE"] }, ficha: { estado: { in: ["VALIDADO", "SEGUN_FUENTE"] } } },
-        select: { fichaId: true, textoBusqueda: true },
-      })
-    : []
-  const porClave = new Map<string, Set<string>>()
-  for (const g of glosas) porClave.set(g.textoBusqueda, (porClave.get(g.textoBusqueda) ?? new Set()).add(g.fichaId))
-  const fichas = [...new Set(glosas.map((g) => g.fichaId))]
-  const yaTienen = new Set(
-    (
-      await db.escritura.findMany({
-        where: { fichaId: { in: fichas }, territorioId, eliminadoEn: null, estado: { not: "RETIRADO" } },
-        select: { fichaId: true },
-      })
-    ).map((e) => e.fichaId)
-  )
+  const todasPartes = [...new Set(lineas.flatMap((l) => partesClave(l.spanish)))]
+  const formas = [...new Set(lineas.map((l) => claveBusqueda(l.forma)).filter(Boolean))]
+  const [glosas, escrituras] = await Promise.all([
+    todasPartes.length
+      ? db.glosa.findMany({
+          where: {
+            eliminadoEn: null,
+            estado: { in: VISIBLE },
+            ficha: { estado: { in: VISIBLE } },
+            OR: todasPartes.slice(0, 400).map((k) => ({ textoBusqueda: { contains: k } })),
+          },
+          select: { fichaId: true, texto: true },
+          take: 2000,
+        })
+      : [],
+    formas.length
+      ? db.escritura.findMany({
+          where: { formaBusqueda: { in: formas }, eliminadoEn: null, estado: { in: VISIBLE }, ficha: { estado: { in: VISIBLE } } },
+          select: { fichaId: true, formaBusqueda: true },
+        })
+      : [],
+  ])
+  const fichaIds = [...new Set([...glosas.map((g) => g.fichaId), ...escrituras.map((e) => e.fichaId), ...Object.values(asignaciones)])]
+  const [words, yaTienenRows] = await Promise.all([
+    db.dictionaryWord.findMany({ where: { id: { in: fichaIds } }, select: { id: true, spanish: true, nasaYuwe: true } }),
+    db.escritura.findMany({
+      where: { fichaId: { in: fichaIds }, territorioId, eliminadoEn: null, estado: { not: "RETIRADO" } },
+      select: { fichaId: true },
+    }),
+  ])
+  const word = new Map(words.map((w) => [w.id, w]))
+  const yaTienen = new Set(yaTienenRows.map((e) => e.fichaId))
+  const glosaPartes = glosas.map((g) => ({ fichaId: g.fichaId, partes: new Set(partesClave(g.texto)), clave: claveBusqueda(g.texto) }))
   const vistas = new Set<string>()
-  return lineas.map((l): LineaRecopilada => {
-    if (!l.spanish || !l.forma) return { ...l, estado: "INVALIDA", detalle: "Falta el español o la forma" }
-    const ids = [...(porClave.get(claveBusqueda(l.spanish)) ?? [])]
-    if (ids.length === 0) return { ...l, estado: "SIN_FICHA", detalle: "No hay una ficha con ese español" }
-    if (ids.length > 1) return { ...l, estado: "AMBIGUA", detalle: `${ids.length} fichas tienen ese español` }
-    const fichaId = ids[0]!
-    if (yaTienen.has(fichaId) || vistas.has(fichaId)) return { ...l, estado: "YA_TIENE", fichaId, detalle: "Ya tiene escritura de este territorio" }
+
+  return lineas.map((l) => {
+    const cand = new Map<string, string>()
+    const fuertes = new Set<string>()
+    const mias = partesClave(l.spanish)
+    for (const g of glosaPartes) {
+      if (mias.some((k) => g.partes.has(k))) {
+        fuertes.add(g.fichaId)
+        cand.set(g.fichaId, "mismo español")
+      } else if (mias.some((k) => g.clave.includes(k))) {
+        if (!cand.has(g.fichaId)) cand.set(g.fichaId, "español parecido")
+      }
+    }
+    const fk = claveBusqueda(l.forma)
+    for (const e of escrituras) if (e.formaBusqueda === fk && !cand.has(e.fichaId)) cand.set(e.fichaId, "misma escritura en otro territorio")
+    const candidatas: Candidata[] = [...cand.entries()]
+      .sort((a, b) => Number(fuertes.has(b[0])) - Number(fuertes.has(a[0])))
+      .slice(0, 6)
+      .map(([fichaId, motivo]) => ({ fichaId, motivo, nasaYuwe: word.get(fichaId)?.nasaYuwe ?? "", spanish: word.get(fichaId)?.spanish ?? "" }))
+
+    if (!l.spanish || !l.forma) return { ...l, estado: "INVALIDA" as const, detalle: "Falta el español o la forma", candidatas }
+    const elegida = asignaciones[l.linea]
+    const fichaId = elegida ?? (fuertes.size === 1 ? [...fuertes][0] : undefined)
+    if (!fichaId) {
+      return fuertes.size > 1
+        ? { ...l, estado: "AMBIGUA" as const, detalle: "Varias fichas: escoge cuál", candidatas }
+        : { ...l, estado: "SIN_FICHA" as const, detalle: candidatas.length ? "Escoge la ficha" : "No hay ficha parecida", candidatas }
+    }
+    if (yaTienen.has(fichaId) || vistas.has(fichaId))
+      return { ...l, estado: "YA_TIENE" as const, fichaId, detalle: "Ya tiene escritura de este territorio", candidatas }
     vistas.add(fichaId)
-    return { ...l, estado: "NUEVA", fichaId }
+    return { ...l, estado: "NUEVA" as const, fichaId, candidatas }
   })
 }
 
 export async function aplicarRecopilacion(
   db: PrismaClient,
-  p: { territorioId: string; fuenteId: string; texto: string; userId: string; responsable: string }
+  p: { territorioId: string; fuenteId: string; texto: string; userId: string; responsable: string; asignaciones?: Record<number, string> }
 ) {
-  const plan = await planificarRecopilacion(db, p.territorioId, p.texto)
+  const plan = await planificarRecopilacion(db, p.territorioId, p.texto, p.asignaciones)
   const nuevas = plan.filter((l) => l.estado === "NUEVA")
   let n = await db.escritura.count()
   for (const l of nuevas) {

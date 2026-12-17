@@ -28,6 +28,7 @@ export type FichaPublica = {
     forma: string
     territorio: string | null // nombre visible: «Kwẽe Zi'j (Resguardo Indígena de Huila)»
     territorioId: string | null
+    territorioCorto: string | null // «Kwẽe Zi'j»: para listas cortas
     alfabeto: string
     principal: boolean
     sello: Sello
@@ -58,7 +59,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
       glosas: { where: { eliminadoEn: null } },
       escrituras: {
         where: { eliminadoEn: null },
-        include: { territorio: { select: { nombre: true } }, fuente: { select: { codigo: true, corto: true, nombre: true, permisos: true } } },
+        include: { territorio: { select: { nombre: true, corto: true } }, fuente: { select: { codigo: true, corto: true, nombre: true, permisos: true } } },
       },
       temas: { include: { tema: { include: { padre: { select: { nombre: true } } } } } },
     },
@@ -78,6 +79,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
       forma: e.forma,
       territorio: e.territorio?.nombre ?? null,
       territorioId: e.territorioId,
+      territorioCorto: e.territorio?.corto ?? null,
       alfabeto: e.alfabeto,
       principal: e.principal,
       sello: sello(e.estado, e.fuente),
@@ -87,4 +89,32 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
       .sort((a, b) => a.localeCompare(b, "es")),
     prestamoLengua: f.prestamoLengua,
   }
+}
+
+export type GrupoEscritura = {
+  forma: string
+  territorios: { id: string | null; nombre: string; corto: string }[]
+  sello: Sello
+}
+
+/**
+ * Agrupa las escrituras iguales: si varios territorios escriben la palabra
+ * igual, sale una sola línea con todos ellos (no una por territorio).
+ * Devuelve el grupo de la forma principal y los demás.
+ */
+export function agruparEscrituras(escrituras: FichaPublica["escrituras"]): { principal: GrupoEscritura | null; otras: GrupoEscritura[] } {
+  const grupos = new Map<string, GrupoEscritura & { principal: boolean; todasValidadas: boolean }>()
+  for (const e of escrituras) {
+    const g = grupos.get(e.forma) ?? { forma: e.forma, territorios: [], sello: e.sello, principal: false, todasValidadas: true }
+    if (e.territorio) g.territorios.push({ id: e.territorioId, nombre: e.territorio, corto: e.territorioCorto ?? e.territorio })
+    g.principal ||= e.principal
+    g.todasValidadas &&= e.sello.tipo === "VALIDADO"
+    // El sello del grupo: validado solo si todas lo están; si no, la primera fuente.
+    if (e.sello.tipo !== "VALIDADO" && g.sello.tipo === "VALIDADO") g.sello = e.sello
+    grupos.set(e.forma, g)
+  }
+  const lista = [...grupos.values()]
+  const limpiar = ({ forma, territorios, sello }: GrupoEscritura) => ({ forma, territorios, sello })
+  const p = lista.find((g) => g.principal)
+  return { principal: p ? limpiar(p) : null, otras: lista.filter((g) => !g.principal).map(limpiar) }
 }

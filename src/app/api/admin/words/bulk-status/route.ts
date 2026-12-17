@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { sincronizarSeguro } from '@/lib/fichas/sincronizar'
 import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/auth'
 import { bumpContentVersion } from '@/lib/content-version'
@@ -104,6 +105,7 @@ export async function POST(request: Request) {
         await bumpContentVersion(tx)
       }
     })
+    await sincronizarSeguro(db, wordIds)
 
     return NextResponse.json({
       updated,

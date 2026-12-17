@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { sincronizarSeguro } from "@/lib/fichas/sincronizar"
 import { db } from "@/lib/db"
 import { requireRole } from "@/lib/auth"
 import { bumpContentVersion } from "@/lib/content-version"
@@ -168,6 +169,9 @@ export async function POST(request: Request) {
       await bumpContentVersion(tx)
       return created
     })
+
+    // La ficha comunitaria se crea al tiempo (puente mientras conviven las dos bases).
+    await sincronizarSeguro(db, [word.id], session!.user.name || session!.user.email || undefined)
 
     return NextResponse.json({ word }, { status: 201 })
   } catch (error) {

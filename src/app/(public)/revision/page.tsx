@@ -27,7 +27,7 @@ type Item = {
   puedoVotar: boolean
 }
 
-type Opciones = { territorios: { id: string; corto: string }[]; represento: string[] }
+type Opciones = { territorios: { id: string; corto: string }[]; represento: string[]; puedoSugerir?: boolean }
 
 const FILTROS = [
   { id: "pendientes", texto: "Por votar" },
@@ -114,16 +114,26 @@ export default function RevisionPage() {
           <h1 className="text-2xl font-semibold">Revisión comunitaria</h1>
           <p className="text-sm text-muted-foreground">
             Nadie publica solo: cada cambio necesita el 75 % de los votos de los representantes del territorio.
-            {soyRepresentante ? " Eres representante, puedes votar." : " Puedes proponer cambios; votan los representantes."}
+            {soyRepresentante
+              ? " Eres representante, puedes votar."
+              : opciones?.puedoSugerir
+                ? " Puedes proponer cambios; votan los representantes."
+                : " Para proponer cambios, ofrécete como colaborador."}
           </p>
         </div>
         <div className="flex gap-2">
           <Button asChild size="sm" variant="outline">
             <Link href="/revision/talleres"><Users className="mr-1 h-4 w-4" />Talleres</Link>
           </Button>
-          <Button asChild size="sm">
-            <Link href="/revision/nueva"><Plus className="mr-1 h-4 w-4" />Proponer ficha nueva</Link>
-          </Button>
+          {opciones?.puedoSugerir ? (
+            <Button asChild size="sm">
+              <Link href="/revision/nueva"><Plus className="mr-1 h-4 w-4" />Proponer ficha nueva</Link>
+            </Button>
+          ) : (
+            <Button asChild size="sm">
+              <Link href="/revision/colaborar"><Plus className="mr-1 h-4 w-4" />Ofrecerme como colaborador</Link>
+            </Button>
+          )}
         </div>
       </header>
 

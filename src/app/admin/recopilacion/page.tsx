@@ -6,14 +6,24 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { pedir } from "@/components/revision/textos"
 
-type Linea = { linea: number; spanish: string; forma: string; referencia: string | null; estado: string; detalle?: string }
+type Candidata = { fichaId: string; nasaYuwe: string; spanish: string; motivo: string }
+type Linea = {
+  linea: number
+  spanish: string
+  forma: string
+  referencia: string | null
+  estado: string
+  detalle?: string
+  fichaId?: string
+  candidatas: Candidata[]
+}
 type Fuente = { id: string; codigo: string; corto: string }
 
 const ESTADO: Record<string, string> = {
   NUEVA: "Se agrega",
   YA_TIENE: "Ya tiene escritura de este territorio",
-  SIN_FICHA: "No hay ficha con ese español",
-  AMBIGUA: "Varias fichas con ese español",
+  SIN_FICHA: "Escoge la ficha",
+  AMBIGUA: "Varias fichas: escoge cuál",
   INVALIDA: "Línea incompleta",
 }
 
@@ -29,6 +39,7 @@ export default function RecopilacionPage() {
   const [fuenteId, setFuenteId] = useState("fuente-s02")
   const [texto, setTexto] = useState("")
   const [plan, setPlan] = useState<Linea[] | null>(null)
+  const [asignaciones, setAsignaciones] = useState<Record<number, string>>({})
   const [aviso, setAviso] = useState("")
   const [error, setError] = useState("")
 
@@ -42,13 +53,13 @@ export default function RecopilacionPage() {
     pedir<{ fuentes: Fuente[] }>("/api/admin/fichas/fuentes").then((r) => setFuentes(r.fuentes)).catch(() => {})
   }, [])
 
-  async function enviar(aplicar: boolean) {
+  async function enviar(aplicar: boolean, asig = asignaciones) {
     setError("")
     setAviso("")
     try {
       const r = await pedir<{ plan: Linea[]; agregadas: number }>("/api/admin/fichas/recopilacion", {
         method: "POST",
-        body: JSON.stringify({ territorioId, fuenteId, texto, aplicar }),
+        body: JSON.stringify({ territorioId, fuenteId, texto, aplicar, asignaciones: asig }),
       })
       setPlan(r.plan)
       if (aplicar) setAviso(`Listo: se agregaron ${r.agregadas} formas, pendientes de validación comunitaria.`)
@@ -80,7 +91,7 @@ export default function RecopilacionPage() {
           className="font-mono text-sm"
           placeholder={"Una palabra por línea:  español ; forma ; libro o cartilla (opcional)\nperro ; Alku ; Cartilla 1, pág. 12"}
           value={texto}
-          onChange={(e) => { setTexto(e.target.value); setPlan(null) }}
+          onChange={(e) => { setTexto(e.target.value); setPlan(null); setAsignaciones({}) }}
         />
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => enviar(false)} disabled={!texto.trim() || !territorioId}>Revisar</Button>
@@ -95,7 +106,29 @@ export default function RecopilacionPage() {
               {plan.map((l) => (
                 <tr key={l.linea} className={l.estado === "NUEVA" ? "" : "text-muted-foreground"}>
                   <td>{l.linea}</td><td>{l.spanish}</td><td lang="pbb">{l.forma}</td><td>{l.referencia}</td>
-                  <td>{ESTADO[l.estado] ?? l.estado}{l.detalle && l.estado !== "NUEVA" ? "" : ""}</td>
+                  <td>
+                    {l.candidatas.length > 0 && l.estado !== "INVALIDA" ? (
+                      <select
+                        aria-label={`Ficha para la línea ${l.linea}`}
+                        className="h-8 max-w-[18rem] rounded-md border bg-background px-1 text-sm"
+                        value={asignaciones[l.linea] ?? l.fichaId ?? ""}
+                        onChange={(e) => {
+                          const asig = { ...asignaciones, [l.linea]: e.target.value }
+                          if (!e.target.value) delete asig[l.linea]
+                          setAsignaciones(asig)
+                          void enviar(false, asig)
+                        }}
+                      >
+                        <option value="">— Escoge la ficha —</option>
+                        {l.candidatas.map((c) => (
+                          <option key={c.fichaId} value={c.fichaId}>
+                            {c.nasaYuwe} · {c.spanish} ({c.motivo})
+                          </option>
+                        ))}
+                      </select>
+                    ) : null}{" "}
+                    <span className={l.estado === "NUEVA" ? "text-emerald-700" : ""}>{ESTADO[l.estado] ?? l.estado}</span>
+                  </td>
                 </tr>
               ))}
             </tbody>
