@@ -21,7 +21,7 @@ dotenv({ path: path.resolve(__dirname, "../.env") });
  *  2. Registra el SW, sincroniza por la UI (dialogo Configuracion, como un
  *     usuario PWA real) y verifica que IndexedDB quedo poblada.
  *  3. Pre-calienta el audio online con un clic real en Escuchar (el SW lo
- *     guarda en piiyaak-audio-v1).
+ *     guarda en piiyaak-audio-v2).
  *  4. Sin conexion: buscar sugiere desde IndexedDB, la ficha abre y muestra
  *     los ejemplos (esto atrapo el bug JSON.parse de examples), y el audio
  *     sale del cache del SW en vez del 503 offline.
@@ -205,7 +205,7 @@ test.describe("PWA offline: ficha y audio sin conexion", () => {
     const audioCached = () =>
       page.evaluate(async (url: string) => {
         try {
-          const cache = await caches.open("piiyaak-audio-v1");
+          const cache = await caches.open("piiyaak-audio-v2");
           return (await cache.match(url)) ? "si" : "no";
         } catch {
           return "sin-cache-api";
@@ -213,7 +213,7 @@ test.describe("PWA offline: ficha y audio sin conexion", () => {
       }, audioPath);
 
     // Online: buscar y reproducir con un clic real (el SW guarda el audio en
-    // piiyaak-audio-v1 al interceptar el request del elemento).
+    // piiyaak-audio-v2 al interceptar el request del elemento).
     const busqueda = termino.slice(0, 13);
     await page.getByPlaceholder(/Buscar/).fill(busqueda);
     const opcion = page

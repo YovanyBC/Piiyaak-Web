@@ -46,7 +46,7 @@ describe("PWA [B3.2]", () => {
     expect(sw).toContain("AUDIO_MAX_ENTRIES")
     expect(sw).toContain("IMAGE_MAX_ENTRIES")
     // Nombres de cache de medios estables (media-sync.ts los comparte).
-    expect(sw).toContain('AUDIO_CACHE = "piiyaak-audio-v1"')
+    expect(sw).toContain('AUDIO_CACHE = "piiyaak-audio-v2"')
     expect(sw).toContain('IMAGE_CACHE = "piiyaak-image-v1"')
     expect(sw).not.toContain("nasa-yuwe-shell-v1")
   })
