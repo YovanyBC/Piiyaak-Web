@@ -53,7 +53,7 @@ export const FUENTE_INICIAL = {
   id: "fuente-s01",
   codigo: "S01",
   nombre: "Conocimiento propio del hablante Yovany Baicue",
-  corto: "Yovany Baicue (PIIYAAK - YBC)",
+  corto: "Conocimiento propio PIIYAAK - YBC",
   territorioId: TERRITORIO_INICIAL,
 }
 

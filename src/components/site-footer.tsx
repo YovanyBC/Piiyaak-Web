@@ -62,6 +62,12 @@ export function SiteFooter() {
                 Territorios
               </Link>
               <Link
+                href="/fuentes"
+                className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
+              >
+                Fuentes
+              </Link>
+              <Link
                 href="/#instalar"
                 className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
               >

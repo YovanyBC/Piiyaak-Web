@@ -222,12 +222,6 @@ export function WordContent({
         )}
 
         {/* Ejemplos: la sección se oculta si no hay. */}
-        {ficha?.sello.tipo === "SEGUN_FUENTE" && ficha.sello.detalle && (
-          <p className="text-xs text-muted-foreground">
-            <span className="font-medium">{ficha.sello.texto}.</span> {ficha.sello.detalle}
-          </p>
-        )}
-
         {otrasEscrituras.length > 0 && (
           <div className="flex flex-col gap-1.5">
             <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">

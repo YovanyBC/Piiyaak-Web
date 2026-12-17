@@ -18,7 +18,7 @@ export const FUENTES_PIIYAAK = [
     id: "fuente-s01",
     codigo: "S01",
     nombre: "Conocimiento propio del hablante Yovany Baicue",
-    corto: "Yovany Baicue (PIIYAAK - YBC)",
+    corto: "Conocimiento propio PIIYAAK - YBC",
     tipo: "hablante",
     autor: `Yovany Baicue · ${GRUPO_PIIYAAK}`,
     territorioId: "wila",
@@ -50,6 +50,27 @@ export async function asegurarFuentes(db: PrismaClient) {
 }
 
 /** Texto público de una fuente (para el sello y la explicación en la ficha). */
+/** Fuentes para la página pública /fuentes. */
+export async function fuentesPublicas(db: PrismaClient) {
+  const [fuentes, cuentas] = await Promise.all([
+    db.fuente.findMany({ orderBy: { codigo: "asc" } }),
+    db.escritura.groupBy({ by: ["fuenteId"], where: { eliminadoEn: null, estado: { in: ["VALIDADO", "SEGUN_FUENTE"] } }, _count: { _all: true } }),
+  ])
+  return {
+    grupo: GRUPO_PIIYAAK,
+    fuentes: fuentes.map((f) => ({
+      codigo: f.codigo,
+      nombre: f.nombre,
+      corto: f.corto,
+      tipo: f.tipo,
+      autor: f.autor,
+      descripcion: f.permisos,
+      url: f.url,
+      escrituras: cuentas.find((c) => c.fuenteId === f.id)?._count._all ?? 0,
+    })),
+  }
+}
+
 export function explicacionFuente(f: { corto: string; nombre: string; permisos: string | null; autor: string | null } | null) {
   if (!f) return null
   return { corto: f.corto, nombre: f.nombre, detalle: f.permisos, grupo: f.autor }
