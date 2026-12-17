@@ -52,8 +52,8 @@ export const TERRITORIO_INICIAL = "wila"
 export const FUENTE_INICIAL = {
   id: "fuente-s01",
   codigo: "S01",
-  nombre: "Base de datos lingüística Nasa Yuwe – Palabras",
-  corto: "YBC – PIIYAAK",
+  nombre: "Conocimiento propio del hablante Yovany Baicue",
+  corto: "Yovany Baicue (PIIYAAK - YBC)",
   territorioId: TERRITORIO_INICIAL,
 }
 

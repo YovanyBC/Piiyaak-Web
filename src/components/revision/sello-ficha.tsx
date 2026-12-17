@@ -12,7 +12,11 @@ export function SelloFicha({ sello, pequeno = false }: { sello: Sello; pequeno?:
   const Icono = validado ? BadgeCheck : BookMarked
   return (
     <span
-      title={validado ? "Revisado y aprobado por los representantes del territorio" : "Tomado de la fuente; aún no lo ha validado la comunidad"}
+      title={
+        validado
+          ? "Revisado y aprobado por los representantes del territorio"
+          : `${sello.detalle ? `${sello.detalle} ` : ""}Aún no lo ha validado la comunidad.`
+      }
       className={cn(
         "inline-flex items-center gap-1 rounded-full border px-2 py-0.5",
         pequeno ? "text-[11px]" : "text-xs",
