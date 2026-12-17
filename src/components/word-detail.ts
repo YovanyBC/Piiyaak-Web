@@ -1,3 +1,5 @@
+import type { FichaPublica } from "@/lib/fichas/ficha-publica";
+
 export interface WordDetail {
   id: string;
   spanish: string;
@@ -9,6 +11,8 @@ export interface WordDetail {
   culturalContext: string | null;
   category: string | null;
   examples: Array<{ spanish: string; nasaYuwe: string }> | null;
+  /** Ficha comunitaria (fase 5). Ausente en datos sin conexión o viejos. */
+  ficha?: FichaPublica | null;
 }
 
 // Category display labels (Spanish)

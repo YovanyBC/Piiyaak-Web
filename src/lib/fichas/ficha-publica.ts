@@ -1,0 +1,72 @@
+/**
+ * Lo que el público ve de una ficha (fase 5): sello de validación, otras
+ * traducciones, cómo se escribe en cada territorio y temas. Se lee de las
+ * tablas de fichas; si la palabra aún no tiene ficha devuelve null y la
+ * página se muestra como antes.
+ */
+import type { PrismaClient } from "@prisma/client"
+
+const VISIBLE = ["VALIDADO", "SEGUN_FUENTE"] as const
+const visible = (e: string) => (VISIBLE as readonly string[]).includes(e)
+
+export type Sello = { tipo: "VALIDADO" | "SEGUN_FUENTE"; texto: string; fuente: string | null }
+
+export type FichaPublica = {
+  codigo: string
+  sello: Sello
+  categoria: string | null
+  glosas: string[] // otras traducciones al español (sin la principal)
+  escrituras: {
+    forma: string
+    territorio: string | null
+    alfabeto: string
+    principal: boolean
+    sello: Sello
+  }[]
+  temas: string[]
+  prestamoLengua: string | null
+}
+
+function sello(estado: string, fuente: string | null): Sello {
+  return estado === "VALIDADO"
+    ? { tipo: "VALIDADO", texto: "Validado por la comunidad", fuente: null }
+    : { tipo: "SEGUN_FUENTE", texto: fuente ? `Según la fuente: ${fuente}` : "Según la fuente", fuente }
+}
+
+export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaPublica | null> {
+  const f = await db.ficha.findUnique({
+    where: { id },
+    include: {
+      categoria: { select: { nombre: true } },
+      glosas: { where: { eliminadoEn: null } },
+      escrituras: {
+        where: { eliminadoEn: null },
+        include: { territorio: { select: { corto: true } }, fuente: { select: { corto: true } } },
+      },
+      temas: { include: { tema: { include: { padre: { select: { nombre: true } } } } } },
+    },
+  })
+  if (!f || !visible(f.estado) || f.eliminadoEn) return null
+  const escrituras = f.escrituras
+    .filter((e) => visible(e.estado))
+    .sort((a, b) => Number(b.principal) - Number(a.principal))
+  const fuentePrincipal = escrituras[0]?.fuente?.corto ?? null
+  return {
+    codigo: f.codigo,
+    // El sello sigue a la escritura principal: es lo que la comunidad valida.
+    sello: sello(escrituras[0]?.estado ?? f.estado, fuentePrincipal),
+    categoria: f.categoria?.nombre ?? null,
+    glosas: f.glosas.filter((g) => visible(g.estado) && !g.principal).map((g) => g.texto),
+    escrituras: escrituras.map((e) => ({
+      forma: e.forma,
+      territorio: e.territorio?.corto ?? null,
+      alfabeto: e.alfabeto,
+      principal: e.principal,
+      sello: sello(e.estado, e.fuente?.corto ?? null),
+    })),
+    temas: f.temas
+      .map((t) => (t.tema.padre ? `${t.tema.padre.nombre} › ${t.tema.nombre}` : t.tema.nombre))
+      .sort((a, b) => a.localeCompare(b, "es")),
+    prestamoLengua: f.prestamoLengua,
+  }
+}
