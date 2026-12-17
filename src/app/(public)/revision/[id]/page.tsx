@@ -184,7 +184,7 @@ export default function DetalleRevisionPage() {
               <Badge variant="outline">{d.ficha.codigo}</Badge>
               {d.ficha.escrituras.length > 1 && <Badge variant="outline">{d.ficha.escrituras.length} escrituras</Badge>}
             </div>
-            {d.ficha.audioUrl && <AudioPlayer src={d.ficha.audioUrl} />}
+            {d.ficha.audioUrl && <AudioPlayer src={d.ficha.audioUrl} wordLabel={principal?.forma ?? ""} />}
           </div>
         </section>
       )}
