@@ -46,8 +46,13 @@ export async function proxy(request: NextRequest) {
     pathname === "/" &&
     request.method === "GET" &&
     request.nextUrl.search === "" &&
-    request.headers.get("sec-fetch-dest") === "document" &&
+    // Carga completa de la página: pide HTML y no es una petición interna
+    // del enrutador (esas llevan «rsc» / «next-router-*»). No se usa
+    // sec-fetch-dest porque, con el service worker de por medio, no siempre
+    // llega como «document».
+    (request.headers.get("accept") ?? "").includes("text/html") &&
     !request.headers.has("rsc") &&
+    !request.headers.has("next-router-prefetch") &&
     !request.headers.has("next-router-state-tree")
   ) {
     const hasSessionCookie =
@@ -56,7 +61,12 @@ export async function proxy(request: NextRequest) {
     const secret = process.env.NEXTAUTH_SECRET
     if (hasSessionCookie && secret) {
       const token = await getToken({ req: request, secret })
-      if (token) return NextResponse.redirect(new URL("/diccionario", request.url))
+      if (token) {
+        const res = NextResponse.redirect(new URL("/diccionario", request.url))
+        // Es una respuesta personal (depende de la sesión): que ningún caché la guarde.
+        res.headers.set("Cache-Control", "private, no-store")
+        return res
+      }
     }
     return NextResponse.next()
   }
