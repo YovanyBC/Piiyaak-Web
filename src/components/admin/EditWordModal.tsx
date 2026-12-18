@@ -97,6 +97,14 @@ export function EditWordModal({
           </DialogTitle>
           <DialogDescription>
             Modifica los campos y guarda los cambios
+            {word?.id ? (
+              <>
+                {" · "}
+                <a className="underline" href={`/admin/fichas/${word.id}`}>
+                  Escrituras por territorio y audios
+                </a>
+              </>
+            ) : null}
           </DialogDescription>
         </DialogHeader>
 

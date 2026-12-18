@@ -23,6 +23,13 @@ export type IdentidadTerritorio = {
   municipio?: string | null
   departamento?: string | null
   descripcion?: string | null
+  lugar?: string | null // etiqueta de lugar: «Vxuu Beh Kiwe»
+  lugarSub?: string | null // «Toribío, Cauca»
+  tituloDiccionario?: string | null
+  subtituloDiccionario?: string | null
+  descripcionDiccionario?: string | null
+  porcentajeAprobacion?: number
+  minimoVotos?: number
 }
 
 const limpio = (v: unknown, max = 191) => (typeof v === "string" ? v.trim().slice(0, max) || null : null)
@@ -36,6 +43,11 @@ export function nombresVisibles(base: { corto: string }, t: IdentidadTerritorio)
     nombre: segundo && segundo !== principal ? `${principal} (${segundo})` : principal,
     corto: principal,
   }
+}
+
+function entero(v: unknown, min: number, max: number, k: string): Record<string, number> {
+  const n = typeof v === "string" ? Number(v) : v
+  return typeof n === "number" && Number.isInteger(n) && n >= min && n <= max ? { [k]: n } : {}
 }
 
 export function validarIdentidad(input: unknown): IdentidadTerritorio {
@@ -53,6 +65,13 @@ export function validarIdentidad(input: unknown): IdentidadTerritorio {
     municipio: limpio(i.municipio),
     departamento: limpio(i.departamento),
     descripcion: limpio(i.descripcion, 4000),
+    lugar: limpio(i.lugar),
+    lugarSub: limpio(i.lugarSub),
+    tituloDiccionario: limpio(i.tituloDiccionario),
+    subtituloDiccionario: limpio(i.subtituloDiccionario),
+    descripcionDiccionario: limpio(i.descripcionDiccionario, 1000),
+    ...entero(i.porcentajeAprobacion, 50, 100, "porcentajeAprobacion"),
+    ...entero(i.minimoVotos, 1, 50, "minimoVotos"),
   }
 }
 
@@ -120,6 +139,13 @@ function publicoBasico(t: TerritorioFila) {
     municipio: t.municipio,
     departamento: t.departamento,
     descripcion: t.descripcion,
+    lugar: t.lugar,
+    lugarSub: t.lugarSub,
+    tituloDiccionario: t.tituloDiccionario,
+    subtituloDiccionario: t.subtituloDiccionario,
+    descripcionDiccionario: t.descripcionDiccionario,
+    porcentajeAprobacion: t.porcentajeAprobacion,
+    minimoVotos: t.minimoVotos,
     nasales: reglaNasales(t.id),
   }
 }

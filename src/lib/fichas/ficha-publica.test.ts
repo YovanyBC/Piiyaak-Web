@@ -8,6 +8,7 @@ const e = (forma: string, id: string, principal = false, tipo: "VALIDADO" | "SEG
   territorioId: id,
   territorioCorto: id,
   referencia: null,
+  audios: [],
   alfabeto: "unificado",
   principal,
   sello: s(tipo),

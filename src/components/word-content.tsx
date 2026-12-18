@@ -85,6 +85,12 @@ export function WordContent({
   const grupos = ficha ? agruparEscrituras(ficha.escrituras, miEscritura ? miTerritorio : null) : { principal: null, otras: [] };
   const escrituraPrincipal = miEscritura ?? ficha?.escrituras.find((e) => e.principal) ?? null;
   const titulo = grupos.principal?.forma ?? word.nasaYuwe;
+  const principalTerr = ficha?.escrituras.find((e) => e.principal) ?? null;
+  // Audio de la forma del territorio escogido (si la tiene grabada).
+  const audioTerritorio =
+    miEscritura && miEscritura.forma !== word.nasaYuwe
+      ? (ficha?.escrituras.find((e) => e.territorioId === miTerritorio && e.audios?.length)?.audios[0]?.url ?? null)
+      : null;
   const sinFormaEnMiTerritorio = Boolean(ficha && miTerritorio && !miEscritura);
   // Territorios que escriben igual que la forma principal (sin el principal).
   const igualEn = grupos.principal?.territorios.filter((t) => t.id !== escrituraPrincipal?.territorioId) ?? [];
@@ -172,11 +178,19 @@ export function WordContent({
 
       <div className="mt-3 flex flex-col gap-3">
         {/* Audio player (uses offline audio src if cached) */}
+        {/* «Mi territorio»: el audio de esa forma si existe; si no, el de la
+            principal, avisando de qué forma es para no confundir. */}
         <AudioPlayer
-          src={audioSrc}
-          wordLabel={word.nasaYuwe}
-          isCached={isCached}
+          src={audioTerritorio ?? audioSrc}
+          wordLabel={audioTerritorio ? titulo : word.nasaYuwe}
+          isCached={audioTerritorio ? false : isCached}
         />
+        {miEscritura && !audioTerritorio && word.audioUrl && titulo !== word.nasaYuwe && (
+          <p className="-mt-2 text-xs text-muted-foreground">
+            El audio es de la forma «{word.nasaYuwe}»
+            {principalTerr?.territorioCorto ? ` (${principalTerr.territorioCorto})` : ""}; aún no hay grabación de «{titulo}».
+          </p>
+        )}
 
         {/* Offline audio cache status */}
         {word.audioUrl && (

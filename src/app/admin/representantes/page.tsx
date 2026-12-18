@@ -18,6 +18,13 @@ type Identidad = {
   municipio: string | null
   departamento: string | null
   descripcion: string | null
+  lugar: string | null
+  lugarSub: string | null
+  tituloDiccionario: string | null
+  subtituloDiccionario: string | null
+  descripcionDiccionario: string | null
+  porcentajeAprobacion: number
+  minimoVotos: number
 }
 type Terr = { id: string; nombre: string; corto: string; identidad: Identidad; porcentajeAprobacion: number; minimoVotos: number; representantes: Rep[] }
 
@@ -50,6 +57,13 @@ export default function RepresentantesPage() {
       municipio: i.municipio ?? "",
       departamento: i.departamento ?? "",
       descripcion: i.descripcion ?? "",
+      lugar: i.lugar ?? "",
+      lugarSub: i.lugarSub ?? "",
+      tituloDiccionario: i.tituloDiccionario ?? "",
+      subtituloDiccionario: i.subtituloDiccionario ?? "",
+      descripcionDiccionario: i.descripcionDiccionario ?? "",
+      porcentajeAprobacion: String(i.porcentajeAprobacion ?? 75),
+      minimoVotos: String(i.minimoVotos ?? 3),
     })
     setEditando(t.id)
   }
@@ -139,6 +153,35 @@ export default function RepresentantesPage() {
                         <Input value={ident[k!] ?? ""} placeholder={ej} onChange={(e) => setIdent({ ...ident, [k!]: e.target.value })} />
                       </label>
                     ))}
+                    <p className="pt-2 text-xs font-semibold">Cuando alguien escoge este territorio en el diccionario</p>
+                    {[
+                      ["lugar", "Etiqueta de lugar", "Vxuu Beh Kiwe"],
+                      ["lugarSub", "Debajo de la etiqueta", "Toribío, Cauca"],
+                      ["tituloDiccionario", "Título del diccionario", "Ju'gthëwe'sx Pthüusenxi Yuwe ya'ja"],
+                      ["subtituloDiccionario", "Subtítulo", "Diccionario de la lengua del pueblo Nasa"],
+                    ].map(([k, label, ej]) => (
+                      <label key={k} className="block text-xs">
+                        {label}
+                        <Input value={ident[k!] ?? ""} placeholder={ej} onChange={(e) => setIdent({ ...ident, [k!]: e.target.value })} />
+                      </label>
+                    ))}
+                    <label className="block text-xs">
+                      Descripción del diccionario
+                      <Textarea rows={2} value={ident.descripcionDiccionario ?? ""} placeholder="Busca palabras, escucha a hablantes de este territorio…"
+                        onChange={(e) => setIdent({ ...ident, descripcionDiccionario: e.target.value })} />
+                    </label>
+                    <p className="pt-2 text-xs font-semibold">Votación</p>
+                    <div className="flex gap-2">
+                      <label className="block text-xs">
+                        % de votos a favor
+                        <Input type="number" min={50} max={100} value={ident.porcentajeAprobacion ?? "75"} onChange={(e) => setIdent({ ...ident, porcentajeAprobacion: e.target.value })} />
+                      </label>
+                      <label className="block text-xs">
+                        Mínimo de votos
+                        <Input type="number" min={1} max={50} value={ident.minimoVotos ?? "3"} onChange={(e) => setIdent({ ...ident, minimoVotos: e.target.value })} />
+                      </label>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Para pruebas puedes bajar el mínimo (p. ej. 1). El autor nunca vota su propia propuesta.</p>
                     <label className="block text-xs">
                       Nota sobre el nombre
                       <Textarea rows={2} value={ident.notaNombre ?? ""} placeholder="En proceso de llamarse Territorio Ancestral…"

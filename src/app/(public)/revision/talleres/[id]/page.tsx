@@ -81,6 +81,7 @@ export default function TallerPage() {
   const [hallados, setHallados] = useState<{ id: string; nasaYuwe: string; spanish: string }[]>([])
   const [casos, setCasos] = useState<Caso[] | null>(null)
   const [acta, setActa] = useState<string | null>(null)
+  const [borrar, setBorrar] = useState(false)
 
   const cargar = useCallback(async () => {
     try {
@@ -195,6 +196,35 @@ export default function TallerPage() {
         <p className="text-xs text-muted-foreground">
           <Link className="underline" href={`/territorios/${t.territorioId}`}>Ver el territorio y su avance</Link>
         </p>
+        {editable && (
+          <details className="mt-2 text-sm">
+            <summary className="cursor-pointer text-muted-foreground">Editar o eliminar el taller</summary>
+            <div className="mt-2 flex flex-wrap items-end gap-2">
+              <Input type="date" aria-label="Fecha" defaultValue={String(t.fecha).slice(0, 10)} id="taller-fecha" className="w-40" />
+              <Input aria-label="Lugar" defaultValue={t.lugar ?? ""} id="taller-lugar" className="w-56" placeholder="Lugar" />
+              <Button size="sm" variant="outline" onClick={() => void patch({
+                fecha: (document.getElementById("taller-fecha") as HTMLInputElement).value,
+                lugar: (document.getElementById("taller-lugar") as HTMLInputElement).value,
+              })}>Guardar</Button>
+              {borrar ? (
+                <span className="flex items-center gap-2">
+                  <span className="text-destructive">¿Eliminar este taller? Las propuestas que salieron de él siguen en la bandeja.</span>
+                  <Button size="sm" variant="destructive" onClick={async () => {
+                    try {
+                      await pedir(`/api/revision/talleres/${id}`, { method: "DELETE" })
+                      window.location.assign("/revision/talleres")
+                    } catch (e) {
+                      setError((e as Error).message)
+                    }
+                  }}>Sí, eliminar</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setBorrar(false)}>No</Button>
+                </span>
+              ) : (
+                <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setBorrar(true)}>Eliminar taller</Button>
+              )}
+            </div>
+          </details>
+        )}
         <p className="text-sm text-muted-foreground">{fecha(t.fecha)}{t.lugar ? ` · ${t.lugar}` : ""}</p>
       </header>
       {error && <p className="text-sm text-destructive">{error}</p>}

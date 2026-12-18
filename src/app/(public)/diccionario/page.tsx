@@ -2,6 +2,7 @@
 
 import { SelectorTerritorio } from "@/components/selector-territorio";
 import { conTerritorio, useMiTerritorio } from "@/lib/mi-territorio";
+import { useTerritorios } from "@/lib/territorios-cliente";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
@@ -11,6 +12,7 @@ import {
   Volume2,
   Star,
   List,
+  MapPin,
 } from "lucide-react";
 import { InstallBanner } from "@/components/pwa/install-banner";
 import { SearchBar } from "@/components/search-bar";
@@ -47,6 +49,8 @@ function DiccionarioContent() {
 
   const [featuredWords, setFeaturedWords] = useState<FeaturedWord[]>([]);
   const [miTerritorio] = useMiTerritorio();
+  const territorios = useTerritorios();
+  const terrActual = miTerritorio ? territorios.find((t) => t.id === miTerritorio) ?? null : null;
   const [selectedWordId, setSelectedWordId] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>("featured");
@@ -227,7 +231,7 @@ function DiccionarioContent() {
                   por el backdrop-blur) pinta sobre el copy de bienvenida. */}
               <div className="relative z-30 order-1 mx-auto w-full max-w-xl rounded-2xl border border-crema/25 bg-territorio/50 p-4 sm:p-5 backdrop-blur-md shadow-2xl lg:order-2">
                 <SearchBar variant="hero-panel" onWordSelect={handleWordSelect} autoFocus />
-                <div className="mt-2 flex justify-center sm:justify-end">
+                <div className="mt-2 flex justify-center text-crema sm:hidden">
                   <SelectorTerritorio />
                 </div>
               </div>
@@ -238,17 +242,38 @@ function DiccionarioContent() {
                   Diccionario bilingüe
                 </span>
                 <h1
+                  lang={terrActual?.tituloDiccionario ? "pbb" : undefined}
                   className="mt-4 text-2xl sm:text-4xl md:text-5xl font-semibold font-serif tracking-tight text-crema"
                   style={{ textShadow: "0 2px 8px rgba(0,0,0,0.9), 0 4px 16px rgba(0,0,0,0.7), 0 8px 32px rgba(0,0,0,0.5)" }}
                 >
-                  Diccionario Nasa Yuwe
+                  {terrActual?.tituloDiccionario || "Diccionario Nasa Yuwe"}
                 </h1>
+                <p className="mt-1 text-sm font-medium text-amarillo-tierra" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>
+                  {terrActual?.subtituloDiccionario || "Diccionario de la lengua del pueblo Nasa"}
+                </p>
                 <p
                   className="mt-3 text-lg sm:text-xl font-medium text-crema"
                   style={{ textShadow: "0 2px 6px rgba(0,0,0,0.8), 0 4px 12px rgba(0,0,0,0.6)" }}
                 >
-                  Busca palabras, escucha a hablantes y conoce el contexto de cada registro
+                  {terrActual?.descripcionDiccionario ||
+                    "Busca palabras en Nasa Yuwe y español, escucha a hablantes de cada territorio y conoce de dónde viene cada registro."}
                 </p>
+                {terrActual && (
+                  <a
+                    href={`/territorios/${terrActual.id}`}
+                    className="mt-5 inline-flex items-center gap-3 rounded-2xl border-b-4 border-amarillo-tierra bg-crema px-4 py-2 text-left text-montana shadow-lg transition-transform hover:-translate-y-0.5"
+                  >
+                    <MapPin className="h-7 w-7 text-terracota" aria-hidden="true" />
+                    <span>
+                      <span lang="pbb" className="block text-lg font-semibold leading-tight">
+                        {terrActual.lugar || terrActual.nombreNasa || terrActual.corto}
+                      </span>
+                      <span className="block text-xs text-montana/80">
+                        {terrActual.lugarSub || [terrActual.municipio, terrActual.departamento].filter(Boolean).join(", ") || terrActual.nombre}
+                      </span>
+                    </span>
+                  </a>
+                )}
                 <div
                   className="mt-6 flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-sm sm:text-base text-crema/90 lg:justify-start"
                   style={{ textShadow: "0 1px 4px rgba(0,0,0,0.7), 0 2px 8px rgba(0,0,0,0.5)" }}

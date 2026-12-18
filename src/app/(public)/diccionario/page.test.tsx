@@ -12,6 +12,7 @@ import DiccionarioPage from "./page";
 // El selector de territorio pide /api/territorios por su cuenta; aquí se
 // prueba la página (destacadas), así que se deja fuera.
 vi.mock("@/components/selector-territorio", () => ({ SelectorTerritorio: () => null }))
+vi.mock("@/lib/territorios-cliente", () => ({ useTerritorios: () => [] }))
 
 vi.mock("@/components/navbar", () => ({ NavBar: () => <div data-testid="navbar" /> }));
 vi.mock("@/components/site-footer", () => ({ SiteFooter: () => <div data-testid="footer" /> }));

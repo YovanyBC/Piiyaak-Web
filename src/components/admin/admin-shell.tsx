@@ -76,6 +76,7 @@ const NAV_GROUPS: NavGroup[] = [
       { title: "Usuarios", href: "/admin/usuarios", icon: Users, adminOnly: true },
       { title: "Territorios", href: "/admin/representantes", icon: Vote, adminOnly: true },
       { title: "Recopilación", href: "/admin/recopilacion", icon: BookOpen, adminOnly: true },
+      { title: "Fichas por territorio", href: "/admin/fichas", icon: BookOpen },
     ],
   },
 ]

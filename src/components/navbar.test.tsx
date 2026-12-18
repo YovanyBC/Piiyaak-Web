@@ -2,6 +2,7 @@ import { vi, describe, it, expect, beforeEach } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
+vi.mock("@/components/selector-territorio", () => ({ SelectorTerritorio: () => null }))
 vi.mock("next-auth/react", () => ({
   useSession: vi.fn(),
   signOut: vi.fn(),
