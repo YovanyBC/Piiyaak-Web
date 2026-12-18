@@ -44,8 +44,8 @@ describe("recopilación por territorio contra MariaDB", () => {
   it("las fuentes de PIIYAAK quedan con su texto", async () => {
     const s1 = await db.fuente.findUnique({ where: { id: "fuente-s01" } })
     const s2 = await db.fuente.findUnique({ where: { id: "fuente-s02" } })
-    expect(s1?.corto).toBe("Conocimiento propio PIIYAAK - YBC")
-    expect(s2?.corto).toBe("Recopilado por PIIYAAK - YBC")
+    expect(s1?.corto).toBe("Propuesta PIIYAAK (sin validar)")
+    expect(s2?.corto).toBe("Recopilación PIIYAAK (sin validar)")
     expect(s2?.autor).toContain("Kwe'w yuwe piiynxi yat")
   })
 
@@ -61,8 +61,8 @@ describe("recopilación por territorio contra MariaDB", () => {
     expect((await db.dictionaryWord.findUnique({ where: { id: W[0]! } }))!.nasaYuwe).toBe("Rc0")
 
     const pub = await fichaPublica(db, W[0]!)
-    expect(pub?.sello).toMatchObject({ texto: "Fuente: Conocimiento propio PIIYAAK - YBC", codigo: "S01" })
-    expect(pub?.escrituras[1]?.sello.texto).toBe("Fuente: Recopilado por PIIYAAK - YBC")
+    expect(pub?.sello).toMatchObject({ texto: "Propuesta PIIYAAK (sin validar)", codigo: "S01" })
+    expect(pub?.escrituras[1]).toMatchObject({ referencia: "Cartilla 1, pág. 12", sello: { texto: "Recopilación PIIYAAK (sin validar)" } })
 
     // En la línea ambigua, la persona escoge la ficha en el desplegable.
     const amb = plan[1]!

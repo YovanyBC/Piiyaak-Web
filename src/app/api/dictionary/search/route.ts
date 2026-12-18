@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { aplicarTerritorio, territorioDeLaUrl } from "@/lib/fichas/territorio-formas"
 import { db } from '@/lib/db'
 import { claveBusqueda } from '@/lib/nasa-yuwe/normaliza'
 
@@ -168,9 +169,10 @@ export async function GET(request: NextRequest) {
       .slice(0, 10) // Return top 10 after ranking
       .map(({ relevance: _relevance, ...word }) => word)
 
+    const conTerritorio = await aplicarTerritorio(db, ranked, territorioDeLaUrl(request.url))
     return NextResponse.json({
-      results: ranked,
-      total: ranked.length,
+      results: conTerritorio,
+      total: conTerritorio.length,
     })
   } catch (error) {
     console.error('Dictionary search error:', error)

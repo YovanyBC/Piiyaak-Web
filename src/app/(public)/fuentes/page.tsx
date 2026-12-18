@@ -13,6 +13,7 @@ type Fuente = {
   descripcion: string | null
   url: string | null
   escrituras: number
+  obras?: { obra: string; palabras: number; enlace: boolean }[]
 }
 
 /**
@@ -41,7 +42,7 @@ export default function FuentesPage() {
         <p className="text-muted-foreground">
           Cada palabra del diccionario dice de dónde viene. Mientras la comunidad la revisa, lleva el sello
           <span className="mx-1 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 text-xs text-amber-900">
-            <BookMarked className="h-3 w-3" />Fuente: …
+            <BookMarked className="h-3 w-3" />Propuesta PIIYAAK (sin validar)
           </span>
           y, cuando los representantes del territorio la aprueban, el sello
           <span className="mx-1 inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 text-xs text-emerald-800">
@@ -75,6 +76,23 @@ export default function FuentesPage() {
               {f.descripcion && <p className="text-sm text-muted-foreground leading-relaxed">{f.descripcion}</p>}
               {f.autor && <p className="text-xs text-muted-foreground">Responsable: {f.autor}</p>}
               <p className="text-xs text-muted-foreground">{f.escrituras} escrituras en el diccionario</p>
+              {f.obras && f.obras.length > 0 && (
+                <div className="pt-1">
+                  <p className="text-sm font-medium">Cartillas, libros y sitios consultados</p>
+                  <ul className="list-disc pl-5 text-sm">
+                    {f.obras.map((o) => (
+                      <li key={o.obra}>
+                        {o.enlace ? (
+                          <a className="underline break-all" href={o.obra} target="_blank" rel="noopener noreferrer">{o.obra}</a>
+                        ) : (
+                          o.obra
+                        )}{" "}
+                        <span className="text-muted-foreground">({o.palabras})</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {f.url && <a className="text-sm underline" href={f.url} target="_blank" rel="noopener noreferrer">Ver la fuente</a>}
             </li>
           ))}

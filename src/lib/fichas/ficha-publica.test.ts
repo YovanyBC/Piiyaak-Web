@@ -7,6 +7,7 @@ const e = (forma: string, id: string, principal = false, tipo: "VALIDADO" | "SEG
   territorio: `${id} (nombre largo)`,
   territorioId: id,
   territorioCorto: id,
+  referencia: null,
   alfabeto: "unificado",
   principal,
   sello: s(tipo),
@@ -18,6 +19,12 @@ describe("agruparEscrituras", () => {
     expect(g.principal?.territorios.map((t) => t.id)).toEqual(["wila", "tierradentro", "toribio"])
     expect(g.otras).toHaveLength(1)
     expect(g.otras[0]).toMatchObject({ forma: "Yaja", territorios: [{ id: "caldono", corto: "caldono" }] })
+  })
+  it("con «Mi territorio», su forma pasa a ser la principal", () => {
+    const g = agruparEscrituras([e("Ya'ja", "wila", true), e("Yaja", "caldono")], "caldono")
+    expect(g.principal?.forma).toBe("Yaja")
+    expect(g.otras.map((o) => o.forma)).toEqual(["Ya'ja"])
+    expect(agruparEscrituras([e("Ya'ja", "wila", true)], "toribio").principal?.forma).toBe("Ya'ja")
   })
   it("el sello del grupo es «validado» solo si todas lo están", () => {
     const g = agruparEscrituras([e("A", "x", true, "VALIDADO"), e("B", "y", false, "VALIDADO"), e("B", "z", false, "SEGUN_FUENTE")])

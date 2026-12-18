@@ -25,6 +25,7 @@ import { CopyButton } from "@/components/copy-button";
 import { SugerirCambio } from "@/components/revision/sugerir-cambio";
 import { SelloFicha } from "@/components/revision/sello-ficha";
 import { agruparEscrituras } from "@/lib/fichas/ficha-publica";
+import { useMiTerritorio } from "@/lib/mi-territorio";
 
 interface WordContentProps {
   word: WordDetail | null;
@@ -59,6 +60,7 @@ export function WordContent({
   onToggleFavorite,
   onLoginClick,
 }: WordContentProps) {
+  const [miTerritorio] = useMiTerritorio();
   if (isLoading) {
     return <WordDetailSkeleton layout="wide" />;
   }
@@ -78,8 +80,12 @@ export function WordContent({
   // nuevos como «Interrogativo» que la lista vieja no conoce).
   const ficha = word.ficha ?? null;
   const catLabels = ficha?.categoria ? [ficha.categoria] : categories.map(getCategoryDisplay);
-  const grupos = ficha ? agruparEscrituras(ficha.escrituras) : { principal: null, otras: [] };
-  const escrituraPrincipal = ficha?.escrituras.find((e) => e.principal) ?? null;
+  // «Mi territorio»: si la ficha tiene su forma, se muestra esa como título.
+  const miEscritura = ficha && miTerritorio ? ficha.escrituras.find((e) => e.territorioId === miTerritorio) ?? null : null;
+  const grupos = ficha ? agruparEscrituras(ficha.escrituras, miEscritura ? miTerritorio : null) : { principal: null, otras: [] };
+  const escrituraPrincipal = miEscritura ?? ficha?.escrituras.find((e) => e.principal) ?? null;
+  const titulo = grupos.principal?.forma ?? word.nasaYuwe;
+  const sinFormaEnMiTerritorio = Boolean(ficha && miTerritorio && !miEscritura);
   // Territorios que escriben igual que la forma principal (sin el principal).
   const igualEn = grupos.principal?.territorios.filter((t) => t.id !== escrituraPrincipal?.territorioId) ?? [];
   const totalOtros = igualEn.length + grupos.otras.reduce((n, g) => n + g.territorios.length, 0);
@@ -133,13 +139,16 @@ export function WordContent({
               lang="pbb"
               className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-primary"
             >
-              {word.nasaYuwe}
+              {titulo}
             </h2>
-            <CopyButton text={word.nasaYuwe} />
+            <CopyButton text={titulo} />
           </div>
           <p className="mt-0.5 text-lg text-muted-foreground">{word.spanish}</p>
           {ficha && ficha.glosas.length > 0 && (
             <p className="text-sm text-muted-foreground">También: {ficha.glosas.join(", ")}</p>
+          )}
+          {sinFormaEnMiTerritorio && (
+            <p className="text-xs text-muted-foreground">Aún no está la escritura de tu territorio; se muestra la principal.</p>
           )}
           {escrituraPrincipal?.territorio && (
             <p className="text-xs text-muted-foreground">
@@ -246,7 +255,8 @@ export function WordContent({
                 </p>
               )}
               {grupos.otras.map((g) => (
-                <div key={g.forma} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <div key={g.forma} className="flex flex-col gap-0.5">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span lang="pbb" className="font-semibold text-primary">{g.forma}</span>
                   <span className="text-muted-foreground">
                     {g.territorios.map((t, i) => (
@@ -257,6 +267,21 @@ export function WordContent({
                     ))}
                   </span>
                   <SelloFicha sello={g.sello} pequeno />
+                </div>
+                {g.referencias.length > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    {g.referencias.map((r, i) => (
+                      <span key={r}>
+                        {i > 0 && " · "}
+                        {/^https?:\/\//.test(r) ? (
+                          <a className="underline" href={r} target="_blank" rel="noopener noreferrer">{new URL(r).hostname}</a>
+                        ) : (
+                          r
+                        )}
+                      </span>
+                    ))}
+                  </p>
+                )}
                 </div>
               ))}
             </div>

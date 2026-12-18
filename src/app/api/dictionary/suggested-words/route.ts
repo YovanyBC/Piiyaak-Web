@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { aplicarTerritorio, territorioDeLaUrl } from "@/lib/fichas/territorio-formas"
 import { db } from "@/lib/db"
 import { safeParseExamples } from "@/lib/utils"
 import {
@@ -112,7 +113,7 @@ export async function GET(request: Request) {
         examples: safeParseExamples(word.examples),
       }))
 
-    return NextResponse.json({ words, date: dateKey })
+    return NextResponse.json({ words: await aplicarTerritorio(db, words, territorioDeLaUrl(request.url)), date: dateKey })
   } catch (error) {
     console.error("Suggested words error:", error)
     return NextResponse.json(

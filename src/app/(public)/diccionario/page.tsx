@@ -1,5 +1,7 @@
 "use client";
 
+import { SelectorTerritorio } from "@/components/selector-territorio";
+import { conTerritorio, useMiTerritorio } from "@/lib/mi-territorio";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
@@ -44,6 +46,7 @@ function DiccionarioContent() {
   const isAuthenticated = !!session?.user;
 
   const [featuredWords, setFeaturedWords] = useState<FeaturedWord[]>([]);
+  const [miTerritorio] = useMiTerritorio();
   const [selectedWordId, setSelectedWordId] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>("featured");
@@ -67,7 +70,7 @@ function DiccionarioContent() {
         // network → snapshot IndexedDB → vacío (offline-first, nunca lanza
         // salvo abort). Error visible solo si no hay ni snapshot.
         const { data, source } = await offlineFetch<FeaturedWordsSnapshot>(
-          "/api/dictionary/featured",
+          conTerritorio("/api/dictionary/featured", miTerritorio),
           { signal: controller.signal },
           { read: getCachedFeaturedWords, write: setCachedFeaturedWords },
           { words: [] }
@@ -84,7 +87,7 @@ function DiccionarioContent() {
     };
     fetchFeatured();
     return () => controller.abort();
-  }, [featuredRetry]);
+  }, [featuredRetry, miTerritorio]);
 
   const handleWordClick = (wordId: string) => {
     // Pausa el audio de las vistas previas antes de abrir la ficha.
@@ -224,6 +227,9 @@ function DiccionarioContent() {
                   por el backdrop-blur) pinta sobre el copy de bienvenida. */}
               <div className="relative z-30 order-1 mx-auto w-full max-w-xl rounded-2xl border border-crema/25 bg-territorio/50 p-4 sm:p-5 backdrop-blur-md shadow-2xl lg:order-2">
                 <SearchBar variant="hero-panel" onWordSelect={handleWordSelect} autoFocus />
+                <div className="mt-2 flex justify-center sm:justify-end">
+                  <SelectorTerritorio />
+                </div>
               </div>
               {/* Copy de bienvenida: segundo en el DOM, a la izquierda en lg */}
               <div className="order-2 text-center lg:text-left lg:order-1">

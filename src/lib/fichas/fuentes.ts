@@ -17,8 +17,8 @@ export const FUENTES_PIIYAAK = [
   {
     id: "fuente-s01",
     codigo: "S01",
-    nombre: "Conocimiento propio del hablante Yovany Baicue",
-    corto: "Conocimiento propio PIIYAAK - YBC",
+    nombre: "Conocimiento propio de Yovany Baicue",
+    corto: "Propuesta PIIYAAK (sin validar)",
     tipo: "hablante",
     autor: `Yovany Baicue · ${GRUPO_PIIYAAK}`,
     territorioId: "wila",
@@ -28,13 +28,13 @@ export const FUENTES_PIIYAAK = [
   {
     id: "fuente-s02",
     codigo: "S02",
-    nombre: "Recopilación de libros y cartillas",
-    corto: "Recopilado por PIIYAAK - YBC",
+    nombre: "Recopilación de cartillas, libros y sitios web",
+    corto: "Recopilación PIIYAAK (sin validar)",
     tipo: "recopilacion",
     autor: GRUPO_PIIYAAK,
     territorioId: null,
     permisos:
-      "Formas tomadas de libros y cartillas de cada territorio, recopiladas por PIIYAAK - YBC mientras se hace la validación comunitaria.",
+      "Formas tomadas de cartillas, libros y sitios web de cada territorio, recopiladas por PIIYAAK - YBC mientras se hace la validación comunitaria. En cada palabra se indica de cuál se tomó.",
   },
 ] as const
 
@@ -52,10 +52,25 @@ export async function asegurarFuentes(db: PrismaClient) {
 /** Texto público de una fuente (para el sello y la explicación en la ficha). */
 /** Fuentes para la página pública /fuentes. */
 export async function fuentesPublicas(db: PrismaClient) {
-  const [fuentes, cuentas] = await Promise.all([
+  const [fuentes, cuentas, conReferencia] = await Promise.all([
     db.fuente.findMany({ orderBy: { codigo: "asc" } }),
     db.escritura.groupBy({ by: ["fuenteId"], where: { eliminadoEn: null, estado: { in: ["VALIDADO", "SEGUN_FUENTE"] } }, _count: { _all: true } }),
+    db.escritura.findMany({
+      where: { eliminadoEn: null, fuenteId: { not: null }, origen: "FUENTE", principal: false },
+      select: { fuenteId: true, rasgos: true },
+      take: 5000,
+    }),
   ])
+  // Obras y sitios de donde se tomaron las formas (sin la página).
+  const obras = new Map<string, Map<string, number>>()
+  for (const e of conReferencia) {
+    const ref = (e.rasgos as { referencia?: string } | null)?.referencia?.trim()
+    if (!ref || !e.fuenteId) continue
+    const obra = /^https?:\/\//.test(ref) ? ref : ref.replace(/[,;]?\s*(p[áa]g(ina)?s?\.?|p\.)\s*[\d\s,–-]+$/i, "").trim()
+    const m = obras.get(e.fuenteId) ?? new Map<string, number>()
+    m.set(obra, (m.get(obra) ?? 0) + 1)
+    obras.set(e.fuenteId, m)
+  }
   return {
     grupo: GRUPO_PIIYAAK,
     fuentes: fuentes.map((f) => ({
@@ -67,6 +82,9 @@ export async function fuentesPublicas(db: PrismaClient) {
       descripcion: f.permisos,
       url: f.url,
       escrituras: cuentas.find((c) => c.fuenteId === f.id)?._count._all ?? 0,
+      obras: [...(obras.get(f.id)?.entries() ?? [])]
+        .map(([obra, palabras]) => ({ obra, palabras, enlace: /^https?:\/\//.test(obra) }))
+        .sort((a, b) => b.palabras - a.palabras),
     })),
   }
 }
