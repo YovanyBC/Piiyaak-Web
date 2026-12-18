@@ -336,6 +336,10 @@ model Territorio {
   municipio     String?
   departamento  String?
   descripcion   String?  @db.Text
+  /// Encabezado del diccionario cuando la persona escoge este territorio.
+  tituloDiccionario      String?             // Ju'gthëwe'sx Pthüusenxi Yuwe ya'ja
+  subtituloDiccionario   String?             // Diccionario de la lengua del pueblo Nasa
+  descripcionDiccionario String?  @db.Text
   porcentajeAprobacion Int @default(75)  // % de los votos emitidos
   minimoVotos          Int @default(3)   // para que dos personas no decidan solas
 

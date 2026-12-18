@@ -75,3 +75,13 @@ describe("migración de identidad de territorios (embebida)", () => {
     expect(MIGRACION_TERRITORIOS.sentencias).toEqual([sql])
   })
 })
+
+describe("migración del encabezado del diccionario por territorio (embebida)", () => {
+  it("la suma y la sentencia coinciden con el archivo de Prisma", async () => {
+    const { MIGRACION_TERRITORIO_DICCIONARIO: M } = await import("./migracion-territorio-diccionario")
+    const ruta = join(process.cwd(), "prisma/migrations", M.nombre, "migration.sql")
+    expect(createHash("sha256").update(readFileSync(ruta)).digest("hex")).toBe(M.checksum)
+    const sql = readFileSync(ruta, "utf8").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n").trim().replace(/;$/, "")
+    expect(M.sentencias).toEqual([sql])
+  })
+})

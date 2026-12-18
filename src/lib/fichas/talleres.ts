@@ -282,3 +282,34 @@ export async function detalleTaller(db: Db, user: { id: string; role?: string | 
     }),
   }
 }
+
+/** Cambiar fecha o lugar de un taller. */
+export async function editarTaller(db: Db, user: { id: string; role?: string | null }, tallerId: string, p: { fecha?: string; lugar?: string | null }) {
+  await tallerEditable(db, user, tallerId)
+  const data: { fecha?: Date; lugar?: string | null } = {}
+  if (p.fecha) {
+    const f = new Date(p.fecha)
+    if (Number.isNaN(f.getTime())) throw new ErrorSugerencia("Fecha no válida")
+    data.fecha = f
+  }
+  if (p.lugar !== undefined) data.lugar = p.lugar?.trim().slice(0, 200) || null
+  return db.taller.update({ where: { id: tallerId }, data })
+}
+
+/**
+ * Eliminar un taller (p. ej. uno de prueba). Solo admin. Las propuestas que
+ * salieron de él siguen en la bandeja (son de la comunidad); sus votos
+ * quedan, pero sin asociarse al taller. Queda una copia en la bitácora.
+ */
+export async function eliminarTaller(db: Db, user: { id: string; role?: string | null }, tallerId: string) {
+  if (user.role !== "admin") throw new ErrorSugerencia("Solo un administrador puede eliminar talleres", 403)
+  const t = await db.taller.findUnique({ where: { id: tallerId }, include: { agenda: true, asistentes: true } })
+  if (!t) throw new ErrorSugerencia("El taller no existe", 404)
+  await db.$transaction(async (tx) => {
+    await tx.revision.updateMany({ where: { tallerId }, data: { tallerId: null } })
+    await tx.auditLog.create({
+      data: { action: "DELETE", entity: "Taller", entityId: tallerId, changes: JSON.stringify({ deleted: t }), userId: user.id },
+    })
+    await tx.taller.delete({ where: { id: tallerId } })
+  })
+}

@@ -30,6 +30,7 @@ export type FichaPublica = {
     territorioId: string | null
     territorioCorto: string | null // «Kwẽe Zi'j»: para listas cortas
     referencia: string | null // libro, cartilla (con página) o enlace de donde se tomó
+    audios: { url: string; nota: string | null }[] // grabaciones de ESTA forma
     alfabeto: string
     principal: boolean
     sello: Sello
@@ -60,12 +61,23 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
       glosas: { where: { eliminadoEn: null } },
       escrituras: {
         where: { eliminadoEn: null },
-        include: { territorio: { select: { nombre: true, corto: true } }, fuente: { select: { codigo: true, corto: true, nombre: true, permisos: true } } },
+        include: {
+          territorio: { select: { nombre: true, corto: true } },
+          fuente: { select: { codigo: true, corto: true, nombre: true, permisos: true } },
+          audios: { where: { eliminadoEn: null, estado: { in: ["VALIDADO", "SEGUN_FUENTE"] } }, orderBy: { creadoEn: "asc" } },
+        },
       },
       temas: { include: { tema: { include: { padre: { select: { nombre: true } } } } } },
     },
   })
   if (!f || !visible(f.estado) || f.eliminadoEn) return null
+  // URL pública de cada audio por escritura (MediaAsset en R2).
+  const assetIds = f.escrituras.flatMap((e) => e.audios.map((a) => a.mediaAssetId))
+  const assets = assetIds.length
+    ? await db.mediaAsset.findMany({ where: { id: { in: assetIds } }, select: { id: true, objectKey: true } })
+    : []
+  const base = (process.env.R2_PUBLIC_BASE_URL ?? "").replace(/\/$/, "")
+  const urlDe = new Map(assets.map((a) => [a.id, `${base}/${a.objectKey}`]))
   const escrituras = f.escrituras
     .filter((e) => visible(e.estado))
     .sort((a, b) => Number(b.principal) - Number(a.principal))
@@ -82,6 +94,9 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
       territorioId: e.territorioId,
       territorioCorto: e.territorio?.corto ?? null,
       referencia: (e.rasgos as { referencia?: string } | null)?.referencia ?? null,
+      audios: e.audios
+        .map((a) => ({ url: urlDe.get(a.mediaAssetId) ?? "", nota: a.nota }))
+        .filter((a) => a.url),
       alfabeto: e.alfabeto,
       principal: e.principal,
       sello: sello(e.estado, e.fuente),
