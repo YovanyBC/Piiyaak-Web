@@ -131,25 +131,26 @@ describe("proxy portada con sesión (sin parpadeo)", () => {
 
   it("con sesión, abrir el sitio lleva al diccionario desde el servidor", async () => {
     vi.mocked(getToken).mockResolvedValue({ role: "user" } as never)
-    const res = await proxy(portada({ cookie, "sec-fetch-dest": "document" }))
+    const res = await proxy(portada({ cookie, accept: "text/html,application/xhtml+xml" }))
     expect(res.headers.get("location")).toBe("http://localhost:3000/diccionario")
+    expect(res.headers.get("cache-control")).toBe("private, no-store")
   })
 
   it("sin sesión, se queda en la portada", async () => {
-    const res = await proxy(portada({ "sec-fetch-dest": "document" }))
+    const res = await proxy(portada({ accept: "text/html" }))
     expect(res.headers.get("location")).toBeNull()
     expect(getToken).not.toHaveBeenCalled()
   })
 
   it("volver a la portada desde dentro del sitio (navegación interna) no redirige", async () => {
     vi.mocked(getToken).mockResolvedValue({ role: "user" } as never)
-    const res = await proxy(portada({ cookie, "sec-fetch-dest": "empty", rsc: "1" }))
+    const res = await proxy(portada({ cookie, accept: "text/html", rsc: "1" }))
     expect(res.headers.get("location")).toBeNull()
   })
 
   it("con ?auth=… (avisos de sesión) no redirige", async () => {
     vi.mocked(getToken).mockResolvedValue({ role: "user" } as never)
-    const res = await proxy(portada({ cookie, "sec-fetch-dest": "document" }, "http://localhost:3000/?auth=denied"))
+    const res = await proxy(portada({ cookie, accept: "text/html" }, "http://localhost:3000/?auth=denied"))
     expect(res.headers.get("location")).toBeNull()
   })
 })
