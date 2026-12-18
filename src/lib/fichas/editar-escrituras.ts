@@ -37,7 +37,7 @@ export async function detalleFichaAdmin(db: Db, fichaId: string) {
     db.dictionaryWord.findUnique({ where: { id: fichaId }, select: { spanish: true, nasaYuwe: true, audioUrl: true } }),
   ])
   const base = (process.env.R2_PUBLIC_BASE_URL ?? "").replace(/\/$/, "")
-  const url = new Map(assets.map((a) => [a.id, `${base}/${a.objectKey}`]))
+  const url = new Map((assets as { id: string; objectKey: string }[]).map((a) => [a.id, `${base}/${a.objectKey}`] as const))
   return {
     id: ficha.id,
     codigo: ficha.codigo,
@@ -86,7 +86,7 @@ export async function agregarEscritura(db: Db, fichaId: string, input: unknown, 
         alfabeto: alfabetoDe(forma, territorioId),
         fuenteId,
         rasgos: referencia ? ({ referencia } as Prisma.InputJsonValue) : undefined,
-        origen: fuenteId ? "FUENTE" : "EQUIPO",
+        origen: fuenteId ? "FUENTE" : "PROPIO",
         estado: "SEGUN_FUENTE",
         principal: false,
       },
