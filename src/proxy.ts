@@ -15,6 +15,7 @@ const LOGIN_WINDOW_MS = 60_000
 /**
  * Middleware:
  * - Rate-limit al POST de login (anti-fuerza bruta, complementa CA-22).
+ * - Portada con sesión → /diccionario desde el servidor (sin parpadeo).
  * - Protect /admin routes (unauthenticated → /?auth=required|expired,
  *   non-admin → /?auth=denied).
  */
@@ -33,6 +34,30 @@ export async function proxy(request: NextRequest) {
       LOGIN_WINDOW_MS
     )
     if (!allowed) return rateLimitResponse(retryAfterMs)
+    return NextResponse.next()
+  }
+
+  // Entrada al sitio con sesión iniciada: directo al diccionario desde el
+  // servidor, sin pintar antes la portada (evita el «parpadeo»). Solo en la
+  // carga completa de la página (abrir piiyaak.com o la app instalada); si
+  // se vuelve a la portada desde dentro del sitio (logo, Inicio) es una
+  // navegación interna y se queda en la portada. Con ?auth=… tampoco.
+  if (
+    pathname === "/" &&
+    request.method === "GET" &&
+    request.nextUrl.search === "" &&
+    request.headers.get("sec-fetch-dest") === "document" &&
+    !request.headers.has("rsc") &&
+    !request.headers.has("next-router-state-tree")
+  ) {
+    const hasSessionCookie =
+      request.cookies.has("next-auth.session-token") ||
+      request.cookies.has("__Secure-next-auth.session-token")
+    const secret = process.env.NEXTAUTH_SECRET
+    if (hasSessionCookie && secret) {
+      const token = await getToken({ req: request, secret })
+      if (token) return NextResponse.redirect(new URL("/diccionario", request.url))
+    }
     return NextResponse.next()
   }
 
@@ -91,5 +116,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Match /admin + el POST de login (el resto de /api/auth pasa directo)
-  matcher: ["/admin/:path*", "/api/auth/:path*"],
+  matcher: ["/", "/admin/:path*", "/api/auth/:path*"],
 }
