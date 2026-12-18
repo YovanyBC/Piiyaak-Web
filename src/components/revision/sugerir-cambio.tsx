@@ -48,7 +48,7 @@ function puedoSugerir(): Promise<boolean> {
  * Botón «Sugerir un cambio» de la ficha pública. Abre un formulario corto;
  * la sugerencia va a la bandeja de revisión y solo se aplica con votos.
  * Solo se muestra a personas con sesión y en línea (lo decide quien lo usa)
- * que se ofrecieron como colaboradores; a las demás se les ofrece colaborar.
+ * que se ofrecieron como colaboradores. A las demás no se les muestra nada.
  */
 export function SugerirCambio({ wordId }: { wordId: string }) {
   const [abierto, setAbierto] = useState(false)
@@ -122,13 +122,9 @@ export function SugerirCambio({ wordId }: { wordId: string }) {
     }
   }
 
-  if (permitido === null) return null
-  if (!permitido)
-    return (
-      <a href="/revision/colaborar" className="inline-flex items-center gap-1 px-2 text-xs text-muted-foreground hover:text-primary hover:underline">
-        <PencilLine className="h-3.5 w-3.5" />¿Conoces esta palabra? Colabora
-      </a>
-    )
+  // Las fichas muestran solo el material: la invitación a colaborar vive en
+  // «Apoya PIIYAAK», no aquí.
+  if (!permitido) return null
 
   return (
     <>

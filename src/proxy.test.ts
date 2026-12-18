@@ -119,3 +119,37 @@ describe("proxy rate-limit login (B1.4)", () => {
     expect(vi.mocked(getToken)).not.toHaveBeenCalled()
   })
 })
+
+describe("proxy portada con sesión (sin parpadeo)", () => {
+  const portada = (headers: Record<string, string>, url = "http://localhost:3000/") => new NextRequest(url, { headers })
+  const cookie = "next-auth.session-token=abc"
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.stubEnv("NEXTAUTH_SECRET", "test-secret-b16")
+  })
+
+  it("con sesión, abrir el sitio lleva al diccionario desde el servidor", async () => {
+    vi.mocked(getToken).mockResolvedValue({ role: "user" } as never)
+    const res = await proxy(portada({ cookie, "sec-fetch-dest": "document" }))
+    expect(res.headers.get("location")).toBe("http://localhost:3000/diccionario")
+  })
+
+  it("sin sesión, se queda en la portada", async () => {
+    const res = await proxy(portada({ "sec-fetch-dest": "document" }))
+    expect(res.headers.get("location")).toBeNull()
+    expect(getToken).not.toHaveBeenCalled()
+  })
+
+  it("volver a la portada desde dentro del sitio (navegación interna) no redirige", async () => {
+    vi.mocked(getToken).mockResolvedValue({ role: "user" } as never)
+    const res = await proxy(portada({ cookie, "sec-fetch-dest": "empty", rsc: "1" }))
+    expect(res.headers.get("location")).toBeNull()
+  })
+
+  it("con ?auth=… (avisos de sesión) no redirige", async () => {
+    vi.mocked(getToken).mockResolvedValue({ role: "user" } as never)
+    const res = await proxy(portada({ cookie, "sec-fetch-dest": "document" }, "http://localhost:3000/?auth=denied"))
+    expect(res.headers.get("location")).toBeNull()
+  })
+})
