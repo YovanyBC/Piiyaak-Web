@@ -1,5 +1,6 @@
 "use client"
 
+import { conTerritorio, useMiTerritorio } from "@/lib/mi-territorio"
 import { useCallback, useEffect, useState } from "react"
 import { useOnlineStatus } from "@/hooks/use-online-status"
 import {
@@ -30,6 +31,7 @@ export interface UseSuggestedWordsResult {
 
 export function useSuggestedWords(): UseSuggestedWordsResult {
   const isOnline = useOnlineStatus()
+  const [miTerritorio] = useMiTerritorio()
 
   const [words, setWords] = useState<SuggestedWordData[] | null>(null)
   const [date, setDate] = useState<string | null>(null)
@@ -61,7 +63,7 @@ export function useSuggestedWords(): UseSuggestedWordsResult {
       // 2) Revalidación contra el servidor (si hay red).
       if (isOnline) {
         try {
-          const res = await fetch("/api/dictionary/suggested-words")
+          const res = await fetch(conTerritorio("/api/dictionary/suggested-words", miTerritorio))
           if (!alive) return
           if (res.ok) {
             const data = await res.json()
@@ -126,7 +128,7 @@ export function useSuggestedWords(): UseSuggestedWordsResult {
     return () => {
       alive = false
     }
-  }, [isOnline, todayKey])
+  }, [isOnline, todayKey, miTerritorio])
 
   return { words, date, isLoading, isFromCache, neverConnected }
 }

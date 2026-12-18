@@ -73,7 +73,7 @@ export default function RecopilacionPage() {
     <>
       <AdminPageHeader
         title="Recopilación por territorio"
-        description="Formas tomadas de libros y cartillas. Se muestran con su fuente hasta que la comunidad las valide; no cambian la escritura de otros territorios."
+        description="Formas tomadas de cartillas, libros y sitios web. Se muestran con su fuente hasta que la comunidad las valide; no cambian la escritura de otros territorios."
       />
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2">
@@ -89,7 +89,7 @@ export default function RecopilacionPage() {
         <Textarea
           rows={10}
           className="font-mono text-sm"
-          placeholder={"Una palabra por línea:  español ; forma ; libro o cartilla (opcional)\nperro ; Alku ; Cartilla 1, pág. 12"}
+          placeholder={"Una palabra por línea:  español ; forma ; de dónde se tomó (cartilla, libro con página, o enlace del sitio web)\nperro ; Alku ; Cartilla Nasa Yuwe 1, pág. 12\ngato ; Mishi ; https://ejemplo.org/diccionario"}
           value={texto}
           onChange={(e) => { setTexto(e.target.value); setPlan(null); setAsignaciones({}) }}
         />

@@ -29,6 +29,7 @@ export type FichaPublica = {
     territorio: string | null // nombre visible: «Kwẽe Zi'j (Resguardo Indígena de Huila)»
     territorioId: string | null
     territorioCorto: string | null // «Kwẽe Zi'j»: para listas cortas
+    referencia: string | null // libro, cartilla (con página) o enlace de donde se tomó
     alfabeto: string
     principal: boolean
     sello: Sello
@@ -44,7 +45,7 @@ function sello(estado: string, fuente: FuenteFila): Sello {
     ? { tipo: "VALIDADO", texto: "Validado por la comunidad", fuente: null, detalle: null }
     : {
         tipo: "SEGUN_FUENTE",
-        texto: fuente ? `Fuente: ${fuente.corto}` : "Según la fuente",
+        texto: fuente ? fuente.corto : "Según la fuente",
         fuente: fuente?.corto ?? null,
         codigo: fuente?.codigo ?? null,
         detalle: fuente ? [fuente.nombre, fuente.permisos].filter(Boolean).join(". ") : null,
@@ -80,6 +81,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
       territorio: e.territorio?.nombre ?? null,
       territorioId: e.territorioId,
       territorioCorto: e.territorio?.corto ?? null,
+      referencia: (e.rasgos as { referencia?: string } | null)?.referencia ?? null,
       alfabeto: e.alfabeto,
       principal: e.principal,
       sello: sello(e.estado, e.fuente),
@@ -93,6 +95,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
 
 export type GrupoEscritura = {
   forma: string
+  referencias: string[]
   territorios: { id: string | null; nombre: string; corto: string }[]
   sello: Sello
 }
@@ -102,10 +105,15 @@ export type GrupoEscritura = {
  * igual, sale una sola línea con todos ellos (no una por territorio).
  * Devuelve el grupo de la forma principal y los demás.
  */
-export function agruparEscrituras(escrituras: FichaPublica["escrituras"]): { principal: GrupoEscritura | null; otras: GrupoEscritura[] } {
+export function agruparEscrituras(
+  escrituras: FichaPublica["escrituras"],
+  /** «Mi territorio»: si la ficha tiene su forma, esa pasa a ser la principal. */
+  preferido?: string | null
+): { principal: GrupoEscritura | null; otras: GrupoEscritura[] } {
   const grupos = new Map<string, GrupoEscritura & { principal: boolean; todasValidadas: boolean }>()
   for (const e of escrituras) {
-    const g = grupos.get(e.forma) ?? { forma: e.forma, territorios: [], sello: e.sello, principal: false, todasValidadas: true }
+    const g = grupos.get(e.forma) ?? { forma: e.forma, referencias: [], territorios: [], sello: e.sello, principal: false, todasValidadas: true }
+    if (e.referencia && !g.referencias.includes(e.referencia)) g.referencias.push(e.referencia)
     if (e.territorio) g.territorios.push({ id: e.territorioId, nombre: e.territorio, corto: e.territorioCorto ?? e.territorio })
     g.principal ||= e.principal
     g.todasValidadas &&= e.sello.tipo === "VALIDADO"
@@ -114,7 +122,8 @@ export function agruparEscrituras(escrituras: FichaPublica["escrituras"]): { pri
     grupos.set(e.forma, g)
   }
   const lista = [...grupos.values()]
-  const limpiar = ({ forma, territorios, sello }: GrupoEscritura) => ({ forma, territorios, sello })
-  const p = lista.find((g) => g.principal)
-  return { principal: p ? limpiar(p) : null, otras: lista.filter((g) => !g.principal).map(limpiar) }
+  const limpiar = ({ forma, referencias, territorios, sello }: GrupoEscritura) => ({ forma, referencias, territorios, sello })
+  const pref = preferido ? lista.find((g) => g.territorios.some((t) => t.id === preferido)) : undefined
+  const p = pref ?? lista.find((g) => g.principal)
+  return { principal: p ? limpiar(p) : null, otras: lista.filter((g) => g !== p).map(limpiar) }
 }

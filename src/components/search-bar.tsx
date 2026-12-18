@@ -1,5 +1,6 @@
 "use client";
 
+import { conTerritorio } from "@/lib/mi-territorio";
 import { useState, useEffect, useRef, useCallback, useMemo, Fragment } from "react";
 import { Search, Loader2, Pause, Play, CloudOff, Cloud, Database, WifiOff, Lightbulb } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -340,7 +341,7 @@ export function SearchBar({
           }
         } else {
           const response = await fetch(
-            `/api/dictionary/search?q=${encodeURIComponent(term)}`,
+            conTerritorio(`/api/dictionary/search?q=${encodeURIComponent(term)}`),
             { signal }
           );
           if (signal?.aborted) return;

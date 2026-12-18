@@ -1,5 +1,6 @@
 "use client"
 
+import { conTerritorio, useMiTerritorio } from "@/lib/mi-territorio"
 import { useEffect, useState } from "react"
 import { useOnlineStatus } from "@/hooks/use-online-status"
 import {
@@ -38,6 +39,7 @@ export interface UseWordOfDayResult {
  */
 export function useWordOfDay(): UseWordOfDayResult {
   const isOnline = useOnlineStatus()
+  const [miTerritorio] = useMiTerritorio()
 
   const [word, setWord] = useState<WordOfDayData | null>(null)
   const [date, setDate] = useState<string | null>(null)
@@ -53,7 +55,7 @@ export function useWordOfDay(): UseWordOfDayResult {
         if (isOnline) {
           // Try fetching from server first (HU1.4.6: server-selected)
           try {
-            const res = await fetch("/api/dictionary/word-of-day")
+            const res = await fetch(conTerritorio("/api/dictionary/word-of-day", miTerritorio))
             if (res.ok) {
               const data = await res.json()
               if (data.word) {
@@ -130,7 +132,7 @@ export function useWordOfDay(): UseWordOfDayResult {
     }
 
     fetchWordOfDay()
-  }, [isOnline])
+  }, [isOnline, miTerritorio])
 
   return { word, date, isLoading, isFromCache, neverConnected }
 }

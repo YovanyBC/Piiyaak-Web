@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { aplicarTerritorio, territorioDeLaUrl } from "@/lib/fichas/territorio-formas"
 import { db } from "@/lib/db";
 import { projectDateKey, rankWords } from "@/lib/word-ranking";
 
@@ -16,7 +17,7 @@ const FEATURED_LIMIT = 12;
  * Respuesta: { words, totalWords }. Cada palabra incluye `favoriteCount`
  * e `illustrationUrl` para mostrarla en la tarjeta.
  */
-export async function GET() {
+export async function GET(request?: Request) {
   try {
     const [candidates, favorites, totalWords] = await Promise.all([
       db.dictionaryWord.findMany({
@@ -51,7 +52,10 @@ export async function GET() {
       mediaFirst: false,
     }).map((w) => ({ ...w, favoriteCount: scores.get(w.id) ?? 0 }));
 
-    return NextResponse.json({ words, totalWords });
+    return NextResponse.json({
+      words: await aplicarTerritorio(db, words, request ? territorioDeLaUrl(request.url) : null),
+      totalWords,
+    });
   } catch (error) {
     console.error("Featured words error:", error);
     return NextResponse.json(

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { aplicarTerritorio, territorioDeLaUrl } from "@/lib/fichas/territorio-formas"
 import { db } from "@/lib/db"
 import { safeParseExamples } from "@/lib/utils"
 import { hashDateKey, isValidDateKey, projectDateKey } from "@/lib/word-ranking"
@@ -71,7 +72,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ word: null, date: dateKey })
     }
 
-    const word = words[0]
+    const [word] = await aplicarTerritorio(db, [words[0]!], territorioDeLaUrl(request.url))
     return NextResponse.json({
       word: { ...word, examples: safeParseExamples(word.examples) },
       date: dateKey,
