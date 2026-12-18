@@ -30,6 +30,38 @@ type Detalle = {
   escrituras: Escritura[]
   territorios: { id: string; nombre: string }[]
   fuentes: { id: string; codigo: string; corto: string }[]
+  temasFicha: string[]
+  temas: { id: string; nombre: string }[]
+}
+
+/** Casillas de territorios (para agregar o copiar una forma a varios a la vez). */
+function CasillasTerritorios({
+  territorios,
+  marcados,
+  excluir = [],
+  onChange,
+}: {
+  territorios: { id: string; nombre: string }[]
+  marcados: string[]
+  excluir?: (string | null)[]
+  onChange: (ids: string[]) => void
+}) {
+  return (
+    <div className="flex flex-wrap gap-x-4 gap-y-1">
+      {territorios
+        .filter((t) => t.id !== "nd" && !excluir.includes(t.id))
+        .map((t) => (
+          <label key={t.id} className="inline-flex items-center gap-1 text-sm">
+            <input
+              type="checkbox"
+              checked={marcados.includes(t.id)}
+              onChange={(e) => onChange(e.target.checked ? [...marcados, t.id] : marcados.filter((x) => x !== t.id))}
+            />
+            {t.nombre}
+          </label>
+        ))}
+    </div>
+  )
 }
 
 const ESTADO: Record<string, string> = { VALIDADO: "Validada", SEGUN_FUENTE: "Sin validar", RETIRADO: "Retirada", BORRADOR: "Borrador" }
@@ -49,7 +81,9 @@ export default function FichaAdminPage() {
   const [d, setD] = useState<Detalle | null>(null)
   const [error, setError] = useState("")
   const [aviso, setAviso] = useState("")
-  const [nueva, setNueva] = useState({ forma: "", territorioId: "", fuenteId: "fuente-s02", referencia: "" })
+  const [nueva, setNueva] = useState({ forma: "", territorioIds: [] as string[], fuenteId: "fuente-s02", referencia: "" })
+  const [copiar, setCopiar] = useState<Record<string, string[]>>({})
+  const [temasSel, setTemasSel] = useState<string[] | null>(null)
   const [edit, setEdit] = useState<Record<string, Partial<Escritura>>>({})
   const [notas, setNotas] = useState<Record<string, string>>({})
 
@@ -79,7 +113,7 @@ export default function FichaAdminPage() {
     setError("")
     try {
       await pedir(`/api/admin/fichas/${id}/escrituras`, { method: "POST", body: JSON.stringify(nueva) })
-      setNueva({ ...nueva, forma: "", referencia: "" })
+      setNueva({ ...nueva, forma: "", referencia: "", territorioIds: [] })
       setAviso("Forma agregada (sin validar).")
       await cargar()
     } catch (e) {
@@ -138,6 +172,23 @@ export default function FichaAdminPage() {
                 )}
               </div>
 
+              <details className="text-sm">
+                <summary className="cursor-pointer text-primary">Copiar «{e.forma}» a otros territorios</summary>
+                <div className="mt-2 space-y-2">
+                  <CasillasTerritorios
+                    territorios={d.territorios}
+                    marcados={copiar[e.id] ?? []}
+                    excluir={d.escrituras.filter((x) => x.forma === e.forma && x.estado !== "RETIRADO").map((x) => x.territorioId)}
+                    onChange={(ids) => setCopiar({ ...copiar, [e.id]: ids })}
+                  />
+                  <p className="text-xs text-muted-foreground">Se copian la fuente, la referencia y los audios: no hay que grabarla otra vez.</p>
+                  <Button size="sm" variant="outline" disabled={!(copiar[e.id]?.length)}
+                    onClick={() => accion(e.id, { copiarA: copiar[e.id] }, `«${e.forma}» copiada a ${copiar[e.id]?.length} territorio(s).`).then(() => setCopiar({ ...copiar, [e.id]: [] }))}>
+                    Copiar
+                  </Button>
+                </div>
+              </details>
+
               <div className="space-y-1 border-t pt-2">
                 <p className="text-sm font-medium">Audios de esta forma</p>
                 {e.principal && d.audioPrincipal && (
@@ -177,22 +228,47 @@ export default function FichaAdminPage() {
           )
         })}
 
+        <section className="rounded-lg border p-3 space-y-2">
+          <p className="font-medium">Temas</p>
+          <div className="flex max-h-56 flex-wrap gap-x-4 gap-y-1 overflow-auto">
+            {d.temas.map((t) => {
+              const sel = temasSel ?? d.temasFicha
+              return (
+                <label key={t.id} className="inline-flex items-center gap-1 text-sm">
+                  <input type="checkbox" checked={sel.includes(t.id)}
+                    onChange={(x) => setTemasSel(x.target.checked ? [...sel, t.id] : sel.filter((y) => y !== t.id))} />
+                  {t.nombre}
+                </label>
+              )
+            })}
+          </div>
+          <Button size="sm" disabled={!temasSel} onClick={async () => {
+            try {
+              await pedir(`/api/admin/fichas/${id}`, { method: "PATCH", body: JSON.stringify({ temas: temasSel }) })
+              setTemasSel(null)
+              setAviso("Temas guardados.")
+              await cargar()
+            } catch (x) {
+              setError((x as Error).message)
+            }
+          }}>Guardar temas</Button>
+        </section>
+
         <section className="rounded-lg border border-dashed p-3 space-y-2">
           <p className="font-medium">Agregar cómo se escribe en otro territorio</p>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <Input lang="pbb" placeholder="Forma" value={nueva.forma} onChange={(x) => setNueva({ ...nueva, forma: x.target.value })} />
-            <select aria-label="Territorio nuevo" className="h-9 rounded-md border bg-background px-2 text-sm" value={nueva.territorioId}
-              onChange={(x) => setNueva({ ...nueva, territorioId: x.target.value })}>
-              <option value="">Territorio…</option>
-              {d.territorios.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
-            </select>
             <select aria-label="Fuente nueva" className="h-9 rounded-md border bg-background px-2 text-sm" value={nueva.fuenteId}
               onChange={(x) => setNueva({ ...nueva, fuenteId: x.target.value })}>
               {d.fuentes.map((f) => <option key={f.id} value={f.id}>{f.codigo} · {f.corto}</option>)}
             </select>
             <Input placeholder="Cartilla, libro (pág.) o enlace" value={nueva.referencia} onChange={(x) => setNueva({ ...nueva, referencia: x.target.value })} />
           </div>
-          <Button size="sm" disabled={!nueva.forma || !nueva.territorioId} onClick={agregar}>Agregar</Button>
+          <p className="text-xs text-muted-foreground">Marca todos los territorios que la escriben así (se guarda una sola vez por territorio):</p>
+          <CasillasTerritorios territorios={d.territorios} marcados={nueva.territorioIds} onChange={(ids) => setNueva({ ...nueva, territorioIds: ids })} />
+          <Button size="sm" disabled={!nueva.forma || nueva.territorioIds.length === 0} onClick={agregar}>
+            Agregar{nueva.territorioIds.length > 1 ? ` en ${nueva.territorioIds.length} territorios` : ""}
+          </Button>
         </section>
       </div>
     </>

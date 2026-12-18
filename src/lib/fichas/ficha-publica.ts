@@ -94,7 +94,9 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
       territorioId: e.territorioId,
       territorioCorto: e.territorio?.corto ?? null,
       referencia: (e.rasgos as { referencia?: string } | null)?.referencia ?? null,
-      audios: e.audios
+      // Si esta forma no tiene grabación propia pero otra escritura con la
+      // MISMA forma sí la tiene, se comparte (no hay que grabarla otra vez).
+      audios: (e.audios.length ? e.audios : (escrituras.find((x) => x.forma === e.forma && x.audios.length)?.audios ?? []))
         .map((a) => ({ url: urlDe.get(a.mediaAssetId) ?? "", nota: a.nota }))
         .filter((a) => a.url),
       alfabeto: e.alfabeto,

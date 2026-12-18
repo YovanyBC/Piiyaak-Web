@@ -7,6 +7,8 @@ import { detalleTerritorio, guardarIdentidad } from "@/lib/fichas/territorios"
 import { fichaPublica } from "@/lib/fichas/ficha-publica"
 import { aplicarMigracion } from "@/lib/fichas/aplicar-migracion"
 import { MIGRACION_TERRITORIOS } from "@/lib/fichas/migracion-territorios"
+import { copiarATerritorios } from "@/lib/fichas/editar-escrituras"
+import { aplicarTerritorio } from "@/lib/fichas/territorio-formas"
 
 /**
  * Territorios contra MariaDB: identidad, escrituras de otros territorios
@@ -16,6 +18,7 @@ const P = "itterr"
 const db = testDb()
 const A = `${P}-a` // territorio de la escritura principal
 const B = `${P}-b` // otro territorio
+const C = `${P}-c` // un tercero, para copiar formas
 const U = [0, 1, 2, 3, 4].map((i) => `${P}-u${i}`)
 const W = [`${P}-w1`, `${P}-w2`, `${P}-w3`]
 
@@ -30,7 +33,8 @@ async function limpiar() {
   await db.auditLog.deleteMany({ where: { OR: [{ wordId: { in: W } }, { entityId: { in: [A, B] } }] } })
   await db.dictionaryWord.deleteMany({ where: { id: { in: W } } })
   await db.miembroTerritorio.deleteMany({ where: { territorioId: { in: [A, B] } } })
-  await db.territorio.deleteMany({ where: { id: { in: [A, B] } } })
+  await db.territorio.deleteMany({ where: { id: { in: [A, B, C] } } })
+  await db.mediaAsset.deleteMany({ where: { objectKey: { startsWith: `${P}/` } } })
   await db.user.deleteMany({ where: { id: { in: U } } })
 }
 
@@ -38,6 +42,7 @@ beforeAll(async () => {
   await limpiar()
   await db.territorio.create({ data: { id: A, nombre: "A", corto: "A" } })
   await db.territorio.create({ data: { id: B, nombre: "B", corto: "B", minimoVotos: 2 } })
+  await db.territorio.create({ data: { id: C, nombre: "C", corto: "C" } })
   for (const id of U) await db.user.create({ data: { id, email: `${id}@test.local`, name: id } })
   for (const id of U.slice(1, 4)) await db.miembroTerritorio.create({ data: { userId: id, territorioId: B, rol: "REPRESENTANTE" } })
   for (const [i, id] of W.entries()) {
@@ -104,5 +109,19 @@ describe("territorios contra MariaDB", () => {
     expect(d?.avance).toMatchObject({ palabras: 2, validadas: 2, representantes: 3, meta: 10 })
     expect(d?.talleres[0]).toMatchObject({ consenso: 1 })
     expect(d?.palabras.map((p) => p.forma).sort()).toEqual(["Yäth1", "Yät0"].sort())
+  })
+
+  it("copiar una forma a otros territorios comparte el audio (no hay que grabarla otra vez)", async () => {
+    const asset = await db.mediaAsset.create({ data: { objectKey: `${P}/kiwe.mp3`, filename: "kiwe.mp3", mimeType: "audio/mpeg", size: 10 } })
+    const b = await db.escritura.findFirstOrThrow({ where: { fichaId: W[0]!, territorioId: B } })
+    await db.audio.create({ data: { escrituraId: b.id, mediaAssetId: asset.id, estado: "SEGUN_FUENTE", nota: "prueba" } })
+    expect(await copiarATerritorios(db, b.id, [C, B], "prueba")).toBe(1) // B ya la tiene
+    const pub = await fichaPublica(db, W[0]!)
+    const enC = pub?.escrituras.find((e) => e.territorioId === C)
+    expect(enC).toMatchObject({ forma: b.forma })
+    expect(enC?.audios[0]?.url).toContain(`${P}/kiwe.mp3`)
+    // La vista previa con «Mi territorio» usa el audio de esa forma.
+    const [w] = await aplicarTerritorio(db, [{ id: W[0]!, nasaYuwe: "Yat0", audioUrl: "principal.mp3" }], C)
+    expect(w).toMatchObject({ nasaYuwe: b.forma, audioUrl: expect.stringContaining(`${P}/kiwe.mp3`) })
   })
 })
