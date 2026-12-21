@@ -18,6 +18,8 @@ import { Reveal } from "@/components/reveal";
 import { WordOfDayCard } from "@/components/word-of-day-card";
 import { WordDetailCard } from "@/components/word-detail-card";
 import { useHomeRedirect } from "@/hooks/use-home-redirect";
+import { useMiTerritorio } from "@/lib/mi-territorio";
+import { INICIO_ESPANOL, INICIO_POR_TERRITORIO } from "@/lib/inicio-territorio";
 
 /** Los 3 módulos de la plataforma: se eligen desde el hero. */
 const MODULES = [
@@ -39,6 +41,8 @@ const MODULES = [
 function HomeContent() {
   // Con sesión iniciada, entrar al sitio lleva directo al diccionario.
   useHomeRedirect();
+  const [miTerritorio] = useMiTerritorio();
+  const nasa = miTerritorio ? INICIO_POR_TERRITORIO[miTerritorio] ?? null : null;
   const [selectedWordId, setSelectedWordId] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
 
@@ -75,21 +79,35 @@ function HomeContent() {
           />
 
           <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 text-center z-20">
-            <p lang="pbb" className="text-sm sm:text-base font-semibold tracking-wide text-amarillo-tierra" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>
-              PIIYAAK · Kwe&apos;w yuwe piiynxi yat
+            {/* Saludo y título: en Nasa Yuwe cuando el visitante eligió un
+                territorio que ya tiene sus textos; si no, en español. */}
+            <p
+              lang={nasa ? "pbb" : undefined}
+              className="text-base sm:text-lg font-semibold tracking-wide text-amarillo-tierra"
+              style={{ textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}
+            >
+              {nasa ? nasa.saludo : INICIO_ESPANOL.saludo}
+              {nasa && <span className="ml-2 text-sm font-normal text-crema/85">· {INICIO_ESPANOL.saludo}</span>}
             </p>
             <h1
-              className="mt-3 text-4xl sm:text-5xl md:text-6xl font-serif font-semibold tracking-tight text-crema"
+              lang={nasa ? "pbb" : undefined}
+              className="mt-3 text-4xl sm:text-6xl md:text-7xl font-sans font-extrabold tracking-tight text-crema"
               style={{ textShadow: "0 2px 8px rgba(0,0,0,0.9), 0 4px 16px rgba(0,0,0,0.7), 0 8px 32px rgba(0,0,0,0.5)" }}
             >
-              Una casa para aprender Nasa Yuwe
+              {nasa ? nasa.titulo : INICIO_ESPANOL.titulo}
             </h1>
+            {nasa && (
+              <p className="mt-1 text-lg sm:text-xl font-semibold text-crema/90" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>
+                {INICIO_ESPANOL.titulo}
+              </p>
+            )}
             <p
-              className="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-crema/90 leading-relaxed"
+              className="mt-5 max-w-2xl mx-auto text-base sm:text-lg text-crema/90 leading-relaxed"
               style={{ textShadow: "0 1px 4px rgba(0,0,0,0.7), 0 2px 8px rgba(0,0,0,0.5)" }}
             >
-              Busca una palabra, escúchala en la voz de un hablante, mira cómo se
-              escribe en cada territorio y practica jugando.
+              Busca palabras y escúchalas en la voz de hablantes de cada territorio.
+              Explora sus ilustraciones, mira cómo se escriben en tu territorio y
+              practica jugando, en la web o en la app, incluso sin conexión.
             </p>
 
             {/* Los 3 módulos de la plataforma, integrados en el banner */}
@@ -132,11 +150,27 @@ function HomeContent() {
 
         <FranjaChumbe />
 
-        {/* Download para uso sin conexión */}
-        <InstallBanner destino="/#instalar" />
-        <Reveal>
-          <DownloadBanner />
-        </Reveal>
+        {/* Por qué PIIYAAK: lo que lo diferencia */}
+        <section aria-labelledby="porque-titulo" className="bg-background">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12 sm:py-16">
+            <h2 id="porque-titulo" className="text-center font-sans text-2xl sm:text-3xl font-extrabold tracking-tight text-primary">
+              Todo para aprender Nasa Yuwe, en un solo lugar
+            </h2>
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {RAZONES.map((r) => (
+                <li key={r.titulo} className="rounded-2xl border border-outline-variant/40 bg-surface-container-low p-5">
+                  <span
+                    aria-hidden="true"
+                    className="block h-10 w-10 bg-primary"
+                    style={{ maskImage: `url(${r.icono})`, WebkitMaskImage: `url(${r.icono})`, maskSize: "contain", WebkitMaskSize: "contain", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" }}
+                  />
+                  <h3 className="mt-3 font-bold text-foreground">{r.titulo}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{r.texto}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
         {/* Palabra del Día — zona territorio lavado. El carrusel de
             palabras sugeridas (más buscadas) vive en /diccionario. */}
@@ -147,7 +181,14 @@ function HomeContent() {
             </Reveal>
           </div>
         </section>
+        <InstallBanner destino="/#instalar" />
+        <Reveal>
+          <DownloadBanner />
+        </Reveal>
+
         <InstallSectionLazy />
+
+        <FranjaChumbe />
 
         {/* Qué es PIIYAAK */}
         <section aria-labelledby="que-es-titulo" className="bg-background">
@@ -165,13 +206,13 @@ function HomeContent() {
                 <a href="https://grupoybc.org" target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline-offset-2 hover:underline">
                   Grupo YBC
                 </a>{" "}
-                para preservar y fortalecer el Nasa Yuwe. Trabajamos con lo que ya existe: la palabra de los hablantes y
-                los materiales que cada territorio ha construido.
+                para preservar y fortalecer el Nasa Yuwe. Reúne la palabra de hablantes de distintos territorios, los
+                materiales de las comunidades y propuestas propias, para aprender la lengua y escribirla con criterio.
               </p>
               <p className="mt-3 leading-relaxed text-muted-foreground">
-                Cada palabra conserva su escritura, su territorio y su fuente. Las formas que aún no han revisado los
-                hablantes se marcan como tal, porque la lengua la validan las comunidades, en talleres donde también se
-                conversa sobre cómo escribirla.
+                Cada palabra muestra su escritura, su territorio y su fuente. Las formas que aún no han revisado los
+                hablantes se marcan como tal: la validación se hace con las comunidades, en talleres donde también se
+                construyen acuerdos sobre la escritura.
               </p>
               <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
                 <Link href="/equipo" className="text-primary underline-offset-2 hover:underline">Conoce al equipo</Link>
@@ -191,7 +232,7 @@ function HomeContent() {
             <Reveal>
               <h2
                 id="seguir-titulo"
-                className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-primary"
+                className="font-sans text-2xl sm:text-3xl font-extrabold tracking-tight text-primary"
               >
                 Sigue explorando
               </h2>
@@ -247,6 +288,13 @@ function HomeContent() {
     </>
   );
 }
+
+const RAZONES = [
+  { icono: "/iconos/sonidos.svg", titulo: "Voces de hablantes", texto: "Cada palabra con audio grabado por hablantes, para escuchar cómo se dice de verdad." },
+  { icono: "/iconos/diccionario.svg", titulo: "Tu territorio, tu escritura", texto: "Elige tu territorio y mira la forma que se usa allí, con su fuente a la vista." },
+  { icono: "/iconos/juegos.svg", titulo: "Practica jugando", texto: "Juegos y cursos para repasar lo que aprendes, a tu ritmo." },
+  { icono: "/iconos/cursos.svg", titulo: "Siempre contigo", texto: "En la web y en la app, con tus favoritas disponibles incluso sin conexión." },
+];
 
 export default function Home() {
   return <HomeContent />;

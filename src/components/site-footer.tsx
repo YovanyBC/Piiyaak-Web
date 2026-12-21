@@ -1,129 +1,107 @@
-import Image from "next/image";
 import Link from "next/link";
+import { CORREO_CONTACTO, GRUPO_YBC_URL } from "@/lib/equipo";
+
+const COLUMNAS: { titulo: string; enlaces: { label: string; href: string }[] }[] = [
+  {
+    titulo: "Aprende",
+    enlaces: [
+      { label: "Diccionario", href: "/diccionario" },
+      { label: "Juegos", href: "/juegos" },
+      { label: "Cursos", href: "/cursos" },
+      { label: "Descargar app", href: "/descargar" },
+    ],
+  },
+  {
+    titulo: "El proyecto",
+    enlaces: [
+      { label: "Equipo", href: "/equipo" },
+      { label: "Territorios", href: "/territorios" },
+      { label: "Fuentes", href: "/fuentes" },
+      { label: "Créditos", href: "/creditos" },
+      { label: "Apoya PIIYAAK", href: "/apoya" },
+    ],
+  },
+];
+
+const enlace =
+  "rounded-sm text-sm text-crema/75 transition-colors hover:text-crema focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema";
 
 /**
- * Footer de la plataforma. Vive aparte porque lo comparten la portada `/`
- * y `/diccionario` (antes estaba embebido en la home del diccionario).
+ * Pie de página compartido: franja de chumbe, marca, enlaces en columnas,
+ * contacto y una barra inferior con lo legal.
  */
 export function SiteFooter() {
   return (
     <footer className="mt-auto bg-montana-deep text-crema">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Logo + Brand */}
-          <div className="flex flex-col items-center md:items-start gap-3">
-            <div className="flex items-center gap-4">
-              <Image
-                src="/ybc.jpg"
-                alt="YBC Logo"
-                width={72}
-                height={72}
-                className="rounded-full border-2 border-crema/25"
-              />
-              <div>
-                <p className="font-serif text-lg font-bold text-crema">
-                  Grupo YBC
-                </p>
-                <p className="text-xs text-crema/80">
-                  Piiyaak · Plataforma de la lengua Nasa Yuwe
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Navigation Links */}
-          <div className="flex flex-col items-center gap-3">
-            <p className="text-xs font-semibold text-crema uppercase tracking-wider mb-1">
-              Navegación
+      <div
+        aria-hidden="true"
+        className="h-6 w-full"
+        style={{ backgroundImage: "url(/identidad/chumbe.webp)", backgroundRepeat: "repeat-x", backgroundSize: "auto 100%" }}
+      />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10 sm:py-12">
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+          {/* Marca */}
+          <div className="col-span-2 md:col-span-1">
+            <Link href="/" className="inline-flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-crema">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/marca/simbolo-neg.svg" alt="" width={44} height={36} className="h-9 w-11" />
+              <span className="font-sans text-xl font-extrabold tracking-wide">PIIYAAK</span>
+            </Link>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-crema/75">
+              Para aprender, preservar y fortalecer el Nasa Yuwe, la lengua del pueblo Nasa.
             </p>
-            <nav className="flex flex-col items-center gap-2">
-              <Link
-                href="/diccionario"
-                className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
-              >
-                Diccionario
-              </Link>
-              <Link
-                href="/juegos"
-                className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
-              >
-                Juegos
-              </Link>
-              <Link
-                href="/cursos"
-                className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
-              >
-                Cursos
-              </Link>
-              <Link
-                href="/territorios"
-                className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
-              >
-                Territorios
-              </Link>
-              <Link
-                href="/fuentes"
-                className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
-              >
-                Fuentes
-              </Link>
-              <Link
-                href="/equipo"
-                className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
-              >
-                Equipo
-              </Link>
-              <Link
-                href="/creditos"
-                className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
-              >
-                Créditos
-              </Link>
-              <Link
-                href="/apoya"
-                className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
-              >
-                Apoya PIIYAAK
-              </Link>
-              <Link
-                href="/#instalar"
-                className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
-              >
-                Descargar app
-              </Link>
-
-            </nav>
-          </div>
-
-          {/* Acknowledgment + Version */}
-          <div className="flex flex-col items-center md:items-end gap-3">
-            <p className="text-xs text-crema/80 text-center md:text-right max-w-xs leading-relaxed">
-              PIIYAAK es un proyecto de{" "}
-              <a href="https://grupoybc.org" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+            <p className="mt-3 text-xs text-crema/60">
+              Un proyecto de{" "}
+              <a href={GRUPO_YBC_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-crema/85 underline-offset-2 hover:underline">
                 Grupo YBC
-              </a>{" "}
-              para preservar y fortalecer el Nasa Yuwe, la lengua del pueblo Nasa.
+              </a>
             </p>
-            <p className="text-2xs text-crema/60">Versión 1.0.0</p>
+          </div>
+
+          {COLUMNAS.map((c) => (
+            <nav key={c.titulo} aria-label={c.titulo}>
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-amarillo-tierra">{c.titulo}</h2>
+              <ul className="mt-3 space-y-2">
+                {c.enlaces.map((e) => (
+                  <li key={e.href}>
+                    <Link href={e.href} className={enlace}>
+                      {e.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+
+          {/* Contacto */}
+          <div className="col-span-2 md:col-span-1">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-amarillo-tierra">Contacto</h2>
+            <ul className="mt-3 space-y-2">
+              <li>
+                <a href={`mailto:${CORREO_CONTACTO}`} className={enlace}>{CORREO_CONTACTO}</a>
+              </li>
+              <li>
+                <a href="https://wa.me/573107327591" target="_blank" rel="noopener noreferrer" className={enlace}>
+                  WhatsApp · 310 732 7591
+                </a>
+              </li>
+              <li>
+                <a href={GRUPO_YBC_URL} target="_blank" rel="noopener noreferrer" className={enlace}>
+                  grupoybc.org
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
+      </div>
 
-        {/* Bottom bar */}
-        <div className="mt-8 pt-6 border-t border-crema/15">
-          <nav className="mb-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-2xs text-crema/70">
-            <Link href="/terminos" className="link-underline-terracota rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema">
-              Términos y Condiciones
-            </Link>
-            <Link href="/privacidad" className="link-underline-terracota rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema">
-              Política de Privacidad
-            </Link>
-          </nav>
-          <p
-            className="text-center text-2xs text-crema/60"
-            suppressHydrationWarning
-          >
-            © {new Date().getFullYear()} PIIYAAK · Kwe'w yuwe piiynxi yat · Grupo YBC
-          </p>
+      <div className="border-t border-crema/10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-2 px-4 py-4 text-xs text-crema/60 sm:flex-row sm:justify-between sm:px-6">
+          <p>© {new Date().getFullYear()} PIIYAAK · Grupo YBC</p>
+          <div className="flex items-center gap-4">
+            <Link href="/terminos" className="hover:text-crema">Términos y condiciones</Link>
+            <Link href="/privacidad" className="hover:text-crema">Privacidad</Link>
+          </div>
         </div>
       </div>
     </footer>
