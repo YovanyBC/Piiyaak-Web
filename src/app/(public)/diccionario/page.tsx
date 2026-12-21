@@ -222,15 +222,20 @@ function DiccionarioContent() {
                 </div>
               </div>
               <div className="order-2 text-center lg:text-left lg:order-1">
+                {/* Jerarquía: subtítulo pequeño (qué es) → título grande →
+                    descripción a tamaño de lectura, con ancho limitado. */}
+                <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-amarillo-tierra" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>
+                  {terrActual?.subtituloDiccionario || "Diccionario de la lengua del pueblo Nasa"}
+                </p>
                 <h1
                   lang={terrActual?.tituloDiccionario ? "pbb" : undefined}
-                  className="text-2xl sm:text-4xl md:text-5xl font-semibold font-serif tracking-tight text-crema"
+                  className="mt-2 text-3xl sm:text-5xl font-sans font-extrabold leading-[1.05] tracking-tight text-crema text-balance"
                   style={{ textShadow: "0 2px 8px rgba(0,0,0,0.9), 0 4px 16px rgba(0,0,0,0.6)" }}
                 >
                   {terrActual?.tituloDiccionario || "Diccionario Nasa Yuwe"}
                 </h1>
                 <p
-                  className="mt-3 text-base sm:text-xl font-medium text-crema"
+                  className="mx-auto mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-crema/90 lg:mx-0"
                   style={{ textShadow: "0 2px 6px rgba(0,0,0,0.8)" }}
                 >
                   {terrActual?.descripcionDiccionario ||

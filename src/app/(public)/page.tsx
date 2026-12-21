@@ -91,7 +91,7 @@ function HomeContent() {
             </p>
             <h1
               lang={nasa ? "pbb" : undefined}
-              className="mt-3 text-4xl sm:text-6xl md:text-7xl font-sans font-extrabold tracking-tight text-crema"
+              className="mt-3 text-4xl sm:text-6xl font-sans font-extrabold leading-[1.05] tracking-tight text-crema text-balance"
               style={{ textShadow: "0 2px 8px rgba(0,0,0,0.9), 0 4px 16px rgba(0,0,0,0.7), 0 8px 32px rgba(0,0,0,0.5)" }}
             >
               {nasa ? nasa.titulo : INICIO_ESPANOL.titulo}
