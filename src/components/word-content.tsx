@@ -1,5 +1,7 @@
 "use client";
 
+import { PreviewAudioButton } from "@/components/preview-audio-button";
+
 import {
   BookOpen,
   Heart,
@@ -272,6 +274,7 @@ export function WordContent({
                 <div key={g.forma} className="flex flex-col gap-0.5">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span lang="pbb" className="font-semibold text-primary">{g.forma}</span>
+                  {g.audioUrl && <PreviewAudioButton src={g.audioUrl} label={g.forma} size="sm" />}
                   <span className="text-muted-foreground">
                     {g.territorios.map((t, i) => (
                       <span key={`${t.id}-${i}`}>

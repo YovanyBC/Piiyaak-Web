@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useToast } from "@/hooks/use-toast"
 import { successToastTitle } from "./word-toast"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import { matchIllustrationFiles, normalizeStem } from "@/lib/media/bulk-match"
+import { matchAudioFiles, matchIllustrationFiles, normalizeStem } from "@/lib/media/bulk-match"
 import {
   bulkActionFor,
   type BulkPolicy,
@@ -37,6 +37,9 @@ export interface MediaBulkRow {
   detail?: string
   /** true si el wordId lo eligió el admin (modal), no el matching por nombre. */
   assigned?: boolean
+  /** Otras fichas que reciben el MISMO archivo (homónimos: Ah = humo / cocinar). */
+  extraWordIds?: string[]
+  extraLabels?: string[]
 }
 
 export interface MediaBulkDone {
@@ -123,6 +126,7 @@ export interface UseMediaWordsManagerResult<F extends MediaField> {
   searchBulkWords: (query: string) => BulkAssignCandidate[]
   /** Asigna a una fila del lote la ficha elegida en el modal. */
   assignBulkWord: (index: number, wordId: string) => void
+  addBulkWord: (index: number, wordId: string) => void
   /** Saca una fila del lote (archivo que no corresponde subir). */
   removeBulkRow: (index: number) => void
 }
@@ -263,7 +267,18 @@ export function useMediaWordsManager<F extends MediaField>(
     setBulkRunning(false)
     try {
       const all = await fetchAllWords<Row>()
-      const { matched, unmatched } = matchIllustrationFiles(Array.from(files), all)
+      const audio = config.field === "audioUrl"
+      const porAudio = audio ? new Map(matchAudioFiles(Array.from(files), all).map((m) => [m.file.name, m])) : null
+      const { matched, unmatched } = audio
+        ? {
+            matched: [...porAudio!.values()]
+              .filter((m) => m.wordIds.length > 0)
+              .map((m) => ({ file: m.file, wordId: m.wordIds[0]!, wordLabel: m.labels[0]! })),
+            unmatched: [...porAudio!.values()]
+              .filter((m) => m.wordIds.length === 0)
+              .map((m) => ({ file: m.file, reason: m.reason ?? "sin coincidencia" })),
+          }
+        : matchIllustrationFiles(Array.from(files), all)
       const byFile = new Map(matched.map((m) => [m.file.name, m]))
       const byId = new Map(all.map((w) => [w.id, w]))
       // Las asignaciones manuales sobreviven a un re-prepare (p. ej. cuando el
@@ -283,6 +298,8 @@ export function useMediaWordsManager<F extends MediaField>(
               wordId: m.wordId,
               wordLabel: m.wordLabel,
               hasExisting: !!byId.get(m.wordId)?.[config.field],
+              extraWordIds: porAudio?.get(file.name)?.wordIds.slice(1) ?? [],
+              extraLabels: porAudio?.get(file.name)?.labels.slice(1) ?? [],
               decision: "auto" as const,
               reason: null,
               status: "pendiente" as const,
@@ -333,6 +350,15 @@ export function useMediaWordsManager<F extends MediaField>(
           body: JSON.stringify(config.buildSavePayload(url)),
         })
         if (!put.ok) throw new Error("falló el guardado en la ficha")
+        // El mismo archivo (una sola subida) en las demás fichas del lote.
+        for (const extra of t.extraWordIds ?? []) {
+          const r = await fetch(`/api/admin/words/${extra}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(config.buildSavePayload(url)),
+          })
+          if (!r.ok) throw new Error("falló el guardado en una de las fichas")
+        }
         ok += 1
         setBulk((prev) => prev.map((b, i) => (i === t.i ? { ...b, status: "ok" as const } : b)))
       } catch (err) {
@@ -399,6 +425,23 @@ export function useMediaWordsManager<F extends MediaField>(
     )
   }
 
+  /** Agrega otra ficha que recibe el mismo archivo de la fila. */
+  function addBulkWord(index: number, wordId: string) {
+    const word = allWordsRef.current.find((w) => w.id === wordId)
+    if (!word) return
+    setBulk((prev) =>
+      prev.map((b, i) =>
+        i === index && b.wordId !== word.id && !(b.extraWordIds ?? []).includes(word.id)
+          ? {
+              ...b,
+              extraWordIds: [...(b.extraWordIds ?? []), word.id],
+              extraLabels: [...(b.extraLabels ?? []), `${word.spanish} / ${word.nasaYuwe}`],
+            }
+          : b
+      )
+    )
+  }
+
   function removeBulkRow(index: number) {
     setBulk((prev) => prev.filter((_, i) => i !== index))
   }
@@ -436,5 +479,6 @@ export function useMediaWordsManager<F extends MediaField>(
     searchBulkWords,
     assignBulkWord,
     removeBulkRow,
+    addBulkWord,
   }
 }

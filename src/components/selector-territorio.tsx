@@ -22,7 +22,7 @@ export function SelectorTerritorio({ className = "" }: { className?: string }) {
       <ChevronDown className="h-4 w-4" aria-hidden="true" />
       <select
         aria-label="Territorio"
-        className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0 [&>option]:text-black"
+        className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0 "
         value={terr ?? ""}
         onChange={(e) => setTerr(e.target.value || null)}
       >

@@ -41,7 +41,10 @@ export type FichaPublica = {
 
 type FuenteFila = { codigo: string; corto: string; nombre: string; permisos: string | null } | null | undefined
 
-function sello(estado: string, fuente: FuenteFila): Sello {
+function sello(estado: string, fuente: FuenteFila, origen?: string | null): Sello {
+  // Forma copiada a otro territorio por el equipo (sin fuente propia).
+  if (estado !== "VALIDADO" && !fuente && origen === "PROPIO")
+    return { tipo: "SEGUN_FUENTE", texto: "PIIYAAK (sin validar)", fuente: null, codigo: null, detalle: "Forma registrada por el equipo PIIYAAK para este territorio. Falta validarla con la comunidad." }
   return estado === "VALIDADO"
     ? { tipo: "VALIDADO", texto: "Validado por la comunidad", fuente: null, detalle: null }
     : {
@@ -101,7 +104,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
         .filter((a) => a.url),
       alfabeto: e.alfabeto,
       principal: e.principal,
-      sello: sello(e.estado, e.fuente),
+      sello: sello(e.estado, e.fuente, e.origen),
     })),
     temas: f.temas
       .map((t) => (t.tema.padre ? `${t.tema.padre.nombre} › ${t.tema.nombre}` : t.tema.nombre))
@@ -115,6 +118,8 @@ export type GrupoEscritura = {
   referencias: string[]
   territorios: { id: string | null; nombre: string; corto: string }[]
   sello: Sello
+  /** Primer audio disponible de esa forma (para «En otros territorios»). */
+  audioUrl?: string | null
 }
 
 /**
@@ -131,6 +136,7 @@ export function agruparEscrituras(
   for (const e of escrituras) {
     const g = grupos.get(e.forma) ?? { forma: e.forma, referencias: [], territorios: [], sello: e.sello, principal: false, todasValidadas: true }
     if (e.referencia && !g.referencias.includes(e.referencia)) g.referencias.push(e.referencia)
+    if (!g.audioUrl && e.audios?.[0]?.url) g.audioUrl = e.audios[0].url
     if (e.territorio) g.territorios.push({ id: e.territorioId, nombre: e.territorio, corto: e.territorioCorto ?? e.territorio })
     g.principal ||= e.principal
     g.todasValidadas &&= e.sello.tipo === "VALIDADO"
@@ -139,7 +145,7 @@ export function agruparEscrituras(
     grupos.set(e.forma, g)
   }
   const lista = [...grupos.values()]
-  const limpiar = ({ forma, referencias, territorios, sello }: GrupoEscritura) => ({ forma, referencias, territorios, sello })
+  const limpiar = ({ forma, referencias, territorios, sello, audioUrl }: GrupoEscritura) => ({ forma, referencias, territorios, sello, audioUrl: audioUrl ?? null })
   const pref = preferido ? lista.find((g) => g.territorios.some((t) => t.id === preferido)) : undefined
   const p = pref ?? lista.find((g) => g.principal)
   return { principal: p ? limpiar(p) : null, otras: lista.filter((g) => g !== p).map(limpiar) }

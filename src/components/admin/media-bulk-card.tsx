@@ -45,6 +45,8 @@ export interface MediaBulkCardProps {
   onAssignWord: (index: number, wordId: string) => void
   /** Quita una fila del lote (archivo que no corresponde). */
   onRemoveRow: (index: number) => void
+  /** Agrega otra ficha que recibe el mismo archivo (solo audios). */
+  onAddWord?: (index: number, wordId: string) => void
   texts: MediaBulkCardTexts
   /**
    * Section identity tone, derived from the manager's config.field
@@ -76,6 +78,7 @@ export function MediaBulkCard({
   onSearchWords,
   onAssignWord,
   onRemoveRow,
+  onAddWord,
   texts,
   tone = "primary",
 }: MediaBulkCardProps) {
@@ -84,10 +87,13 @@ export function MediaBulkCard({
   // Índice de la fila que está asignando (null = modal cerrado).
   const [assignIndex, setAssignIndex] = useState<number | null>(null)
   const [query, setQuery] = useState("")
+  // true: el modal agrega otra ficha a la fila en vez de reemplazarla.
+  const [agregando, setAgregando] = useState(false)
   const asignando = assignIndex !== null ? bulk[assignIndex] : null
   const candidatos = assignIndex !== null ? onSearchWords(query) : []
 
-  function abrirModal(index: number) {
+  function abrirModal(index: number, agregar = false) {
+    setAgregando(agregar)
     // Precarga la búsqueda con el stem del archivo: en filas ambiguas los
     // candidatos conflictivos aparecen primero; en sin coincidencia ayuda
     // si el nombre se parece a la ficha.
@@ -96,7 +102,10 @@ export function MediaBulkCard({
   }
 
   function elegir(wordId: string) {
-    if (assignIndex !== null) onAssignWord(assignIndex, wordId)
+    if (assignIndex !== null) {
+      if (agregando && onAddWord) onAddWord(assignIndex, wordId)
+      else onAssignWord(assignIndex, wordId)
+    }
     setAssignIndex(null)
     setQuery("")
   }
@@ -172,10 +181,25 @@ export function MediaBulkCard({
                 <li key={`${b.file.name}-${i}`} className="flex items-center gap-3 px-5 py-2.5 text-sm transition-colors hover:bg-muted/30">
                   <span className="min-w-0 flex-1 truncate font-mono text-xs">{b.file.name}</span>
                   {b.wordLabel ? (
-                    <span className="truncate text-xs text-muted-foreground">→ {b.wordLabel}</span>
+                    <span className="truncate text-xs text-muted-foreground" title={[b.wordLabel, ...(b.extraLabels ?? [])].join(" · ")}>
+                      → {[b.wordLabel, ...(b.extraLabels ?? [])].join(" · ")}
+                    </span>
                   ) : (
                     <span className="text-xs font-medium text-destructive">→ {b.reason}</span>
                   )}
+                  {onAddWord && b.wordId && b.status === "pendiente" ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 shrink-0 px-2 text-xs"
+                      onClick={() => abrirModal(i, true)}
+                      aria-label={`Usar ${b.file.name} también en otra ficha`}
+                      title="El mismo audio en otra ficha (palabras que se escriben igual)"
+                    >
+                      + Otra ficha
+                    </Button>
+                  ) : null}
                   {b.reason !== null ? (
                     <span className="flex shrink-0 gap-1">
                       <Button
@@ -285,7 +309,7 @@ export function MediaBulkCard({
       <Dialog open={assignIndex !== null} onOpenChange={(v) => (!v ? setAssignIndex(null) : undefined)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Asignar ficha</DialogTitle>
+            <DialogTitle>{agregando ? "Agregar otra ficha" : "Asignar ficha"}</DialogTitle>
             <DialogDescription className="truncate font-mono text-xs">
               {asignando?.file.name ?? ""}
             </DialogDescription>
