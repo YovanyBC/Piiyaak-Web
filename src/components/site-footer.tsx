@@ -90,6 +90,16 @@ export function SiteFooter() {
                   grupoybc.org
                 </a>
               </li>
+              <li>
+                <a href="https://www.instagram.com/piiyaak_ybc/" target="_blank" rel="noopener noreferrer" className={enlace}>
+                  Instagram · PIIYAAK
+                </a>
+              </li>
+              <li>
+                <a href="https://www.instagram.com/grupoybc/" target="_blank" rel="noopener noreferrer" className={enlace}>
+                  Instagram · Grupo YBC
+                </a>
+              </li>
             </ul>
           </div>
         </div>
