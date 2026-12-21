@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
 import { BookOpen, Wifi, WifiOff, Settings, Shield, LogIn, LogOut, Heart, Clock, Gamepad2, GraduationCap, UserRound, UserPlus, Vote } from "lucide-react"
@@ -147,24 +146,18 @@ export function NavBar() {
                 siempre sobre montana sólido, en los dos estados del
                 header (hero-top frosted y sólido). El wordmark serif
                 al lado queda como está. */}
-            <span className="flex items-center justify-center rounded-lg bg-montana p-1">
-              <Image
-                src="/logoPiiyaakblanco.png"
-                alt="Piiyaak"
-                width={38}
-                height={42}
-                priority
-                className="h-[42px] w-[38px]"
-              />
+            <span className="flex items-center justify-center rounded-lg bg-montana px-1.5 py-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/marca/simbolo-neg.svg" alt="" width={40} height={32} className="h-8 w-10" />
             </span>
             <span
               className={
                 isHeroTop
-                  ? "hidden min-[400px]:inline font-serif font-semibold text-lg tracking-tight text-crema/90 transition-colors group-hover:text-crema"
-                  : "hidden min-[400px]:inline font-serif font-semibold text-lg tracking-tight text-primary group-hover:text-primary/80 transition-colors"
+                  ? "hidden min-[400px]:inline font-sans font-extrabold text-lg tracking-wide text-crema transition-colors"
+                  : "hidden min-[400px]:inline font-sans font-extrabold text-lg tracking-wide text-primary group-hover:text-primary/80 transition-colors"
               }
             >
-              Piiyaak
+              PIIYAAK
             </span>
           </Link>
 

@@ -59,7 +59,7 @@ export default function CreditosPage() {
         <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
           <li>Fotografías propias de Grupo YBC y PIIYAAK (Fotokwe).</li>
           <li>Üus Peña: dibujos originales; coloreados y vectorizados por PIIYAAK.</li>
-          <li>Yovany Baicue: personaje Sxita y sus poses.</li>
+          <li>Sxita: personaje propuesto por Yovany Baicue; la versión actual se hizo con inteligencia artificial mientras avanza su ilustración.</li>
           <li>PIIYAAK: algunas ilustraciones generadas con inteligencia artificial para el proyecto.</li>
         </ul>
       </section>

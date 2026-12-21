@@ -1,5 +1,6 @@
 "use client";
 
+import { PatronBordes } from "@/components/patron-bordes";
 import { SelectorTerritorio } from "@/components/selector-territorio";
 import { conTerritorio, useMiTerritorio } from "@/lib/mi-territorio";
 import { useTerritorios } from "@/lib/territorios-cliente";
@@ -208,14 +209,7 @@ function DiccionarioContent() {
             className="absolute inset-0 z-[1] bg-montana/25 mix-blend-multiply"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-montana-deep/70 via-montana-deep/55 to-montana-deep/30 z-10" />
-          <div
-            className="absolute inset-0 opacity-[0.08] z-0"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23173f35' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4H2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-              backgroundRepeat: "repeat",
-            }}
-            aria-hidden="true"
-          />
+          <PatronBordes />
           {/* Foto a pantalla completa: buscador a la derecha (arriba en
               móvil), título a la izquierda y las palabras sugeridas sueltas
               sobre la parte baja de la foto. */}

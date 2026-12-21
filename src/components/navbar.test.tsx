@@ -77,7 +77,7 @@ describe("NavBar", () => {
 
   it("renders the app name as a link", () => {
     render(<NavBar />)
-    expect(screen.getByText("Piiyaak")).toBeDefined()
+    expect(screen.getByText("PIIYAAK")).toBeDefined()
   })
 
   it("shows online badge when connected", () => {
