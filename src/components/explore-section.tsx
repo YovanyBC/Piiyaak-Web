@@ -1,7 +1,6 @@
 "use client"
 
 import {
-  BookOpen,
   CloudOff,
   Download,
   List,
@@ -10,6 +9,7 @@ import {
   ChevronDown,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { PreviewAudioButton } from "@/components/preview-audio-button"
 import { ExploreListSkeleton } from "@/components/skeletons"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -352,10 +352,11 @@ export function ExploreSection({ onWordSelect }: ExploreSectionProps) {
                           transform: `translateY(${virtualItem.start}px)`,
                         }}
                       >
+                        <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => handleWordClick(word.id)}
-                          className="flex items-center gap-3 p-3 rounded-lg text-left transition-all duration-200 hover:bg-surface-container-low hover:shadow-sm border border-transparent hover:border-outline-variant/30 group w-full"
+                          className="flex flex-1 min-w-0 items-center gap-3 p-3 rounded-lg text-left transition-all duration-200 hover:bg-surface-container-low hover:shadow-sm border border-transparent hover:border-outline-variant/30 group w-full"
                         >
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
@@ -385,8 +386,9 @@ export function ExploreSection({ onWordSelect }: ExploreSectionProps) {
                               )}
                             </div>
                           </div>
-                          <BookOpen className="h-4 w-4 text-muted-foreground/40 group-hover:text-primary/60 transition-colors shrink-0" />
                         </button>
+                        <PreviewAudioButton src={word.audioUrl ?? null} label={word.nasaYuwe || word.spanish} size="sm" className="mr-2" />
+                        </div>
                       </div>
                     )
                   })}

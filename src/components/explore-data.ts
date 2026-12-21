@@ -10,6 +10,7 @@ export interface ExploreWord {
   pronunciation: string | null;
   category: string | null;
   culturalContext: string | null;
+  audioUrl?: string | null;
 }
 
 export interface LetterGroup {
@@ -127,8 +128,10 @@ export function toExploreWord(w: {
   pronunciation: string | null;
   category: string | null;
   culturalContext: string | null;
+  audioUrl?: string | null;
 }): ExploreWord {
   return {
+    audioUrl: w.audioUrl ?? null,
     id: w.id,
     spanish: w.spanish,
     nasaYuwe: w.nasaYuwe,

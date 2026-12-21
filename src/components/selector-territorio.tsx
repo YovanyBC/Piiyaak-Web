@@ -1,23 +1,28 @@
 "use client"
 
-import { MapPin } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import { useMiTerritorio } from "@/lib/mi-territorio"
 import { useTerritorios } from "@/lib/territorios-cliente"
 
 /**
- * Selector «Mi territorio» (en la barra de navegación). Cambia la escritura
- * que se ve en el diccionario y su encabezado. Se recuerda en el dispositivo.
+ * Selector «Territorio» discreto (debajo del buscador del diccionario):
+ * solo texto y una flecha, sin borde. El <select> nativo va encima,
+ * transparente, así que conserva toda la función (teclado, lector de
+ * pantalla y la lista nativa del celular). Se recuerda en el dispositivo.
  */
-export function SelectorTerritorio({ className = "", compacto = false }: { className?: string; compacto?: boolean }) {
+export function SelectorTerritorio({ className = "" }: { className?: string }) {
   const [terr, setTerr] = useMiTerritorio()
   const lista = useTerritorios()
   if (lista.length === 0) return null
+  const actual = lista.find((t) => t.id === terr)
   return (
-    <label className={`inline-flex items-center gap-2 text-sm ${className}`}>
-      {compacto ? <MapPin className="h-4 w-4" aria-hidden="true" /> : <span className="whitespace-nowrap">Mi territorio</span>}
+    <label className={`relative inline-flex cursor-pointer items-center gap-1 text-sm ${className}`}>
+      <span className="opacity-80">Territorio:</span>
+      <span lang="pbb" className="font-semibold">{actual?.corto ?? "Todos"}</span>
+      <ChevronDown className="h-4 w-4" aria-hidden="true" />
       <select
-        aria-label="Mi territorio"
-        className="h-8 max-w-[10rem] rounded-md border border-current/30 bg-transparent px-2 text-sm text-current outline-none [&>option]:text-black"
+        aria-label="Territorio"
+        className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0 [&>option]:text-black"
         value={terr ?? ""}
         onChange={(e) => setTerr(e.target.value || null)}
       >
