@@ -68,6 +68,18 @@ export function SiteFooter() {
                 Fuentes
               </Link>
               <Link
+                href="/equipo"
+                className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
+              >
+                Equipo
+              </Link>
+              <Link
+                href="/creditos"
+                className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
+              >
+                Créditos
+              </Link>
+              <Link
                 href="/apoya"
                 className="link-underline-terracota rounded-sm text-xs text-crema/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
               >
@@ -86,8 +98,11 @@ export function SiteFooter() {
           {/* Acknowledgment + Version */}
           <div className="flex flex-col items-center md:items-end gap-3">
             <p className="text-xs text-crema/80 text-center md:text-right max-w-xs leading-relaxed">
-              Piiyaak es una herramienta de preservación lingüística y cultural
-              del pueblo Nasa (Páez) de Colombia.
+              PIIYAAK es un proyecto de{" "}
+              <a href="https://grupoybc.org" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+                Grupo YBC
+              </a>{" "}
+              para preservar y fortalecer el Nasa Yuwe, la lengua del pueblo Nasa.
             </p>
             <p className="text-2xs text-crema/60">Versión 1.0.0</p>
           </div>
@@ -107,8 +122,7 @@ export function SiteFooter() {
             className="text-center text-2xs text-crema/60"
             suppressHydrationWarning
           >
-            © {new Date().getFullYear()} Piiyaak · Proyecto de preservación de
-            la lengua Nasa Yuwe
+            © {new Date().getFullYear()} PIIYAAK · Kwe'w yuwe piiynxi yat · Grupo YBC
           </p>
         </div>
       </div>
