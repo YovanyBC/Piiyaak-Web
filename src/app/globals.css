@@ -659,3 +659,55 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Modo oscuro (mismos colores del prototipo). Por defecto sigue al
+   dispositivo; data-theme="light" | "dark" en <html> lo fija a mano
+   (interruptor de la barra). --secondary-container sigue claro a propósito:
+   las etiquetas de categoría usan texto montana fijo encima. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+  --background: #0f1d19;
+  --foreground: #ece5d6;
+  --surface-container-low: #18302a;
+  --surface-container-high: #1f3a33;
+  --surface-container-highest: #2c4a42;
+  --primary: #d7ae55;
+  --primary-foreground: #0f1d19;
+  --primary-container: #e5c77f;
+  --secondary: #8fb39a;
+  --secondary-foreground: #0f1d19;
+  --tertiary: #e0a27f;
+  --tertiary-foreground: #0f1d19;
+  --tertiary-container: #3d2b1d;
+  --tertiary-fixed: #6b4a30;
+  --amarillo-foreground: #0f1d19;
+  --muted-foreground: #a9b3ad;
+  --destructive: #e07a5f;
+  --border: #4c6a60;
+  --outline-variant: #2c4a42;
+  color-scheme: dark;
+  }
+}
+:root[data-theme=dark] {
+  --background: #0f1d19;
+  --foreground: #ece5d6;
+  --surface-container-low: #18302a;
+  --surface-container-high: #1f3a33;
+  --surface-container-highest: #2c4a42;
+  --primary: #d7ae55;
+  --primary-foreground: #0f1d19;
+  --primary-container: #e5c77f;
+  --secondary: #8fb39a;
+  --secondary-foreground: #0f1d19;
+  --tertiary: #e0a27f;
+  --tertiary-foreground: #0f1d19;
+  --tertiary-container: #3d2b1d;
+  --tertiary-fixed: #6b4a30;
+  --amarillo-foreground: #0f1d19;
+  --muted-foreground: #a9b3ad;
+  --destructive: #e07a5f;
+  --border: #4c6a60;
+  --outline-variant: #2c4a42;
+  color-scheme: dark;
+}

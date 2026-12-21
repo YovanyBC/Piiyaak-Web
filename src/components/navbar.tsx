@@ -24,6 +24,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { SettingsDialog } from "@/components/settings-dialog"
+import { InterruptorTema } from "@/components/interruptor-tema"
 import { WelcomeGate } from "@/components/welcome-gate"
 import { SkipLink } from "@/components/skip-link"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -229,6 +230,7 @@ export function NavBar() {
 
           {/* Right side: connection + auth + settings */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <InterruptorTema className={isHeroTop ? "text-crema" : "text-foreground"} />
             {/* Connection Status — PWA-only: hidden in regular browser tabs */}
             {ready &&
               isPwa &&
