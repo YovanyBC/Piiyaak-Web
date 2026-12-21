@@ -70,6 +70,7 @@ export function useExploreWords(onWordSelect?: (wordId: string) => void) {
                 pronunciation: (w.pronunciation as string) ?? null,
                 category: (w.category as string) ?? null,
                 culturalContext: (w.culturalContext as string) ?? null,
+                audioUrl: (w.audioUrl as string) ?? null,
               })
             );
             setAllWords(apiWords);

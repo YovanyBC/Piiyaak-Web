@@ -1,6 +1,5 @@
 "use client"
 
-import { SelectorTerritorio } from "@/components/selector-territorio";
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -230,10 +229,6 @@ export function NavBar() {
 
           {/* Right side: connection + auth + settings */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            {/* «Mi territorio»: solo en el diccionario (como en el prototipo) */}
-            {pathname?.startsWith("/diccionario") && (
-              <SelectorTerritorio className={`hidden sm:inline-flex ${isHeroTop ? "text-crema" : "text-foreground"}`} />
-            )}
             {/* Connection Status — PWA-only: hidden in regular browser tabs */}
             {ready &&
               isPwa &&

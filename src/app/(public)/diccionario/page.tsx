@@ -6,14 +6,7 @@ import { useTerritorios } from "@/lib/territorios-cliente";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
-import {
-  Leaf,
-  BookOpen,
-  Volume2,
-  Star,
-  List,
-  MapPin,
-} from "lucide-react";
+import { Star, List } from "lucide-react";
 import { InstallBanner } from "@/components/pwa/install-banner";
 import { SearchBar } from "@/components/search-bar";
 import { WordDetailCard } from "@/components/word-detail-card";
@@ -197,7 +190,7 @@ function DiccionarioContent() {
             centrado en desktop sin saltos al escribir
             (marco de resultados fijo, cero CLS). En móvil el panel va
             primero en el DOM junto al navbar. */}
-        <section data-hero className="relative isolate overflow-hidden bg-background pb-8 sm:pb-14 pt-16 sm:pt-20 sm:min-h-svh flex flex-col">
+        <section data-hero className="relative isolate overflow-hidden bg-background pb-32 sm:pb-40 pt-24 sm:pt-32 flex flex-col">
           <Image
             src="/banner2.webp"
             alt=""
@@ -223,85 +216,51 @@ function DiccionarioContent() {
             }}
             aria-hidden="true"
           />
-          <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 z-20 sm:my-auto">
-            <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-12">
-              {/* Panel de búsqueda PRIMERO en el DOM: en móvil aparece junto
-                  al navbar; en lg se reordena a la derecha (order).
-                  relative z-30: el dropdown de resultados (z-50 interno, confinado
-                  por el backdrop-blur) pinta sobre el copy de bienvenida. */}
-              <div className="relative z-30 order-1 mx-auto w-full max-w-xl rounded-2xl border border-crema/25 bg-territorio/50 p-4 sm:p-5 backdrop-blur-md shadow-2xl lg:order-2">
+          {/* Hero limpio: título, descripción, buscador y el selector de
+              territorio como texto. Las palabras sugeridas suben y quedan
+              montadas sobre la parte baja de la foto (ver -mt abajo). */}
+          <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 z-20">
+            <div className="max-w-2xl text-center sm:text-left">
+              <h1
+                lang={terrActual?.tituloDiccionario ? "pbb" : undefined}
+                className="text-3xl sm:text-5xl font-semibold font-serif tracking-tight text-crema"
+                style={{ textShadow: "0 2px 8px rgba(0,0,0,0.9), 0 4px 16px rgba(0,0,0,0.6)" }}
+              >
+                {terrActual?.tituloDiccionario || "Diccionario Nasa Yuwe"}
+              </h1>
+              <p
+                className="mt-3 text-base sm:text-lg font-medium text-crema"
+                style={{ textShadow: "0 2px 6px rgba(0,0,0,0.8)" }}
+              >
+                {terrActual?.descripcionDiccionario ||
+                  "Busca palabras en Nasa Yuwe y español, escucha a hablantes de cada territorio y conoce de dónde viene cada registro."}
+              </p>
+              <div className="relative z-30 mt-5">
                 <SearchBar variant="hero-panel" onWordSelect={handleWordSelect} autoFocus />
-                <div className="mt-2 flex justify-center text-crema sm:hidden">
-                  <SelectorTerritorio />
-                </div>
               </div>
-              {/* Copy de bienvenida: segundo en el DOM, a la izquierda en lg */}
-              <div className="order-2 text-center lg:text-left lg:order-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-crema/30 bg-territorio/50 px-3 py-1 text-xs font-medium text-crema backdrop-blur-md">
-                  <BookOpen className="h-3 w-3 text-crema" aria-hidden="true" />
-                  Diccionario bilingüe
-                </span>
-                <h1
-                  lang={terrActual?.tituloDiccionario ? "pbb" : undefined}
-                  className="mt-4 text-2xl sm:text-4xl md:text-5xl font-semibold font-serif tracking-tight text-crema"
-                  style={{ textShadow: "0 2px 8px rgba(0,0,0,0.9), 0 4px 16px rgba(0,0,0,0.7), 0 8px 32px rgba(0,0,0,0.5)" }}
-                >
-                  {terrActual?.tituloDiccionario || "Diccionario Nasa Yuwe"}
-                </h1>
-                <p className="mt-1 text-sm font-medium text-amarillo-tierra" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>
-                  {terrActual?.subtituloDiccionario || "Diccionario de la lengua del pueblo Nasa"}
-                </p>
-                <p
-                  className="mt-3 text-lg sm:text-xl font-medium text-crema"
-                  style={{ textShadow: "0 2px 6px rgba(0,0,0,0.8), 0 4px 12px rgba(0,0,0,0.6)" }}
-                >
-                  {terrActual?.descripcionDiccionario ||
-                    "Busca palabras en Nasa Yuwe y español, escucha a hablantes de cada territorio y conoce de dónde viene cada registro."}
-                </p>
+              <div
+                className="mt-2 flex items-center justify-center gap-3 text-crema sm:justify-start"
+                style={{ textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}
+              >
+                <SelectorTerritorio />
                 {terrActual && (
-                  <a
-                    href={`/territorios/${terrActual.id}`}
-                    className="mt-5 inline-flex items-center gap-3 rounded-2xl border-b-4 border-amarillo-tierra bg-crema px-4 py-2 text-left text-montana shadow-lg transition-transform hover:-translate-y-0.5"
-                  >
-                    <MapPin className="h-7 w-7 text-terracota" aria-hidden="true" />
-                    <span>
-                      <span lang="pbb" className="block text-lg font-semibold leading-tight">
-                        {terrActual.lugar || terrActual.nombreNasa || terrActual.corto}
-                      </span>
-                      <span className="block text-xs text-montana/80">
-                        {terrActual.lugarSub || [terrActual.municipio, terrActual.departamento].filter(Boolean).join(", ") || terrActual.nombre}
-                      </span>
-                    </span>
+                  <a href={`/territorios/${terrActual.id}`} className="text-xs text-crema/80 underline-offset-2 hover:underline">
+                    Conocer el territorio
                   </a>
                 )}
-                <div
-                  className="mt-6 flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-sm sm:text-base text-crema/90 lg:justify-start"
-                  style={{ textShadow: "0 1px 4px rgba(0,0,0,0.7), 0 2px 8px rgba(0,0,0,0.5)" }}
-                >
-                  <div className="flex items-center gap-2">
-                    <Leaf className="h-4 w-4 text-crema" />
-                    <span>Palabras de la comunidad</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Volume2 className="h-4 w-4 text-crema" />
-                    <span>Audio de hablantes</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="h-4 w-4 text-crema" />
-                    <span>Español ↔ Nasa Yuwe</span>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
         </section>
 
-        <InstallBanner destino="/#instalar" />
-
-        {/* Palabras sugeridas */}
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 pt-6 sm:pt-8">
-          <SuggestedWordsCarousel onWordSelect={handleWordSelect} />
+        {/* Palabras sugeridas, subidas sobre la foto */}
+        <section className="relative z-20 mx-auto -mt-24 sm:-mt-32 max-w-7xl px-4 sm:px-6">
+          <div className="rounded-2xl bg-background/95 p-3 sm:p-4 shadow-xl backdrop-blur-sm">
+            <SuggestedWordsCarousel onWordSelect={handleWordSelect} />
+          </div>
         </section>
+
+        <InstallBanner destino="/#instalar" />
 
         {/* Tabbed Section: Featured | Explore */}
         <section id="explorar" className="mx-auto max-w-7xl px-4 sm:px-6 py-6 sm:py-10">

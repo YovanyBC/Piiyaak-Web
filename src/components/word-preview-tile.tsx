@@ -95,17 +95,16 @@ export function WordPreviewTile({
             className="h-full w-full object-contain"
             loading="lazy"
           />
-          <PreviewAudioButton
-            src={word.audioUrl}
-            label={title}
-            size="sm"
-            className="absolute right-0.5 top-0.5"
-          />
+          {category && (
+            <span className="absolute left-0.5 top-0.5 inline-flex max-w-[85%] truncate rounded-full border border-secondary/30 bg-secondary-container/95 px-1.5 py-px text-2xs font-medium text-montana">
+              {category}
+            </span>
+          )}
         </div>
       )}
 
-      <div className={cn("min-w-0", horizontal ? "flex-1" : "px-1 pt-1.5 pb-0.5")}>
-        <div className="flex items-center gap-1.5">
+      <div className={cn("flex min-w-0 items-end gap-1.5", horizontal ? "flex-1" : "px-1 pt-1.5 pb-0.5")}>
+        <div className="min-w-0 flex-1">
           <h3
             lang={word.nasaYuwe ? "pbb" : undefined}
             className={cn(
@@ -115,25 +114,23 @@ export function WordPreviewTile({
           >
             {title}
           </h3>
-          {!hasImage && (
-            <PreviewAudioButton src={word.audioUrl} label={title} size="sm" />
+          {subtitle && (
+            <p
+              className={cn(
+                "truncate text-muted-foreground",
+                emphasis ? "text-lg" : "text-sm"
+              )}
+            >
+              {subtitle}
+            </p>
+          )}
+          {category && !hasImage && (
+            <span className="mt-1 inline-flex max-w-full truncate rounded-full border border-secondary/30 bg-secondary-container px-1.5 py-px text-2xs font-medium text-montana">
+              {category}
+            </span>
           )}
         </div>
-        {subtitle && (
-          <p
-            className={cn(
-              "truncate text-muted-foreground",
-              emphasis ? "text-lg" : "text-sm"
-            )}
-          >
-            {subtitle}
-          </p>
-        )}
-        {category && (
-          <span className="mt-1 inline-flex max-w-full truncate rounded-full border border-secondary/30 bg-secondary-container px-1.5 py-px text-2xs font-medium text-montana">
-            {category}
-          </span>
-        )}
+        <PreviewAudioButton src={word.audioUrl} label={title} size="sm" className="shrink-0" />
       </div>
     </article>
   )
