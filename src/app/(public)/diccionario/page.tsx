@@ -219,7 +219,7 @@ function DiccionarioContent() {
           {/* Foto a pantalla completa: buscador a la derecha (arriba en
               móvil), título a la izquierda y las palabras sugeridas sueltas
               sobre la parte baja de la foto. */}
-          <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 z-20 sm:my-auto">
+          <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 z-30 sm:my-auto">
             <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-12">
               <div className="relative z-30 order-1 mx-auto w-full max-w-xl rounded-2xl border border-crema/25 bg-territorio/50 p-4 sm:p-5 backdrop-blur-md shadow-2xl lg:order-2">
                 <SearchBar variant="hero-panel" onWordSelect={handleWordSelect} autoFocus />
