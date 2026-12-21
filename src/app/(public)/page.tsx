@@ -1,5 +1,6 @@
 "use client";
 
+import { PatronBordes, FranjaChumbe } from "@/components/patron-bordes";
 import { useState, useCallback, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -53,14 +54,7 @@ function HomeContent() {
         {/* Hero — bienvenida a la plataforma */}
         <section data-hero className="relative isolate pb-12 sm:pb-16 pt-28 sm:pt-36 sm:flex sm:min-h-svh sm:flex-col sm:justify-center">
           <div className="absolute inset-0 bg-gradient-to-b from-montana-deep/60 via-montana-deep/35 to-montana-deep/10 z-10" />
-          <div
-            className="absolute inset-0 opacity-[0.08] z-0"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23173f35' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-              backgroundRepeat: "repeat",
-            }}
-            aria-hidden="true"
-          />
+          <PatronBordes />
           <Image
             src="/banner.webp"
             alt=""
@@ -136,6 +130,8 @@ function HomeContent() {
           </div>
         </section>
 
+        <FranjaChumbe />
+
         {/* Download para uso sin conexión */}
         <InstallBanner destino="/#instalar" />
         <Reveal>
@@ -157,9 +153,13 @@ function HomeContent() {
         <section aria-labelledby="que-es-titulo" className="bg-background">
           <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 sm:py-12">
             <Reveal>
-              <h2 id="que-es-titulo" className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-primary">
-                Qué es PIIYAAK
-              </h2>
+              <div className="flex items-end gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/identidad/sxita-saludando.webp" alt="Sxita saludando" width={96} height={96} className="h-20 w-20 sm:h-24 sm:w-24" loading="lazy" />
+                <h2 id="que-es-titulo" className="pb-2 font-sans text-2xl sm:text-3xl font-extrabold tracking-tight text-primary">
+                  Qué es PIIYAAK
+                </h2>
+              </div>
               <p className="mt-3 leading-relaxed text-foreground">
                 PIIYAAK es un proyecto de{" "}
                 <a href="https://grupoybc.org" target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline-offset-2 hover:underline">

@@ -26,8 +26,8 @@ export const EQUIPO: Integrante[] = [
     rolLargo:
       "Hablante de Wila (Kwẽe Zi'j). Dirige el contenido lingüístico de PIIYAAK: las fichas, las grabaciones y los talleres con la comunidad.",
     foto: "/equipo/yovany.webp",
-    posicionFoto: "center 25%",
-    redes: [],
+    posicionFoto: "center 30%",
+    redes: [{ nombre: "Instagram", url: "https://www.instagram.com/yovanybc/" }],
   },
   {
     slug: "mateo-salamanca",
@@ -38,7 +38,7 @@ export const EQUIPO: Integrante[] = [
       "Acompaña el proceso desde el componente tecnológico, los cursos y talleres, el seguimiento a la plataforma y la chirimía en las actividades de PIIYAAK.",
     foto: "/equipo/mateo.webp",
     posicionFoto: "60% 30%",
-    redes: [],
+    redes: [{ nombre: "Instagram", url: "https://www.instagram.com/yananty_/" }],
   },
   {
     slug: "uus-pena",
@@ -48,7 +48,7 @@ export const EQUIPO: Integrante[] = [
     rolLargo: "Autor de los dibujos originales de las fichas del diccionario.",
     foto: "/equipo/uus.webp",
     posicionFoto: "center 30%",
-    redes: [],
+    redes: [{ nombre: "Instagram", url: "https://www.instagram.com/neehdxi/" }],
   },
   {
     slug: "yulied-mena",
@@ -57,7 +57,7 @@ export const EQUIPO: Integrante[] = [
     rol: "Comunicaciones, fotografía y video",
     foto: "/equipo/yulied.webp",
     posicionFoto: "center 20%",
-    redes: [],
+    redes: [{ nombre: "Instagram", url: "https://www.instagram.com/coralarelis/" }],
   },
   {
     slug: "milena-garcia",
@@ -66,7 +66,7 @@ export const EQUIPO: Integrante[] = [
     rol: "Comunicaciones, fotografía y video",
     foto: "/equipo/milena.webp",
     posicionFoto: "center 20%",
-    redes: [],
+    redes: [{ nombre: "Instagram", url: "https://www.instagram.com/milegarcia20" }],
   },
 ]
 
