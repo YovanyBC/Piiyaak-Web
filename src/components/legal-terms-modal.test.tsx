@@ -27,7 +27,7 @@ describe("LegalTermsModal", () => {
     expect(screen.getByText("En resumen")).toBeDefined()
     // Terms summary bullet, user-facing copy
     expect(
-      screen.getAllByText(/proyecto de preservación y difusión de la lengua Nasa Yuwe/i).length
+      screen.getAllByText(/proyecto de Grupo YBC para preservar y fortalecer el Nasa Yuwe/i).length
     ).toBeGreaterThan(0)
   })
 

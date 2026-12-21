@@ -81,25 +81,21 @@ function HomeContent() {
           />
 
           <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 text-center z-20">
+            <p lang="pbb" className="text-sm sm:text-base font-semibold tracking-wide text-amarillo-tierra" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>
+              PIIYAAK · Kwe&apos;w yuwe piiynxi yat
+            </p>
             <h1
-              className="mt-4 text-4xl sm:text-5xl md:text-6xl font-serif font-semibold tracking-tight text-crema"
+              className="mt-3 text-4xl sm:text-5xl md:text-6xl font-serif font-semibold tracking-tight text-crema"
               style={{ textShadow: "0 2px 8px rgba(0,0,0,0.9), 0 4px 16px rgba(0,0,0,0.7), 0 8px 32px rgba(0,0,0,0.5)" }}
             >
-              Bienvenido a Piiyaak
+              Una casa para aprender Nasa Yuwe
             </h1>
-            <p
-              className="mt-3 text-lg sm:text-xl text-crema font-medium"
-              style={{ textShadow: "0 2px 6px rgba(0,0,0,0.8), 0 4px 12px rgba(0,0,0,0.6)" }}
-            >
-              Plataforma para aprender y preservar el Nasa Yuwe
-            </p>
             <p
               className="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-crema/90 leading-relaxed"
               style={{ textShadow: "0 1px 4px rgba(0,0,0,0.7), 0 2px 8px rgba(0,0,0,0.5)" }}
             >
-              Tres caminos en un solo lugar: consulta el diccionario bilingüe,
-              practica con juegos didácticos y sigue una ruta de aprendizaje paso
-              a paso.
+              Busca una palabra, escúchala en la voz de un hablante, mira cómo se
+              escribe en cada territorio y practica jugando.
             </p>
 
             {/* Los 3 módulos de la plataforma, integrados en el banner */}
@@ -156,6 +152,35 @@ function HomeContent() {
           </div>
         </section>
         <InstallSectionLazy />
+
+        {/* Qué es PIIYAAK */}
+        <section aria-labelledby="que-es-titulo" className="bg-background">
+          <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 sm:py-12">
+            <Reveal>
+              <h2 id="que-es-titulo" className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+                Qué es PIIYAAK
+              </h2>
+              <p className="mt-3 leading-relaxed text-foreground">
+                PIIYAAK es un proyecto de{" "}
+                <a href="https://grupoybc.org" target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline-offset-2 hover:underline">
+                  Grupo YBC
+                </a>{" "}
+                para preservar y fortalecer el Nasa Yuwe. Trabajamos con lo que ya existe: la palabra de los hablantes y
+                los materiales que cada territorio ha construido.
+              </p>
+              <p className="mt-3 leading-relaxed text-muted-foreground">
+                Cada palabra conserva su escritura, su territorio y su fuente. Las formas que aún no han revisado los
+                hablantes se marcan como tal, porque la lengua la validan las comunidades, en talleres donde también se
+                conversa sobre cómo escribirla.
+              </p>
+              <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+                <Link href="/equipo" className="text-primary underline-offset-2 hover:underline">Conoce al equipo</Link>
+                <Link href="/territorios" className="text-primary underline-offset-2 hover:underline">Territorios</Link>
+                <Link href="/fuentes" className="text-primary underline-offset-2 hover:underline">Fuentes</Link>
+              </p>
+            </Reveal>
+          </div>
+        </section>
 
         {/* Seguir explorando — accesos directos al índice A-Z y a juegos */}
         <section

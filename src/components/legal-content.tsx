@@ -3,24 +3,24 @@ interface LegalSection {
   body: string;
 }
 
-export const LEGAL_VERSION = "1.0";
-export const LEGAL_UPDATED_LABEL = "5 de noviembre de 2026";
-export const CONTACT_EMAIL = "contacto@piiyaak.org";
+export const LEGAL_VERSION = "1.1";
+export const LEGAL_UPDATED_LABEL = "21 de diciembre de 2026";
+export const CONTACT_EMAIL = "grupoybc@gmail.com";
 
 export const TERMS_TITLE = "Términos y Condiciones de Uso";
 
 export const TERMS_SUMMARY: string[] = [
-  "Piiyaak es un proyecto de preservación y difusión de la lengua Nasa Yuwe: diccionario, juegos y cursos.",
+  "PIIYAAK es un proyecto de Grupo YBC para preservar y fortalecer el Nasa Yuwe: diccionario por territorio, juegos y cursos.",
   "Tu cuenta es personal: usa datos veraces y mantén tu contraseña en privado.",
   "Usa la plataforma con respeto: no publiques contenidos ofensivos ni atentes contra la dignidad del pueblo Nasa.",
-  "El contenido es para fines educativos y de preservación lingüística, no para uso comercial.",
-  "Puedes eliminar tu cuenta cuando quieras escribiendo a contacto@piiyaak.org.",
+  "El contenido es para aprender y fortalecer la lengua, no para uso comercial. El conocimiento es de las comunidades Nasa.",
+  "Puedes eliminar tu cuenta cuando quieras escribiendo a grupoybc@gmail.com.",
 ];
 
 export const TERMS_SECTIONS: LegalSection[] = [
   {
-    heading: "Qué es Piiyaak",
-    body: "Piiyaak es un proyecto de preservación y difusión de la lengua Nasa Yuwe del pueblo Nasa de Colombia. Ofrece un diccionario bilingüe, juegos didácticos y una ruta de aprendizaje desde la web y la aplicación móvil. Estos Términos regulan el uso de la plataforma por parte de las personas usuarias.",
+    heading: "Qué es PIIYAAK",
+    body: "PIIYAAK (Kwe'w yuwe piiynxi yat, «la casa para aprender nuestra lengua») es un proyecto de Grupo YBC para preservar y fortalecer el Nasa Yuwe, la lengua del pueblo Nasa de Colombia. Trabaja con lo que ya existe: la palabra de los hablantes de cada territorio y los materiales que las comunidades han producido. Ofrece un diccionario por territorio, juegos y cursos desde la web y la aplicación móvil. Estos Términos regulan el uso de la plataforma.",
   },
   {
     heading: "Tu cuenta",
@@ -32,7 +32,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     heading: "Contenido educativo",
-    body: "El diccionario, los audios, las imágenes y los cursos son aportes de la comunidad y del equipo de Piiyaak. Puedes consultarlos y usarlos para aprender y para apoyar la preservación de la lengua. No está permitido el uso comercial ni la redistribución masiva sin autorización. Tus correcciones y sugerencias podrán incorporarse al contenido con el crédito correspondiente.",
+    body: "La lengua y el conocimiento que recoge PIIYAAK pertenecen al pueblo Nasa y a sus territorios. El diccionario, los audios, las imágenes y los cursos son aportes de hablantes, de la comunidad y del equipo de PIIYAAK; cada forma escrita indica su territorio y su fuente, y las que aún no han revisado los hablantes se marcan como «sin validar». Puedes consultarlos y usarlos para aprender y para apoyar la preservación de la lengua. No está permitido el uso comercial ni la redistribución masiva sin autorización. Tus correcciones y sugerencias podrán incorporarse al contenido con el crédito correspondiente.",
   },
   {
     heading: "Privacidad",
@@ -59,13 +59,13 @@ export const PRIVACY_SUMMARY: string[] = [
   "Usamos tus datos solo para gestionar tu cuenta y mejorar la plataforma.",
   "No vendemos ni compartimos tus datos con fines comerciales.",
   "Puedes conocer, corregir o eliminar tus datos cuando quieras.",
-  "Para cualquier solicitud de privacidad, escríbenos a contacto@piiyaak.org.",
+  "Para cualquier solicitud de privacidad, escríbenos a grupoybc@gmail.com.",
 ];
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "Quién cuida tus datos",
-    body: "El responsable del tratamiento de los datos personales es el equipo de Piiyaak, proyecto de preservación de la lengua Nasa Yuwe. Si tienes preguntas sobre privacidad, escríbenos y te responderemos.",
+    body: "El responsable del tratamiento de los datos personales es Grupo YBC, a través del equipo de PIIYAAK. Si tienes preguntas sobre privacidad, escríbenos y te responderemos.",
   },
   {
     heading: "Qué datos guardamos",
