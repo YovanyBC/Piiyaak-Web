@@ -65,6 +65,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" suppressHydrationWarning>
+      <head>
+        {/* Aplica el modo claro/oscuro elegido antes de pintar (sin parpadeo). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('piiyaak-tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}",
+          }}
+        />
+      </head>
       <body
         className={`${sourceSerif.variable} ${inter.variable} font-sans antialiased min-h-screen flex flex-col bg-background text-foreground`}
       >

@@ -190,7 +190,7 @@ function DiccionarioContent() {
             centrado en desktop sin saltos al escribir
             (marco de resultados fijo, cero CLS). En móvil el panel va
             primero en el DOM junto al navbar. */}
-        <section data-hero className="relative isolate overflow-hidden bg-background pb-32 sm:pb-40 pt-24 sm:pt-32 flex flex-col">
+        <section data-hero className="relative isolate overflow-hidden bg-background min-h-svh pb-6 sm:pb-8 pt-20 sm:pt-24 flex flex-col">
           <Image
             src="/banner2.webp"
             alt=""
@@ -216,47 +216,44 @@ function DiccionarioContent() {
             }}
             aria-hidden="true"
           />
-          {/* Hero limpio: título, descripción, buscador y el selector de
-              territorio como texto. Las palabras sugeridas suben y quedan
-              montadas sobre la parte baja de la foto (ver -mt abajo). */}
-          <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 z-20">
-            <div className="max-w-2xl text-center sm:text-left">
-              <h1
-                lang={terrActual?.tituloDiccionario ? "pbb" : undefined}
-                className="text-3xl sm:text-5xl font-semibold font-serif tracking-tight text-crema"
-                style={{ textShadow: "0 2px 8px rgba(0,0,0,0.9), 0 4px 16px rgba(0,0,0,0.6)" }}
-              >
-                {terrActual?.tituloDiccionario || "Diccionario Nasa Yuwe"}
-              </h1>
-              <p
-                className="mt-3 text-base sm:text-lg font-medium text-crema"
-                style={{ textShadow: "0 2px 6px rgba(0,0,0,0.8)" }}
-              >
-                {terrActual?.descripcionDiccionario ||
-                  "Busca palabras en Nasa Yuwe y español, escucha a hablantes de cada territorio y conoce de dónde viene cada registro."}
-              </p>
-              <div className="relative z-30 mt-5">
+          {/* Foto a pantalla completa: buscador a la derecha (arriba en
+              móvil), título a la izquierda y las palabras sugeridas sueltas
+              sobre la parte baja de la foto. */}
+          <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 z-20 sm:my-auto">
+            <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-12">
+              <div className="relative z-30 order-1 mx-auto w-full max-w-xl rounded-2xl border border-crema/25 bg-territorio/50 p-4 sm:p-5 backdrop-blur-md shadow-2xl lg:order-2">
                 <SearchBar variant="hero-panel" onWordSelect={handleWordSelect} autoFocus />
+                <div className="mt-2 flex items-center justify-center gap-3 text-crema">
+                  <SelectorTerritorio />
+                  {terrActual && (
+                    <a href={`/territorios/${terrActual.id}`} className="text-xs text-crema/80 underline-offset-2 hover:underline">
+                      Conocer el territorio
+                    </a>
+                  )}
+                </div>
               </div>
-              <div
-                className="mt-2 flex items-center justify-center gap-3 text-crema sm:justify-start"
-                style={{ textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}
-              >
-                <SelectorTerritorio />
-                {terrActual && (
-                  <a href={`/territorios/${terrActual.id}`} className="text-xs text-crema/80 underline-offset-2 hover:underline">
-                    Conocer el territorio
-                  </a>
-                )}
+              <div className="order-2 text-center lg:text-left lg:order-1">
+                <h1
+                  lang={terrActual?.tituloDiccionario ? "pbb" : undefined}
+                  className="text-2xl sm:text-4xl md:text-5xl font-semibold font-serif tracking-tight text-crema"
+                  style={{ textShadow: "0 2px 8px rgba(0,0,0,0.9), 0 4px 16px rgba(0,0,0,0.6)" }}
+                >
+                  {terrActual?.tituloDiccionario || "Diccionario Nasa Yuwe"}
+                </h1>
+                <p
+                  className="mt-3 text-base sm:text-xl font-medium text-crema"
+                  style={{ textShadow: "0 2px 6px rgba(0,0,0,0.8)" }}
+                >
+                  {terrActual?.descripcionDiccionario ||
+                    "Busca palabras en Nasa Yuwe y español, escucha a hablantes de cada territorio y conoce de dónde viene cada registro."}
+                </p>
               </div>
             </div>
           </div>
-        </section>
 
-        {/* Palabras sugeridas, subidas sobre la foto */}
-        <section className="relative z-20 mx-auto -mt-24 sm:-mt-32 max-w-7xl px-4 sm:px-6">
-          <div className="rounded-2xl bg-background/95 p-3 sm:p-4 shadow-xl backdrop-blur-sm">
-            <SuggestedWordsCarousel onWordSelect={handleWordSelect} />
+          {/* Palabras sugeridas, sueltas sobre la foto (sin marco) */}
+          <div className="relative z-20 mx-auto mt-8 w-full max-w-7xl px-4 sm:px-6">
+            <SuggestedWordsCarousel onWordSelect={handleWordSelect} sobreFoto />
           </div>
         </section>
 

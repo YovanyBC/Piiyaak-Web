@@ -20,11 +20,13 @@ function useMounted(): boolean {
 interface SuggestedWordsCarouselProps {
   /** Callback when the user clicks to see the full word detail */
   onWordSelect?: (wordId: string) => void
+  /** Encima de la foto del hero: encabezado en crema y sin fondo. */
+  sobreFoto?: boolean
 }
 
 // ─── Component ──────────────────────────────────────────────────────────────
 
-export function SuggestedWordsCarousel({ onWordSelect }: SuggestedWordsCarouselProps) {
+export function SuggestedWordsCarousel({ onWordSelect, sobreFoto = false }: SuggestedWordsCarouselProps) {
   const mounted = useMounted()
   const isOnline = useOnlineStatus()
   const {
@@ -208,9 +210,14 @@ export function SuggestedWordsCarousel({ onWordSelect }: SuggestedWordsCarouselP
 
   const header = (
     <div className="mb-2 flex items-center gap-2">
-      <Sparkles className="h-4 w-4 text-secondary" aria-hidden="true" />
-      <h2 className="text-sm font-semibold text-primary">Palabras sugeridas</h2>
-      <span className="hidden text-xs text-muted-foreground sm:inline">
+      <Sparkles className={`h-4 w-4 ${sobreFoto ? "text-amarillo-tierra" : "text-secondary"}`} aria-hidden="true" />
+      <h2
+        className={`text-sm font-semibold ${sobreFoto ? "text-crema" : "text-primary"}`}
+        style={sobreFoto ? { textShadow: "0 1px 4px rgba(0,0,0,0.8)" } : undefined}
+      >
+        Palabras sugeridas
+      </h2>
+      <span className={`hidden text-xs sm:inline ${sobreFoto ? "text-crema/85" : "text-muted-foreground"}`}>
         · Las más buscadas por la comunidad
       </span>
       {isFromCache && (
