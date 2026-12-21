@@ -81,6 +81,7 @@ export function AudiosManager() {
     searchBulkWords,
     assignBulkWord,
     removeBulkRow,
+    addBulkWord,
   } = useMediaWordsManager(audioConfig)
 
   return (
@@ -249,6 +250,7 @@ export function AudiosManager() {
         onSearchWords={searchBulkWords}
         onAssignWord={assignBulkWord}
         onRemoveRow={removeBulkRow}
+        onAddWord={addBulkWord}
         texts={audioBulkTexts}
         tone="primary"
       />

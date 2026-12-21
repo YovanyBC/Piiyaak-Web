@@ -107,9 +107,12 @@ export async function copiarATerritorios(db: Db, escrituraId: string, territorio
           formaBusqueda: e.formaBusqueda,
           territorioId,
           alfabeto: alfabetoDe(e.forma, territorioId),
-          fuenteId: e.fuenteId,
-          rasgos: (e.rasgos ?? undefined) as Prisma.InputJsonValue | undefined,
-          origen: e.origen,
+          // La fuente NO se copia: lo que dice una cartilla de un territorio
+          // no vale como fuente para otro. La copia queda a cargo del equipo
+          // PIIYAAK y sin validar; se copian solo la escritura y el audio.
+          fuenteId: null,
+          rasgos: { copiaDe: e.codigo, responsable: "PIIYAAK" } as Prisma.InputJsonValue,
+          origen: "PROPIO",
           estado: "SEGUN_FUENTE",
           principal: false,
         },

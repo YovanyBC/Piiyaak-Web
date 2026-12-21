@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { matchIllustrationFiles, normalizeStem } from "./bulk-match"
+import { claveExacta, matchAudioFiles, matchIllustrationFiles, normalizeStem, separarPista } from "./bulk-match"
 
 const WORDS = [
   { id: "w1", spanish: "Casa", nasaYuwe: "Yat" },
@@ -55,5 +55,36 @@ describe("matchIllustrationFiles", () => {
     expect(normalizeStem("camión.jpg")).toBe("camion")
     expect(normalizeStem("Yu'")).toBe("yu'")
     expect(normalizeStem("  ")).toBe("")
+  })
+})
+
+describe("matchAudioFiles (audios)", () => {
+  const words = [
+    { id: "luna", spanish: "Luna", nasaYuwe: "A'te" },
+    { id: "mes", spanish: "Mes", nasaYuwe: "A'te" },
+    { id: "limpio", spanish: "Limpio", nasaYuwe: "Ate" },
+    { id: "aguila", spanish: "Águila", nasaYuwe: "Uh" },
+    { id: "sembrar", spanish: "Sembrar", nasaYuwe: "Uh" },
+    { id: "comer", spanish: "Comer", nasaYuwe: "Ũ'" },
+    { id: "ec", spanish: "Prueba", nasaYuwe: "E'ç" },
+  ]
+  it("no distingue mayúsculas pero sí saltillo y tildes", () => {
+    expect(claveExacta("E'Ç")).toBe(claveExacta("e'ç"))
+    expect(claveExacta("A’te")).toBe(claveExacta("a'te"))
+    expect(claveExacta("A'te")).not.toBe(claveExacta("Ate"))
+  })
+  it("separa la pista en español", () => {
+    expect(separarPista("Uh (águila).mp3")).toEqual({ forma: "Uh", pista: "águila" })
+  })
+  it("homónimos: el mismo audio a todas, o solo a la de la pista", () => {
+    const r = matchAudioFiles(
+      [{ name: "A'te.mp3" }, { name: "ate.mp3" }, { name: "Uh (águila).mp3" }, { name: "ũ'.ogg" }, { name: "E'Ç.mp3" }],
+      words
+    )
+    expect(r[0]!.wordIds.sort()).toEqual(["luna", "mes"])
+    expect(r[1]!.wordIds).toEqual(["limpio"])
+    expect(r[2]!.wordIds).toEqual(["aguila"])
+    expect(r[3]!.wordIds).toEqual(["comer"])
+    expect(r[4]!.wordIds).toEqual(["ec"])
   })
 })

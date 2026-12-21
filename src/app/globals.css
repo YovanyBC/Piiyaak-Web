@@ -711,3 +711,10 @@
   --outline-variant: #2c4a42;
   color-scheme: dark;
 }
+
+/* Listas desplegables nativas (territorio, filtros): en modo oscuro el
+   navegador pinta el fondo oscuro, así que el texto sigue al tema. */
+select option {
+  background-color: var(--surface-container-low);
+  color: var(--foreground);
+}
