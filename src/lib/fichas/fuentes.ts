@@ -71,21 +71,43 @@ export async function fuentesPublicas(db: PrismaClient) {
     m.set(obra, (m.get(obra) ?? 0) + 1)
     obras.set(e.fuenteId, m)
   }
+  // Catálogo de obras (fuentes hijas de S02): van dentro de S02.
+  const catalogo = fuentes.filter((f) => f.tipo === "obra")
+  const contar = (id: string) => cuentas.find((c) => c.fuenteId === id)?._count._all ?? 0
   return {
     grupo: GRUPO_PIIYAAK,
-    fuentes: fuentes.map((f) => ({
-      codigo: f.codigo,
-      nombre: f.nombre,
-      corto: f.corto,
-      tipo: f.tipo,
-      autor: f.autor,
-      descripcion: f.permisos,
-      url: f.url,
-      escrituras: cuentas.find((c) => c.fuenteId === f.id)?._count._all ?? 0,
-      obras: [...(obras.get(f.id)?.entries() ?? [])]
-        .map(([obra, palabras]) => ({ obra, palabras, enlace: /^https?:\/\//.test(obra) }))
-        .sort((a, b) => b.palabras - a.palabras),
-    })),
+    fuentes: fuentes
+      .filter((f) => f.tipo !== "obra")
+      .map((f) => {
+        const hijas = f.codigo === "S02" ? catalogo : []
+        const deCatalogo = hijas.map((o) => ({
+          codigo: o.codigo,
+          obra: o.anio && !o.nombre.includes(`(${o.anio})`) ? `${o.nombre} (${o.anio})` : o.nombre,
+          autor: o.autor,
+          url: o.url,
+          palabras: contar(o.id),
+          enlace: Boolean(o.url),
+        }))
+        const sueltas = [...(obras.get(f.id)?.entries() ?? [])].map(([obra, palabras]) => ({
+          codigo: null as string | null,
+          obra,
+          autor: null as string | null,
+          url: /^https?:\/\//.test(obra) ? obra : null,
+          palabras,
+          enlace: /^https?:\/\//.test(obra),
+        }))
+        return {
+          codigo: f.codigo,
+          nombre: f.nombre,
+          corto: f.corto,
+          tipo: f.tipo,
+          autor: f.autor,
+          descripcion: f.permisos,
+          url: f.url,
+          escrituras: contar(f.id) + hijas.reduce((n, o) => n + contar(o.id), 0),
+          obras: [...deCatalogo, ...sueltas].sort((a, b) => b.palabras - a.palabras),
+        }
+      }),
   }
 }
 
