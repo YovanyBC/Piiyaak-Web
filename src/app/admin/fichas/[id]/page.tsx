@@ -1,5 +1,7 @@
 "use client"
 
+import { BotonesCaja } from "@/components/admin/botones-caja"
+
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { useParams } from "next/navigation"
@@ -145,8 +147,11 @@ export default function FichaAdminPage() {
                 <Badge variant="outline">{ESTADO[e.estado] ?? e.estado}</Badge>
               </div>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                <Input lang="pbb" aria-label="Forma" value={v.forma} disabled={e.principal}
-                  onChange={(x) => setEdit({ ...edit, [e.id]: { ...ed, forma: x.target.value } })} />
+                <span className="flex items-center gap-1">
+                  <Input lang="pbb" aria-label="Forma" value={v.forma} disabled={e.principal}
+                    onChange={(x) => setEdit({ ...edit, [e.id]: { ...ed, forma: x.target.value } })} />
+                  <BotonesCaja valor={v.forma} disabled={e.principal} onCambio={(f) => setEdit({ ...edit, [e.id]: { ...ed, forma: f } })} />
+                </span>
                 <select aria-label="Territorio" className="h-9 rounded-md border bg-background px-2 text-sm" value={v.territorioId ?? ""}
                   onChange={(x) => setEdit({ ...edit, [e.id]: { ...ed, territorioId: x.target.value } })}>
                   {d.territorios.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
@@ -257,7 +262,10 @@ export default function FichaAdminPage() {
         <section className="rounded-lg border border-dashed p-3 space-y-2">
           <p className="font-medium">Agregar cómo se escribe en otro territorio</p>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            <Input lang="pbb" placeholder="Forma" value={nueva.forma} onChange={(x) => setNueva({ ...nueva, forma: x.target.value })} />
+            <span className="flex items-center gap-1">
+              <Input lang="pbb" placeholder="Forma" value={nueva.forma} onChange={(x) => setNueva({ ...nueva, forma: x.target.value })} />
+              <BotonesCaja valor={nueva.forma} onCambio={(f) => setNueva({ ...nueva, forma: f })} />
+            </span>
             <select aria-label="Fuente nueva" className="h-9 rounded-md border bg-background px-2 text-sm" value={nueva.fuenteId}
               onChange={(x) => setNueva({ ...nueva, fuenteId: x.target.value })}>
               {d.fuentes.map((f) => <option key={f.id} value={f.id}>{f.codigo} · {f.tipo === "obra" ? (f.anio ? `${f.nombre} (${f.anio})` : f.nombre) : f.corto}</option>)}
