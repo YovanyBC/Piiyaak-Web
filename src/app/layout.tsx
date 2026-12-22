@@ -19,9 +19,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Piiyaak — Proyecto de preservación de la lengua Nasa Yuwe",
+  title: "PIIYAAK — Aprende Nasa Yuwe",
   description:
-    "Piiyaak, plataforma para preservar y compartir la lengua Nasa Yuwe del pueblo Nasa (Páez) de Colombia: diccionario bilingüe, juegos y cursos.",
+    "PIIYAAK, para aprender, preservar y fortalecer el Nasa Yuwe del pueblo Nasa de Colombia: diccionario por territorio con audios de hablantes, juegos y cursos.",
   keywords: [
     "Piiyaak",
     "Nasa Yuwe",
@@ -42,12 +42,12 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Piiyaak",
+    title: "PIIYAAK",
   },
   openGraph: {
-    title: "Piiyaak — Proyecto de preservación de la lengua Nasa Yuwe",
+    title: "PIIYAAK — Aprende Nasa Yuwe",
     description:
-      "Piiyaak, plataforma para preservar y compartir la lengua Nasa Yuwe del pueblo Nasa de Colombia: diccionario, juegos y cursos.",
+      "PIIYAAK, para aprender, preservar y fortalecer el Nasa Yuwe del pueblo Nasa de Colombia: diccionario por territorio, juegos y cursos.",
     type: "website",
   },
 };
