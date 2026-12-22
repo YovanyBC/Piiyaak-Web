@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs"
 
 export const dynamic = "force-dynamic"
 
-/** Contract: R2 apk/latest.json pointer (published by apk-release workflow). */
+/** Contract: R2 apk/publica.json (o apk/latest.json) publicado por el workflow apk-release. */
 interface ApkLatest {
   versionCode: number
   versionName: string
@@ -24,25 +24,34 @@ function formatBytes(n: number): string {
   return `${n} B`
 }
 
-async function fetchLatest(): Promise<ApkLatest | null> {
-  const base = process.env.R2_PUBLIC_BASE_URL
-  if (!base) return null
+async function leerPuntero(base: string, clave: string): Promise<ApkLatest | null> {
   try {
-    const res = await fetch(`${base.replace(/\/$/, "")}/apk/latest.json`, {
-      next: { revalidate: 300 },
-    })
+    const res = await fetch(`${base}/${clave}`, { next: { revalidate: 300 } })
     if (!res.ok) return null
     const data = (await res.json()) as Partial<ApkLatest>
-    if (
-      typeof data.apkUrl !== "string" ||
-      typeof data.versionCode !== "number"
-    ) {
-      return null
-    }
+    if (typeof data.apkUrl !== "string" || typeof data.versionCode !== "number") return null
     return data as ApkLatest
   } catch {
     return null
   }
+}
+
+/**
+ * La versión pública es la de apk/publica.json, que solo escribe la
+ * publicación del repositorio de PIIYAAK. apk/latest.json lo puede
+ * sobrescribir otro repositorio (el anterior) con una versión vieja, así que
+ * solo se usa si es más nueva o si publica.json aún no existe.
+ */
+async function fetchLatest(): Promise<ApkLatest | null> {
+  const raw = process.env.R2_PUBLIC_BASE_URL
+  if (!raw) return null
+  const base = raw.replace(/\/$/, "")
+  const [publica, latest] = await Promise.all([
+    leerPuntero(base, "apk/publica.json"),
+    leerPuntero(base, "apk/latest.json"),
+  ])
+  if (publica && latest) return latest.versionCode > publica.versionCode ? latest : publica
+  return publica ?? latest
 }
 
 export default async function DescargarPage() {
