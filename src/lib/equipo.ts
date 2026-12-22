@@ -25,7 +25,7 @@ export const EQUIPO: Integrante[] = [
     rol: "Fundador de Grupo YBC · Voz de Wila · Contenido lingüístico",
     rolLargo:
       "Hablante de Wila (Kwẽe Zi'j). Dirige el contenido lingüístico de PIIYAAK: las fichas, las grabaciones y los talleres con la comunidad.",
-    foto: "/equipo/yovany.webp",
+    foto: "/equipo/yovany-baicue.webp",
     posicionFoto: "center 30%",
     redes: [{ nombre: "Instagram", url: "https://www.instagram.com/yovanybc/" }],
   },

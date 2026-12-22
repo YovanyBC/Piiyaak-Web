@@ -7,7 +7,7 @@ import { useTerritorios } from "@/lib/territorios-cliente";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
-import { Star, List } from "lucide-react";
+import { Star, List, MapPin } from "lucide-react";
 import { InstallBanner } from "@/components/pwa/install-banner";
 import { SearchBar } from "@/components/search-bar";
 import { WordDetailCard } from "@/components/word-detail-card";
@@ -219,28 +219,44 @@ function DiccionarioContent() {
                 <SearchBar variant="hero-panel" onWordSelect={handleWordSelect} autoFocus />
                 <div className="mt-2 flex items-center justify-center gap-3 text-crema">
                   <SelectorTerritorio />
-                  {terrActual && (
-                    <a href={`/territorios/${terrActual.id}`} className="text-xs text-crema/80 underline-offset-2 hover:underline">
-                      Conocer el territorio
-                    </a>
-                  )}
                 </div>
               </div>
               <div className="order-2 text-center lg:text-left lg:order-1">
+                {/* Jerarquía: subtítulo pequeño (qué es) → título grande →
+                    descripción a tamaño de lectura, con ancho limitado. */}
+                <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-amarillo-tierra" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>
+                  {terrActual?.subtituloDiccionario || "Diccionario de la lengua del pueblo Nasa"}
+                </p>
                 <h1
                   lang={terrActual?.tituloDiccionario ? "pbb" : undefined}
-                  className="text-2xl sm:text-4xl md:text-5xl font-semibold font-serif tracking-tight text-crema"
+                  className="mt-2 text-3xl sm:text-5xl font-sans font-extrabold leading-[1.05] tracking-tight text-crema text-balance"
                   style={{ textShadow: "0 2px 8px rgba(0,0,0,0.9), 0 4px 16px rgba(0,0,0,0.6)" }}
                 >
                   {terrActual?.tituloDiccionario || "Diccionario Nasa Yuwe"}
                 </h1>
                 <p
-                  className="mt-3 text-base sm:text-xl font-medium text-crema"
+                  className="mx-auto mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-crema/90 lg:mx-0"
                   style={{ textShadow: "0 2px 6px rgba(0,0,0,0.8)" }}
                 >
                   {terrActual?.descripcionDiccionario ||
                     "Busca palabras en Nasa Yuwe y español, escucha a hablantes de cada territorio y conoce de dónde viene cada registro."}
                 </p>
+                {terrActual && (
+                  <a
+                    href={`/territorios/${terrActual.id}`}
+                    className="mt-5 inline-flex items-center gap-3 rounded-2xl border-b-4 border-amarillo-tierra bg-crema px-4 py-2 text-left text-montana shadow-lg transition-transform hover:-translate-y-0.5"
+                  >
+                    <MapPin className="h-7 w-7 text-terracota" aria-hidden="true" />
+                    <span>
+                      <span lang="pbb" className="block text-lg font-semibold leading-tight">
+                        {terrActual.lugar || terrActual.nombreNasa || terrActual.corto}
+                      </span>
+                      <span className="block text-xs text-montana/80">
+                        {terrActual.lugarSub || [terrActual.municipio, terrActual.departamento].filter(Boolean).join(", ") || terrActual.nombre}
+                      </span>
+                    </span>
+                  </a>
+                )}
               </div>
             </div>
           </div>

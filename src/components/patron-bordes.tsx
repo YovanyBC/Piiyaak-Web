@@ -31,7 +31,7 @@ export function FranjaChumbe({ className = "" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`h-3 w-full ${className}`}
+      className={`h-6 w-full ${className}`}
       style={{ backgroundImage: "url(/identidad/chumbe.webp)", backgroundRepeat: "repeat-x", backgroundSize: "auto 100%" }}
     />
   )

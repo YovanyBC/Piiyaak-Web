@@ -45,7 +45,7 @@ test.describe("Piiyaak público (Screenplay)", () => {
     const visitante = actorVisitante(page);
     await visitante.intenta(IrA.a("/"));
     expect(
-      await visitante.pregunta(EncabezadoVisible.conNombre("Una casa para aprender Nasa Yuwe"))
+      await visitante.pregunta(EncabezadoVisible.conNombre("¡Aprendamos Nasa Yuwe!"))
     ).toBe(true);
   });
 
