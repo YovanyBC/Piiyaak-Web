@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
-import { Plus, Users, Vote } from "lucide-react"
+import { Plus, Users, Vote, AudioLines } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -125,6 +125,11 @@ export default function RevisionPage() {
           <Button asChild size="sm" variant="outline">
             <Link href="/revision/talleres"><Users className="mr-1 h-4 w-4" />Talleres</Link>
           </Button>
+          {opciones?.puedoSugerir && (
+            <Button asChild size="sm" variant="outline">
+              <Link href="/revision/audios"><AudioLines className="mr-1 h-4 w-4" />Audios del territorio</Link>
+            </Button>
+          )}
           {opciones?.puedoSugerir ? (
             <Button asChild size="sm">
               <Link href="/revision/nueva"><Plus className="mr-1 h-4 w-4" />Proponer ficha nueva</Link>
