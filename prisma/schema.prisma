@@ -3,6 +3,9 @@
 
 generator client {
   provider = "prisma-client-js"
+  // Hostinger: la app actual corre con OpenSSL 1.1 y la nueva (conectada a
+  // GitHub) con OpenSSL 3. Se generan los dos motores.
+  binaryTargets = ["native", "debian-openssl-1.1.x", "debian-openssl-3.0.x"]
 }
 
 datasource db {
