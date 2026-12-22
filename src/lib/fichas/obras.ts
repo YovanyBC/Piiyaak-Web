@@ -151,6 +151,7 @@ export async function migrarReferencias(db: PrismaClient, aplicar: boolean, unir
     const ref = typeof rasgos.referencia === "string" ? rasgos.referencia : ""
     if (!ref.trim()) continue
     const p = partirReferencia(ref)
+    if (!p.obra) continue // solo página: ya está en su obra
     if (alias.has(clave(p.obra))) p.obra = alias.get(clave(p.obra))!
     const k = clave(p.obra)
     const item = plan.get(k) ?? {
@@ -175,7 +176,8 @@ export async function migrarReferencias(db: PrismaClient, aplicar: boolean, unir
       const rasgos = e.detalle ? { ...resto, referencia: e.detalle } : resto
       await db.escritura.update({
         where: { id: e.id },
-        data: { fuenteId: obraId, rasgos: (Object.keys(rasgos).length ? rasgos : undefined) as Prisma.InputJsonValue | undefined },
+        // {} (y no undefined): undefined dejaría la referencia vieja escrita.
+        data: { fuenteId: obraId, rasgos: rasgos as Prisma.InputJsonValue },
       })
     }
   }
