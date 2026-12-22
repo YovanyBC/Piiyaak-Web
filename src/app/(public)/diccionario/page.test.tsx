@@ -25,6 +25,7 @@ vi.mock("@/components/search-bar", () => ({
 vi.mock("@/components/suggested-words-carousel", () => ({
   SuggestedWordsCarousel: () => <div data-testid="suggested-words" />,
 }));
+vi.mock("@/components/explorar-temas", () => ({ ExplorarTemas: () => <div data-testid="explorar-temas" /> }));
 vi.mock("@/components/explore-section", () => ({
   ExploreSection: () => <div data-testid="explore-section" />,
 }));

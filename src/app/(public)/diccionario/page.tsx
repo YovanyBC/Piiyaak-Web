@@ -7,7 +7,8 @@ import { useTerritorios } from "@/lib/territorios-cliente";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
-import { Star, List, MapPin } from "lucide-react";
+import { Star, List, MapPin, Shapes } from "lucide-react";
+import { ExplorarTemas } from "@/components/explorar-temas";
 import { InstallBanner } from "@/components/pwa/install-banner";
 import { SearchBar } from "@/components/search-bar";
 import { WordDetailCard } from "@/components/word-detail-card";
@@ -35,7 +36,7 @@ interface FeaturedWord {
   favoriteCount?: number;
 }
 
-type TabType = "featured" | "explore";
+type TabType = "featured" | "temas" | "explore";
 
 function DiccionarioContent() {
   const { data: session } = useSession();
@@ -278,6 +279,10 @@ function DiccionarioContent() {
                   <Star className="h-4 w-4" />
                   Destacadas
                 </TabsTrigger>
+                <TabsTrigger value="temas" className="gap-2">
+                  <Shapes className="h-4 w-4" />
+                  Temas
+                </TabsTrigger>
                 <TabsTrigger value="explore" className="gap-2">
                   <List className="h-4 w-4" />
                   Explorar A-Z
@@ -322,6 +327,10 @@ function DiccionarioContent() {
                   No hay palabras destacadas por ahora.
                 </div>
               )}
+            </TabsContent>
+
+            <TabsContent value="temas">
+              <ExplorarTemas onWordSelect={handleWordClick} />
             </TabsContent>
 
             <TabsContent value="explore">
