@@ -1,5 +1,7 @@
 "use client"
 
+import { BotonesCaja } from "@/components/admin/botones-caja"
+
 import {
   Pencil,
   Eye,
@@ -126,14 +128,17 @@ export function EditWordModal({
 
           <div className="space-y-2">
             <Label htmlFor="edit-nasaYuwe" className="text-xs">Nasa Yuwe <span className="text-destructive">*</span></Label>
-            <Input
-              id="edit-nasaYuwe"
-              placeholder="palabra en nasa yuwe"
-              value={form.nasaYuwe}
-              onChange={(e) => handleChange("nasaYuwe", e.target.value)}
-              aria-invalid={!!fieldErrors.nasaYuwe}
-              className={fieldErrors.nasaYuwe ? "border-destructive" : ""}
-            />
+            <div className="flex items-center gap-1">
+              <Input
+                id="edit-nasaYuwe"
+                placeholder="palabra en nasa yuwe"
+                value={form.nasaYuwe}
+                onChange={(e) => handleChange("nasaYuwe", e.target.value)}
+                aria-invalid={!!fieldErrors.nasaYuwe}
+                className={fieldErrors.nasaYuwe ? "border-destructive" : ""}
+              />
+              <BotonesCaja valor={form.nasaYuwe} onCambio={(v) => handleChange("nasaYuwe", v)} />
+            </div>
             {fieldErrors.nasaYuwe && <p className="text-xs text-destructive">{fieldErrors.nasaYuwe}</p>}
           </div>
           </div>
