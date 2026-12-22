@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { useSession } from "next-auth/react"
 import {
@@ -102,17 +101,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <Sidebar>
         <SidebarHeader className="px-3 py-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary-container">
-              <Image
-                src="/logoPiiyaakblanco.png"
-                alt="Logo Piiyaak"
-                width={24}
-                height={24}
-                className="size-6 rounded-md object-contain"
-              />
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-montana-deep">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/marca/simbolo-neg.svg" alt="PIIYAAK" width={28} height={22} className="h-[22px] w-7" />
             </div>
             <div className="flex min-w-0 flex-col leading-tight group-data-[collapsible=icon]:hidden">
-              <span className="font-serif text-[15px] font-semibold tracking-tight text-primary leading-none truncate">Piiyaak</span>
+              <span className="font-sans text-[15px] font-extrabold tracking-wide text-primary leading-none truncate">PIIYAAK</span>
               <span className="text-2xs uppercase tracking-[0.1em] text-muted-foreground leading-none truncate">Panel admin</span>
             </div>
           </div>
