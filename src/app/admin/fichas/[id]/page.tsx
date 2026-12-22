@@ -29,7 +29,7 @@ type Detalle = {
   audioPrincipal: string | null
   escrituras: Escritura[]
   territorios: { id: string; nombre: string }[]
-  fuentes: { id: string; codigo: string; corto: string }[]
+  fuentes: { id: string; codigo: string; corto: string; nombre?: string; tipo?: string | null; anio?: number | null }[]
   temasFicha: string[]
   temas: { id: string; nombre: string }[]
 }
@@ -154,9 +154,9 @@ export default function FichaAdminPage() {
                 <select aria-label="Fuente" className="h-9 rounded-md border bg-background px-2 text-sm" value={v.fuenteId ?? ""}
                   onChange={(x) => setEdit({ ...edit, [e.id]: { ...ed, fuenteId: x.target.value } })}>
                   <option value="">Sin fuente</option>
-                  {d.fuentes.map((f) => <option key={f.id} value={f.id}>{f.codigo} · {f.corto}</option>)}
+                  {d.fuentes.map((f) => <option key={f.id} value={f.id}>{f.codigo} · {f.tipo === "obra" ? (f.anio ? `${f.nombre} (${f.anio})` : f.nombre) : f.corto}</option>)}
                 </select>
-                <Input aria-label="Referencia" placeholder="Cartilla, libro (pág.) o enlace" value={v.referencia ?? ""}
+                <Input aria-label="Referencia" placeholder="Página o enlace exacto (p. ej. p. 45)" value={v.referencia ?? ""}
                   onChange={(x) => setEdit({ ...edit, [e.id]: { ...ed, referencia: x.target.value } })} />
               </div>
               {e.principal && <p className="text-xs text-muted-foreground">La forma principal se cambia en Palabras → Editar.</p>}
@@ -181,7 +181,7 @@ export default function FichaAdminPage() {
                     excluir={d.escrituras.filter((x) => x.forma === e.forma && x.estado !== "RETIRADO").map((x) => x.territorioId)}
                     onChange={(ids) => setCopiar({ ...copiar, [e.id]: ids })}
                   />
-                  <p className="text-xs text-muted-foreground">Se copian la fuente, la referencia y los audios: no hay que grabarla otra vez.</p>
+                  <p className="text-xs text-muted-foreground">Se copian la escritura y los audios, no la fuente: la copia queda como «PIIYAAK (sin validar)» en esos territorios.</p>
                   <Button size="sm" variant="outline" disabled={!(copiar[e.id]?.length)}
                     onClick={() => accion(e.id, { copiarA: copiar[e.id] }, `«${e.forma}» copiada a ${copiar[e.id]?.length} territorio(s).`).then(() => setCopiar({ ...copiar, [e.id]: [] }))}>
                     Copiar
@@ -260,9 +260,9 @@ export default function FichaAdminPage() {
             <Input lang="pbb" placeholder="Forma" value={nueva.forma} onChange={(x) => setNueva({ ...nueva, forma: x.target.value })} />
             <select aria-label="Fuente nueva" className="h-9 rounded-md border bg-background px-2 text-sm" value={nueva.fuenteId}
               onChange={(x) => setNueva({ ...nueva, fuenteId: x.target.value })}>
-              {d.fuentes.map((f) => <option key={f.id} value={f.id}>{f.codigo} · {f.corto}</option>)}
+              {d.fuentes.map((f) => <option key={f.id} value={f.id}>{f.codigo} · {f.tipo === "obra" ? (f.anio ? `${f.nombre} (${f.anio})` : f.nombre) : f.corto}</option>)}
             </select>
-            <Input placeholder="Cartilla, libro (pág.) o enlace" value={nueva.referencia} onChange={(x) => setNueva({ ...nueva, referencia: x.target.value })} />
+            <Input placeholder="Página o enlace exacto (p. ej. p. 45)" value={nueva.referencia} onChange={(x) => setNueva({ ...nueva, referencia: x.target.value })} />
           </div>
           <p className="text-xs text-muted-foreground">Marca todos los territorios que la escriben así (se guarda una sola vez por territorio):</p>
           <CasillasTerritorios territorios={d.territorios} marcados={nueva.territorioIds} onChange={(ids) => setNueva({ ...nueva, territorioIds: ids })} />

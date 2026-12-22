@@ -41,6 +41,17 @@ export type FichaPublica = {
 
 type FuenteFila = { codigo: string; corto: string; nombre: string; permisos: string | null } | null | undefined
 
+/** Obra del catálogo + detalle (página): «Diccionario… (2005), p. 45». */
+function referenciaCompleta(
+  f: { tipo: string | null; nombre: string; anio: number | null; url: string | null } | null,
+  detalle: string | null
+): string | null {
+  if (!f || f.tipo !== "obra") return detalle
+  if (detalle && /^https?:\/\//.test(detalle)) return detalle
+  const cita = f.anio && !f.nombre.includes(`(${f.anio})`) ? `${f.nombre} (${f.anio})` : f.nombre
+  return detalle ? `${cita}, ${detalle}` : cita
+}
+
 function sello(estado: string, fuente: FuenteFila, origen?: string | null): Sello {
   // Forma copiada a otro territorio por el equipo (sin fuente propia).
   if (estado !== "VALIDADO" && !fuente && origen === "PROPIO")
@@ -66,7 +77,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
         where: { eliminadoEn: null },
         include: {
           territorio: { select: { nombre: true, corto: true } },
-          fuente: { select: { codigo: true, corto: true, nombre: true, permisos: true } },
+          fuente: { select: { codigo: true, corto: true, nombre: true, permisos: true, tipo: true, anio: true, url: true } },
           audios: { where: { eliminadoEn: null, estado: { in: ["VALIDADO", "SEGUN_FUENTE"] } }, orderBy: { creadoEn: "asc" } },
         },
       },
@@ -96,7 +107,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
       territorio: e.territorio?.nombre ?? null,
       territorioId: e.territorioId,
       territorioCorto: e.territorio?.corto ?? null,
-      referencia: (e.rasgos as { referencia?: string } | null)?.referencia ?? null,
+      referencia: referenciaCompleta(e.fuente, (e.rasgos as { referencia?: string } | null)?.referencia ?? null),
       // Si esta forma no tiene grabación propia pero otra escritura con la
       // MISMA forma sí la tiene, se comparte (no hay que grabarla otra vez).
       audios: (e.audios.length ? e.audios : (escrituras.find((x) => x.forma === e.forma && x.audios.length)?.audios ?? []))

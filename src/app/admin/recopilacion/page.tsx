@@ -17,7 +17,7 @@ type Linea = {
   fichaId?: string
   candidatas: Candidata[]
 }
-type Fuente = { id: string; codigo: string; corto: string }
+type Fuente = { id: string; codigo: string; corto: string; nombre?: string; tipo?: string | null; anio?: number | null }
 
 const ESTADO: Record<string, string> = {
   NUEVA: "Se agrega",
@@ -83,7 +83,7 @@ export default function RecopilacionPage() {
           </select>
           <select aria-label="Fuente" className="h-9 rounded-md border bg-background px-2 text-sm" value={fuenteId}
             onChange={(e) => setFuenteId(e.target.value)}>
-            {fuentes.map((f) => <option key={f.id} value={f.id}>{f.codigo} · {f.corto}</option>)}
+            {fuentes.map((f) => <option key={f.id} value={f.id}>{f.codigo} · {f.tipo === "obra" ? (f.anio ? `${f.nombre} (${f.anio})` : f.nombre) : f.corto}</option>)}
           </select>
         </div>
         <Textarea

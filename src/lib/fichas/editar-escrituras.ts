@@ -34,7 +34,7 @@ export async function detalleFichaAdmin(db: Db, fichaId: string) {
   const [assets, territorios, fuentes, word, temas] = await Promise.all([
     assetIds.length ? db.mediaAsset.findMany({ where: { id: { in: assetIds } }, select: { id: true, objectKey: true } }) : [],
     db.territorio.findMany({ orderBy: { nombre: "asc" }, select: { id: true, nombre: true } }),
-    db.fuente.findMany({ orderBy: { codigo: "asc" }, select: { id: true, codigo: true, corto: true } }),
+    db.fuente.findMany({ orderBy: { codigo: "asc" }, select: { id: true, codigo: true, corto: true, nombre: true, tipo: true, anio: true } }),
     db.dictionaryWord.findUnique({ where: { id: fichaId }, select: { spanish: true, nasaYuwe: true, audioUrl: true } }),
     db.tema.findMany({ select: { id: true, nombre: true, padreId: true }, orderBy: { nombre: "asc" } }),
   ])

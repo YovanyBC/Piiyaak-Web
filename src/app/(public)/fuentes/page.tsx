@@ -13,7 +13,7 @@ type Fuente = {
   descripcion: string | null
   url: string | null
   escrituras: number
-  obras?: { obra: string; palabras: number; enlace: boolean }[]
+  obras?: { codigo: string | null; obra: string; autor: string | null; url: string | null; palabras: number; enlace: boolean }[]
 }
 
 /**
@@ -81,12 +81,13 @@ export default function FuentesPage() {
                   <p className="text-sm font-medium">Cartillas, libros y sitios consultados</p>
                   <ul className="list-disc pl-5 text-sm">
                     {f.obras.map((o) => (
-                      <li key={o.obra}>
-                        {o.enlace ? (
-                          <a className="underline break-all" href={o.obra} target="_blank" rel="noopener noreferrer">{o.obra}</a>
+                      <li key={o.codigo ?? o.obra} id={o.codigo ?? undefined} className="scroll-mt-24">
+                        {o.url ? (
+                          <a className="underline break-all" href={o.url} target="_blank" rel="noopener noreferrer">{o.obra}</a>
                         ) : (
                           o.obra
-                        )}{" "}
+                        )}
+                        {o.autor ? <span className="text-muted-foreground"> · {o.autor}</span> : null}{" "}
                         <span className="text-muted-foreground">({o.palabras})</span>
                       </li>
                     ))}
