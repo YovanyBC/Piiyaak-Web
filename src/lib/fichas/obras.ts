@@ -102,7 +102,7 @@ export async function editarObra(db: PrismaClient, id: string, d: DatosObra) {
 
 // ── Paso de las referencias de texto libre al catálogo ──────────────────
 
-const RE_PAGINA = /[,;]?\s*((?:p[áa]g(?:ina)?s?\.?|pp?\.)\s*[\d\s,–-]+)$/i
+const RE_PAGINA = /[,;.]?\s*((?:p[áa]g(?:ina)?s?\.?|pp?\.)\s*\d[\d\s,–-]*)\.?\s*$/i
 
 /** «Diccionario Nasa Yuwe Castellano (2005), p. 45» → obra, año y página. */
 export function partirReferencia(ref: string): { obra: string; anio: number | null; detalle: string | null } {
@@ -116,8 +116,8 @@ export function partirReferencia(ref: string): { obra: string; anio: number | nu
   }
   const m = limpio.match(RE_PAGINA)
   const sinPagina = m ? limpio.slice(0, m.index).trim() : limpio
-  const anio = Number(sinPagina.match(/\((\d{4})\)\s*$/)?.[1]) || null
-  const obra = sinPagina.replace(/\s*\(\d{4}\)\s*$/, "").trim()
+  const anio = Number(sinPagina.match(/(?:\((\d{4})\)|,\s*(\d{4}))\s*$/)?.slice(1).find(Boolean)) || null
+  const obra = sinPagina.replace(/\s*(?:\(\d{4}\)|,\s*\d{4})\s*$/, "").trim()
   return { obra, anio, detalle: m ? m[1]!.trim() : null }
 }
 
@@ -132,9 +132,13 @@ const clave = (s: string) =>
 /**
  * Agrupa las escrituras de S02 con referencia escrita a mano en obras del
  * catálogo. Con aplicar=false solo devuelve el plan (qué obras se crearían y
- * cuántas palabras pasan a cada una).
+ * cuántas palabras pasan a cada una). El año de la obra es el primero que
+ * aparezca; se puede corregir después en el catálogo.
  */
-export async function migrarReferencias(db: PrismaClient, aplicar: boolean) {
+export async function migrarReferencias(db: PrismaClient, aplicar: boolean, unir: Record<string, string> = {}) {
+  // «unir»: nombres escritos de otra manera que son la misma obra
+  // ({ "Ptüuse'nxi ya'ja": "Pthüuse'nxi ya'ja" }).
+  const alias = new Map(Object.entries(unir).map(([de, a]) => [clave(de), a]))
   const escrituras = await db.escritura.findMany({
     where: { eliminadoEn: null, fuenteId: S02.id },
     select: { id: true, rasgos: true },
@@ -147,6 +151,7 @@ export async function migrarReferencias(db: PrismaClient, aplicar: boolean) {
     const ref = typeof rasgos.referencia === "string" ? rasgos.referencia : ""
     if (!ref.trim()) continue
     const p = partirReferencia(ref)
+    if (alias.has(clave(p.obra))) p.obra = alias.get(clave(p.obra))!
     const k = clave(p.obra)
     const item = plan.get(k) ?? {
       obra: p.obra,

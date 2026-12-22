@@ -10,6 +10,10 @@ import { migrarReferencias } from "@/lib/fichas/obras"
 export async function POST(req: Request) {
   const { error } = await requireRole("admin")
   if (error) return error
-  const b = (await req.json().catch(() => ({}))) as { aplicar?: boolean }
-  return NextResponse.json(await migrarReferencias(db, b.aplicar === true))
+  const b = (await req.json().catch(() => ({}))) as { aplicar?: boolean; unir?: unknown }
+  const unir =
+    b.unir && typeof b.unir === "object"
+      ? Object.fromEntries(Object.entries(b.unir as Record<string, unknown>).filter(([, v]) => typeof v === "string")) as Record<string, string>
+      : {}
+  return NextResponse.json(await migrarReferencias(db, b.aplicar === true, unir))
 }
