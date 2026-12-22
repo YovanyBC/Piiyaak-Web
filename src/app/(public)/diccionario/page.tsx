@@ -35,7 +35,7 @@ interface FeaturedWord {
   favoriteCount?: number;
 }
 
-type TabType = "featured" | "explore";
+type TabType = "featured" | "temas" | "explore";
 
 function DiccionarioContent() {
   const { data: session } = useSession();
@@ -278,6 +278,10 @@ function DiccionarioContent() {
                   <Star className="h-4 w-4" />
                   Destacadas
                 </TabsTrigger>
+                <TabsTrigger value="temas" className="gap-2">
+                  <Shapes className="h-4 w-4" />
+                  Temas
+                </TabsTrigger>
                 <TabsTrigger value="explore" className="gap-2">
                   <List className="h-4 w-4" />
                   Explorar A-Z
@@ -322,6 +326,10 @@ function DiccionarioContent() {
                   No hay palabras destacadas por ahora.
                 </div>
               )}
+            </TabsContent>
+
+            <TabsContent value="temas">
+              <ExplorarTemas onWordSelect={handleWordClick} />
             </TabsContent>
 
             <TabsContent value="explore">
