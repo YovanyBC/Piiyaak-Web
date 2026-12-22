@@ -99,7 +99,20 @@ export function useLocalDB(): UseLocalDBReturn {
       }
       const words = await getAllLocalWords()
       const plan = planMediaDownloads(words)
-      const urls = [...plan.audios, ...plan.illustrations]
+      // Audios primero, siempre. Las ilustraciones solo si el dispositivo tiene
+      // espacio de sobra (cuota libre > lo estimado + 100 MB de margen); si no,
+      // se ven con conexión y no llenan el almacenamiento.
+      let ilustraciones = plan.illustrations
+      try {
+        const est = await navigator.storage?.estimate?.()
+        if (est?.quota) {
+          const libre = est.quota - (est.usage ?? 0)
+          if (libre < plan.estimatedBytes + 100 * 1024 * 1024) ilustraciones = []
+        }
+      } catch {
+        // sin estimate: se intenta con el presupuesto normal
+      }
+      const urls = [...plan.audios, ...ilustraciones]
       if (urls.length === 0) {
         setDownloadProgress(100)
         return { downloaded: 0, failed: 0, skippedBudget: 0, skippedMetered: false as const }
