@@ -20,6 +20,7 @@ type Escritura = {
   territorioId: string | null
   fuenteId: string | null
   referencia: string | null
+  aportante?: string | null
   estado: string
   principal: boolean
   audios: Audio[]
@@ -83,7 +84,7 @@ export default function FichaAdminPage() {
   const [d, setD] = useState<Detalle | null>(null)
   const [error, setError] = useState("")
   const [aviso, setAviso] = useState("")
-  const [nueva, setNueva] = useState({ forma: "", territorioIds: [] as string[], fuenteId: "fuente-s02", referencia: "" })
+  const [nueva, setNueva] = useState({ forma: "", territorioIds: [] as string[], fuenteId: "fuente-s02", referencia: "", aportante: "" })
   const [copiar, setCopiar] = useState<Record<string, string[]>>({})
   const [temasSel, setTemasSel] = useState<string[] | null>(null)
   const [edit, setEdit] = useState<Record<string, Partial<Escritura>>>({})
@@ -115,7 +116,7 @@ export default function FichaAdminPage() {
     setError("")
     try {
       await pedir(`/api/admin/fichas/${id}/escrituras`, { method: "POST", body: JSON.stringify(nueva) })
-      setNueva({ ...nueva, forma: "", referencia: "", territorioIds: [] })
+      setNueva({ ...nueva, forma: "", referencia: "", aportante: "", territorioIds: [] })
       setAviso("Forma agregada (sin validar).")
       await cargar()
     } catch (e) {
@@ -158,16 +159,18 @@ export default function FichaAdminPage() {
                 </select>
                 <select aria-label="Fuente" className="h-9 rounded-md border bg-background px-2 text-sm" value={v.fuenteId ?? ""}
                   onChange={(x) => setEdit({ ...edit, [e.id]: { ...ed, fuenteId: x.target.value } })}>
-                  <option value="">Sin fuente</option>
+                  <option value="">Sin fuente · responsable PIIYAAK</option>
                   {d.fuentes.map((f) => <option key={f.id} value={f.id}>{f.codigo} · {f.tipo === "obra" ? (f.anio ? `${f.nombre} (${f.anio})` : f.nombre) : f.corto}</option>)}
                 </select>
                 <Input aria-label="Referencia" placeholder="Página o enlace exacto (p. ej. p. 45)" value={v.referencia ?? ""}
                   onChange={(x) => setEdit({ ...edit, [e.id]: { ...ed, referencia: x.target.value } })} />
+                <Input aria-label="Aportó" placeholder="Quién aportó la forma (opcional)" value={v.aportante ?? ""}
+                  onChange={(x) => setEdit({ ...edit, [e.id]: { ...ed, aportante: x.target.value } })} />
               </div>
               {e.principal && <p className="text-xs text-muted-foreground">La forma principal se cambia en Palabras → Editar.</p>}
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" disabled={Object.keys(ed).length === 0}
-                  onClick={() => accion(e.id, { ...(e.principal ? {} : { forma: v.forma }), territorioId: v.territorioId, fuenteId: v.fuenteId ?? "", referencia: v.referencia ?? "" }, "Cambios guardados.")}>
+                  onClick={() => accion(e.id, { ...(e.principal ? {} : { forma: v.forma }), territorioId: v.territorioId, fuenteId: v.fuenteId ?? "", referencia: v.referencia ?? "", aportante: v.aportante ?? "" }, "Cambios guardados.")}>
                   Guardar
                 </Button>
                 {!e.principal && (
@@ -268,9 +271,11 @@ export default function FichaAdminPage() {
             </span>
             <select aria-label="Fuente nueva" className="h-9 rounded-md border bg-background px-2 text-sm" value={nueva.fuenteId}
               onChange={(x) => setNueva({ ...nueva, fuenteId: x.target.value })}>
+              <option value="">Sin fuente · responsable PIIYAAK</option>
               {d.fuentes.map((f) => <option key={f.id} value={f.id}>{f.codigo} · {f.tipo === "obra" ? (f.anio ? `${f.nombre} (${f.anio})` : f.nombre) : f.corto}</option>)}
             </select>
             <Input placeholder="Página o enlace exacto (p. ej. p. 45)" value={nueva.referencia} onChange={(x) => setNueva({ ...nueva, referencia: x.target.value })} />
+            <Input placeholder="Quién aportó la forma (opcional)" value={nueva.aportante} onChange={(x) => setNueva({ ...nueva, aportante: x.target.value })} />
           </div>
           <p className="text-xs text-muted-foreground">Marca todos los territorios que la escriben así (se guarda una sola vez por territorio):</p>
           <CasillasTerritorios territorios={d.territorios} marcados={nueva.territorioIds} onChange={(ids) => setNueva({ ...nueva, territorioIds: ids })} />

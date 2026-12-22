@@ -51,6 +51,7 @@ export async function detalleFichaAdmin(db: Db, fichaId: string) {
       territorioId: e.territorioId,
       fuenteId: e.fuenteId,
       referencia: (e.rasgos as { referencia?: string } | null)?.referencia ?? null,
+      aportante: (e.rasgos as { aportante?: string } | null)?.aportante ?? null,
       estado: e.estado,
       principal: e.principal,
       audios: e.audios.map((a) => ({ id: a.id, url: url.get(a.mediaAssetId) ?? null, nota: a.nota, estado: a.estado })),
@@ -146,6 +147,8 @@ export async function agregarEscritura(db: Db, fichaId: string, input: unknown, 
   const territorioId = territorioIds[0] ?? ""
   const fuenteId = limpio(i.fuenteId, 64) || null
   const referencia = limpio(i.referencia) || null
+  // Persona que aportó la forma (p. ej. un hablante del territorio).
+  const aportante = limpio(i.aportante, 120) || null
   if (!forma || !territorioId) throw new ErrorSugerencia("Faltan la forma o el territorio")
   if (!(await db.ficha.findUnique({ where: { id: fichaId }, select: { id: true } }))) throw new ErrorSugerencia("La ficha no existe", 404)
   return db.$transaction(async (tx) => {
@@ -158,7 +161,7 @@ export async function agregarEscritura(db: Db, fichaId: string, input: unknown, 
         territorioId,
         alfabeto: alfabetoDe(forma, territorioId),
         fuenteId,
-        rasgos: referencia ? ({ referencia } as Prisma.InputJsonValue) : undefined,
+        rasgos: referencia || aportante ? ({ ...(referencia ? { referencia } : {}), ...(aportante ? { aportante } : {}) } as Prisma.InputJsonValue) : undefined,
         origen: fuenteId ? "FUENTE" : "PROPIO",
         estado: "SEGUN_FUENTE",
         principal: false,
@@ -236,6 +239,11 @@ export async function editarEscritura(db: Db, escrituraId: string, input: unknow
     if (r) rasgos.referencia = r
     else delete rasgos.referencia
   }
+  if ("aportante" in i) {
+    const a = limpio(i.aportante, 120)
+    if (a) rasgos.aportante = a
+    else delete rasgos.aportante
+  }
   await db.$transaction(async (tx) => {
     await tx.escritura.update({
       where: { id: e.id },
@@ -245,6 +253,8 @@ export async function editarEscritura(db: Db, escrituraId: string, input: unknow
         territorioId,
         alfabeto: alfabetoDe(forma, territorioId),
         fuenteId,
+        // Sin fuente, la forma queda a cargo de PIIYAAK.
+        ...(fuenteId !== e.fuenteId ? { origen: fuenteId ? ("FUENTE" as const) : ("PROPIO" as const) } : {}),
         rasgos: rasgos as Prisma.InputJsonValue,
         ...(forma !== e.forma && e.estado === "VALIDADO" ? { estado: "SEGUN_FUENTE" as const } : {}),
       },

@@ -52,6 +52,12 @@ function referenciaCompleta(
   return detalle ? `${cita}, ${detalle}` : cita
 }
 
+/** Agrega «Aportó: …» a la explicación del sello. */
+function conAportante(s: Sello, aportante: string | null): Sello {
+  if (!aportante) return s
+  return { ...s, detalle: [s.detalle, `Aportó: ${aportante}.`].filter(Boolean).join(" ") }
+}
+
 function sello(estado: string, fuente: FuenteFila, origen?: string | null): Sello {
   // Forma copiada a otro territorio por el equipo (sin fuente propia).
   if (estado !== "VALIDADO" && !fuente && origen === "PROPIO")
@@ -115,7 +121,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
         .filter((a) => a.url),
       alfabeto: e.alfabeto,
       principal: e.principal,
-      sello: sello(e.estado, e.fuente, e.origen),
+      sello: conAportante(sello(e.estado, e.fuente, e.origen), (e.rasgos as { aportante?: string } | null)?.aportante ?? null),
     })),
     temas: f.temas
       .map((t) => (t.tema.padre ? `${t.tema.padre.nombre} › ${t.tema.nombre}` : t.tema.nombre))
