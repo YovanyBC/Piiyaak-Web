@@ -185,6 +185,24 @@ async function putWithBudget(cacheName, req, res, budget) {
     ledger.set(url, size)
   } catch (err) {
     if (!isQuotaError(err)) return
+    // Los audios tienen prioridad: si falta espacio para un audio, primero se
+    // sueltan ilustraciones (que pesan mucho más) y solo después audios viejos.
+    if (cacheName === AUDIO_CACHE) {
+      try {
+        const imgs = await caches.open(IMAGE_CACHE)
+        const ik = await imgs.keys()
+        const imgLedger = ledgerFor(IMAGE_CACHE)
+        for (const k of ik.slice(0, Math.max(1, Math.ceil(ik.length / 2)))) {
+          imgLedger.delete(k.url)
+          await imgs.delete(k)
+        }
+        await cache.put(req, res)
+        ledger.set(url, size)
+        return
+      } catch {
+        // seguir con el recorte de audios
+      }
+    }
     try {
       const keys = await cache.keys()
       const drop = Math.ceil(keys.length / 2)

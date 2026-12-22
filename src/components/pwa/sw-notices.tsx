@@ -102,7 +102,9 @@ export function SWNotices() {
         >
           <HardDrive className="h-5 w-5 shrink-0 text-tertiary" aria-hidden="true" />
           <p className="min-w-0 flex-1 text-sm font-medium text-tertiary">
-            Almacenamiento lleno: se liberó espacio en {quotaCache}.
+            {quotaCache.includes("image")
+              ? "Poco espacio en el dispositivo: se guardaron primero los audios y algunas ilustraciones quedan para ver con conexión."
+              : "Poco espacio en el dispositivo: se liberó espacio para guardar los audios."}
           </p>
           <Button
             size="sm"
