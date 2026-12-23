@@ -26,7 +26,7 @@ export default async function RelatoPage({ params }: { params: Promise<{ id: str
   if (!r) notFound()
   // Palabras clave que ya tienen ficha en el diccionario.
   const palabras = await palabrasPublicadas().catch(() => [])
-  const porForma = new Map(palabras.map((w) => [claveForma(w.nasaYuwe), w.id]))
+  const porForma = new Map<string, string>(palabras.map((w): [string, string] => [claveForma(w.nasaYuwe), w.id]))
   return (
     <main id="contenido" className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">
       <Breadcrumbs items={[{ label: "Relatos", href: "/relatos" }, { label: r.titulo }]} />
