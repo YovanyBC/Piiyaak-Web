@@ -7,7 +7,7 @@ export const revalidate = 3600
 
 /** /sitemap.xml para Google Search Console: páginas, territorios, equipo y cada palabra publicada. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const fijas = ["", "/diccionario", "/juegos", "/cursos", "/territorios", "/fuentes", "/equipo", "/creditos", "/apoya", "/descargar", "/terminos", "/privacidad"].map(
+  const fijas = ["", "/diccionario", "/juegos", "/cursos", "/sonidos", "/relatos", "/relatos/tupa-mama", "/territorios", "/fuentes", "/equipo", "/creditos", "/apoya", "/descargar", "/terminos", "/privacidad"].map(
     (p) => ({ url: `${BASE}${p}`, changeFrequency: "weekly" as const, priority: p === "" || p === "/diccionario" ? 1 : 0.6 })
   )
   const equipo = EQUIPO.map((p) => ({ url: `${BASE}/equipo/${p.slug}`, priority: 0.4 }))
