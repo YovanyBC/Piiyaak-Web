@@ -4,7 +4,7 @@ interface LegalSection {
 }
 
 export const LEGAL_VERSION = "1.1";
-export const LEGAL_UPDATED_LABEL = "21 de diciembre de 2026";
+export const LEGAL_UPDATED_LABEL = "23 de diciembre de 2026";
 export const CONTACT_EMAIL = "grupoybc@gmail.com";
 
 export const TERMS_TITLE = "Términos y Condiciones de Uso";
@@ -90,6 +90,10 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "Cookies",
     body: "Usamos las cookies estrictamente necesarias para mantener tu sesión iniciada. No usamos cookies de seguimiento publicitario. Si las desactivas en tu navegador, algunas funciones dejarán de funcionar.",
+  },
+  {
+    heading: "Estadísticas de visitas",
+    body: "Para saber cuántas personas usan PIIYAAK y qué páginas consultan, usamos Cloudflare Web Analytics. No usa cookies, no te identifica y no sigue tu navegación en otros sitios: solo cuenta visitas de forma agregada (página, país y tipo de dispositivo).",
   },
   {
     heading: "Cambios y contacto",
