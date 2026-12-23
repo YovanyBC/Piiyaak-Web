@@ -29,8 +29,8 @@ describe("nextauth jwt inactivity timeout (B1.6)", () => {
     vi.useFakeTimers()
   })
 
-  it("expone los limites por rol (admin 30 min, resto 30 dias)", () => {
-    expect(ADMIN_INACTIVITY_LIMIT_S).toBe(30 * 60)
+  it("expone los limites por rol (admin 3 h, resto 30 dias)", () => {
+    expect(ADMIN_INACTIVITY_LIMIT_S).toBe(3 * 3600)
     expect(USER_INACTIVITY_LIMIT_S).toBe(30 * 24 * 3600)
   })
 
@@ -56,10 +56,10 @@ describe("nextauth jwt inactivity timeout (B1.6)", () => {
     expect(out.id).toBe("u1")
   })
 
-  it("destruye la sesion admin tras 30 min de inactividad", async () => {
+  it("destruye la sesion admin tras 3 h de inactividad", async () => {
     vi.setSystemTime(new Date("2026-09-11T10:00:00Z"))
     const base = Math.floor(Date.now() / 1000)
-    vi.setSystemTime(new Date("2026-09-11T10:31:00Z"))
+    vi.setSystemTime(new Date("2026-09-11T13:01:00Z"))
     const out = await jwt({ token: tokenWith(base), user: undefined } as never)
     expect(out).toBeNull()
   })

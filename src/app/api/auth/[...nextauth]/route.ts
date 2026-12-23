@@ -30,8 +30,8 @@ if (process.env.NODE_ENV === "production" && !hasGoogle) {
 }
 
 /** Inactividad máxima por rol y frecuencia de re-sellado (5 min).
- *  Admin 30 min (CA-29: panel sensible); resto 30 días (UX web/móvil). */
-export const ADMIN_INACTIVITY_LIMIT_S = 30 * 60;
+ *  Admin 3 h (panel sensible; antes 30 min, se cerraba a mitad de jornadas de carga); resto 30 días (UX web/móvil). */
+export const ADMIN_INACTIVITY_LIMIT_S = 3 * 3600;
 export const USER_INACTIVITY_LIMIT_S = 30 * 24 * 3600;
 export const ACTIVITY_WRITE_THROTTLE_S = 5 * 60;
 
