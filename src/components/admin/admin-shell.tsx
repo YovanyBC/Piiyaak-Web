@@ -67,6 +67,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { title: "Ilustraciones", href: "/admin/ilustraciones", icon: Images },
       { title: "Audios", href: "/admin/audios", icon: AudioLines },
+      { title: "Sonidos del alfabeto", href: "/admin/sonidos", icon: AudioLines },
     ],
   },
   {

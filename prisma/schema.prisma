@@ -757,3 +757,13 @@ model FichaPublicada {
 
   @@index([actualizadoEn])
 }
+
+/// Sonido del alfabeto (vocal o consonante): su grabación y, si el equipo lo
+/// elige, la palabra de ejemplo. Si no hay ejemplo, la web sugiere uno.
+model SonidoAlfabeto {
+  id             String   @id @db.VarChar(16) // "a", "ãa", "çxh"
+  audioUrl       String?  @db.VarChar(500)
+  ejemploId      String?  @db.VarChar(191)    // DictionaryWord.id
+  actualizadoPor String?  @db.VarChar(191)
+  updatedAt      DateTime @updatedAt
+}
