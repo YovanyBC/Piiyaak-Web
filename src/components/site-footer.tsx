@@ -8,6 +8,8 @@ const COLUMNAS: { titulo: string; enlaces: { label: string; href: string }[] }[]
       { label: "Diccionario", href: "/diccionario" },
       { label: "Juegos", href: "/juegos" },
       { label: "Cursos", href: "/cursos" },
+      { label: "Sonidos", href: "/sonidos" },
+      { label: "Relatos", href: "/relatos" },
       { label: "Descargar app", href: "/descargar" },
     ],
   },
