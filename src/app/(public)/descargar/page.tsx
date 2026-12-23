@@ -26,7 +26,11 @@ function formatBytes(n: number): string {
 
 async function leerPuntero(base: string, clave: string): Promise<ApkLatest | null> {
   try {
-    const res = await fetch(`${base}/${clave}`, { next: { revalidate: 300 } })
+    // Sin caché: ni la de Next ni la del CDN de R2, que guardaba el puntero
+    // viejo y la página seguía mostrando la versión anterior por horas.
+    // El parámetro cambia cada minuto, así cada copia guardada dura poco.
+    const minuto = Math.floor(Date.now() / 60_000)
+    const res = await fetch(`${base}/${clave}?v=${minuto}`, { cache: "no-store" })
     if (!res.ok) return null
     const data = (await res.json()) as Partial<ApkLatest>
     if (typeof data.apkUrl !== "string" || typeof data.versionCode !== "number") return null
