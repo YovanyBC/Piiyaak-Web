@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 import Script from "next/script";
+
+const CF_BEACON_TOKEN = process.env.CF_BEACON_TOKEN || "c2428df5aed6475b95295f217d2ce2bb";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { SWNotices } from "@/components/pwa/sw-notices";
@@ -108,12 +110,12 @@ export default function RootLayout({
           }
         `}</Script>
         {/* Estadísticas sin cookies (Cloudflare Web Analytics). El token es
-            público; sin la variable no se carga nada. */}
-        {process.env.CF_BEACON_TOKEN ? (
+            público (va en el HTML); CF_BEACON_TOKEN="off" lo desactiva. */}
+        {CF_BEACON_TOKEN !== "off" ? (
           <Script
             src="https://static.cloudflareinsights.com/beacon.min.js"
             strategy="afterInteractive"
-            data-cf-beacon={JSON.stringify({ token: process.env.CF_BEACON_TOKEN })}
+            data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}
           />
         ) : null}
       </body>
