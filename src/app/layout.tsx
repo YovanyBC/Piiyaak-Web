@@ -37,6 +37,7 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico?v=5",
     apple: "/apple-touch-icon-180.png?v=5",
   },
+  metadataBase: new URL("https://piiyaak.com"),
   manifest: "/manifest.webmanifest",
   // iOS: sin esto, "Agregar a pantalla de inicio" abre en Safari y no standalone.
   appleWebApp: {
