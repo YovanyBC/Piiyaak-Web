@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { BarraVotos } from "@/components/revision/barra-votos"
 import { SugerirCambio } from "@/components/revision/sugerir-cambio"
+import { RevisionSinSesion } from "@/components/revision/revision-sin-sesion"
 import { DECISION, ESTADO, describe, fecha, pedir, type Contenido } from "@/components/revision/textos"
 
 type Item = {
@@ -97,14 +98,7 @@ export default function RevisionPage() {
   }, [status, opciones, cargar])
 
   if (status === "loading") return <main className="container mx-auto px-4 py-8"><Skeleton className="h-40" /></main>
-  if (status !== "authenticated")
-    return (
-      <main className="container mx-auto max-w-2xl px-4 py-12 text-center space-y-3">
-        <Vote className="mx-auto h-10 w-10 text-primary" />
-        <h1 className="text-2xl font-semibold">Revisión comunitaria</h1>
-        <p className="text-muted-foreground">Inicia sesión para ver las propuestas y sugerir cambios a las fichas.</p>
-      </main>
-    )
+  if (status !== "authenticated") return <RevisionSinSesion />
 
   const soyRepresentante = !!opciones?.represento.length
   return (

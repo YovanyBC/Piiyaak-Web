@@ -18,6 +18,7 @@ const COLUMNAS: { titulo: string; enlaces: { label: string; href: string }[] }[]
       { label: "Territorios", href: "/territorios" },
       { label: "Fuentes", href: "/fuentes" },
       { label: "Créditos", href: "/creditos" },
+      { label: "Revisión comunitaria", href: "/revision" },
       { label: "Apoya PIIYAAK", href: "/apoya" },
     ],
   },
