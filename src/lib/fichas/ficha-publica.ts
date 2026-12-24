@@ -37,6 +37,8 @@ export type FichaPublica = {
   }[]
   temas: string[]
   prestamoLengua: string | null
+  /** Otras fichas publicadas que se escriben igual (homónimos: Uy = ver / encontrar). */
+  mismaEscritura?: { id: string; spanish: string; audioUrl: string | null }[]
 }
 
 type FuenteFila = { codigo: string; corto: string; nombre: string; permisos: string | null } | null | undefined
@@ -127,6 +129,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
       .map((t) => (t.tema.padre ? `${t.tema.padre.nombre} › ${t.tema.nombre}` : t.tema.nombre))
       .sort((a, b) => a.localeCompare(b, "es")),
     prestamoLengua: f.prestamoLengua,
+    mismaEscritura: await mismaEscritura(db, id).catch(() => []),
   }
 }
 
@@ -166,4 +169,18 @@ export function agruparEscrituras(
   const pref = preferido ? lista.find((g) => g.territorios.some((t) => t.id === preferido)) : undefined
   const p = pref ?? lista.find((g) => g.principal)
   return { principal: p ? limpiar(p) : null, otras: lista.filter((g) => g !== p).map(limpiar) }
+}
+
+const claveForma = (s: string) => s.normalize("NFC").replace(/[’ʼ´`‘]/g, "'").trim().toLocaleLowerCase("es")
+
+/** Fichas publicadas con la misma forma principal (sin contar mayúsculas ni la variante del apóstrofo). */
+async function mismaEscritura(db: PrismaClient, id: string) {
+  const w = await db.dictionaryWord.findUnique({ where: { id }, select: { nasaYuwe: true } })
+  if (!w?.nasaYuwe) return []
+  const k = claveForma(w.nasaYuwe)
+  const otros = await db.dictionaryWord.findMany({
+    where: { status: "PUBLISHED", id: { not: id }, nasaYuwe: { startsWith: w.nasaYuwe.slice(0, 1) } },
+    select: { id: true, spanish: true, nasaYuwe: true, audioUrl: true },
+  })
+  return otros.filter((o) => claveForma(o.nasaYuwe) === k).map(({ id, spanish, audioUrl }) => ({ id, spanish, audioUrl }))
 }

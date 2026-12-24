@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { pedir } from "@/components/revision/textos"
+import { SignificadosFicha } from "@/components/admin/significados-ficha"
+import { audioSubible } from "@/lib/media/nombre-subida"
 
 type Audio = { id: string; url: string | null; nota: string | null; estado: string }
 type Escritura = {
@@ -71,7 +73,7 @@ const ESTADO: Record<string, string> = { VALIDADO: "Validada", SEGUN_FUENTE: "Si
 
 async function subirAudio(file: File): Promise<string> {
   const fd = new FormData()
-  fd.append("file", file)
+  fd.append("file", await audioSubible(file))
   const r = await fetch("/api/admin/upload-audio", { method: "POST", body: fd })
   const d = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(d.message || "No se pudo subir el audio")
@@ -235,6 +237,13 @@ export default function FichaAdminPage() {
             </section>
           )
         })}
+
+        <SignificadosFicha
+          fichaId={d.id}
+          espanol={d.spanish}
+          nasa={d.escrituras.find((e) => e.principal)?.forma ?? ""}
+          onCambio={() => void cargar()}
+        />
 
         <section className="rounded-lg border p-3 space-y-2">
           <p className="font-medium">Temas</p>

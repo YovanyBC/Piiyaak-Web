@@ -1,3 +1,4 @@
+import { nombreSeguro } from "@/lib/media/nombre-subida"
 /**
  * Compresión de audios en el cliente a Ogg Opus 24kbps mono (libopus WASM).
  *
@@ -41,7 +42,7 @@ export function concatChunks(chunks: Uint8Array[]): Uint8Array {
 
 export function opusFileName(original: string): string {
   const base = original.replace(/\.[^.]*$/, "") || "audio"
-  return `${base}.ogg`
+  return nombreSeguro(`${base}.ogg`)
 }
 
 export type CompressAudioResult =

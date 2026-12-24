@@ -10,6 +10,7 @@ import {
   IMAGE_MAX_DIMENSION,
   ILLUSTRATION_SIZE,
 } from "@/lib/media/compress-image"
+import { archivoSubible } from "@/lib/media/nombre-subida"
 
 /**
  * Uploader único de imágenes (sube a R2 vía /api/admin/upload-image).
@@ -59,7 +60,7 @@ export function MediaPicker({
         variant === "illustration" ? await compressToIllustration(file) : await compressImageForWeb(file)
 
       const fd = new FormData()
-      fd.append("file", comprimida)
+      fd.append("file", archivoSubible(comprimida))
       const res = await fetch("/api/admin/upload-image", { method: "POST", body: fd })
       const body = (await res.json().catch(() => ({}))) as { url?: string; message?: string }
 

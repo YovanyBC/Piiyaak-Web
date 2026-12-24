@@ -137,5 +137,6 @@ export const WORD_STATUSES = [
 ]
 
 export const VALID_AUDIO_TYPES = ["audio/mpeg", "audio/wav", "audio/wave", "audio/x-wav", "audio/ogg", "audio/vorbis"]
-export const VALID_AUDIO_EXTENSIONS = [".mp3", ".wav", ".ogg"]
+// .m4a/.aac/.opus/.webm/.flac: el navegador los convierte a Ogg Opus antes de subir.
+export const VALID_AUDIO_EXTENSIONS = [".mp3", ".wav", ".ogg", ".m4a", ".aac", ".opus", ".webm", ".flac"]
 export const MAX_AUDIO_SIZE = 10 * 1024 * 1024 // 10 MB
