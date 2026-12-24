@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { GRUPOS_CONSONANTES, VARIACIONES, VOCALES_BASE, sonidosDe } from "@/lib/alfabeto"
 import type { SonidoVista } from "@/lib/sonidos-db"
+import { audioSubible } from "@/lib/media/nombre-subida"
 
 type Palabra = { id: string; nasaYuwe: string; spanish: string; audioUrl: string | null }
 
@@ -103,7 +104,7 @@ function Editor({ id, s, palabras, guardar }: { id: string; s?: SonidoVista; pal
   const subir = async (f: File) => {
     setSubiendo(true)
     const fd = new FormData()
-    fd.append("file", f, f.name)
+    fd.append("file", await audioSubible(f))
     const r = await fetch("/api/admin/upload-audio", { method: "POST", body: fd })
     const j = await r.json().catch(() => ({}))
     setSubiendo(false)

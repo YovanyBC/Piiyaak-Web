@@ -30,7 +30,7 @@ const audioBulkTexts: MediaBulkCardTexts = {
   description:
     "Selecciona varios audios: el nombre (sin extensión) debe coincidir con el español o nasa yuwe de la ficha. Se comprimen a Ogg 24kbps de a uno.",
   chooseLabel: "Elegir archivos",
-  fileAccept: "audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg",
+  fileAccept: "audio/*,.mp3,.wav,.ogg,.m4a,.aac,.opus,.webm,.flac",
   fileInputAriaLabel: "Elegir audios para el lote",
   policyLabel: "Si la ficha ya tiene audio:",
   policySelectId: "bulk-policy-aud",

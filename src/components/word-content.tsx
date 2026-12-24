@@ -155,6 +155,19 @@ export function WordContent({
           {ficha && ficha.glosas.length > 0 && (
             <p className="text-sm text-muted-foreground">También: {ficha.glosas.join(", ")}</p>
           )}
+          {ficha && (ficha.mismaEscritura?.length ?? 0) > 0 && (
+            <p className="text-sm text-muted-foreground">
+              Se escribe igual que:{" "}
+              {(ficha.mismaEscritura ?? []).map((m, i) => (
+                <span key={m.id}>
+                  {i > 0 && ", "}
+                  <a href={`/palabra/${m.id}`} className="underline underline-offset-2 hover:text-primary">
+                    {m.spanish}
+                  </a>
+                </span>
+              ))}
+            </p>
+          )}
           {sinFormaEnMiTerritorio && (
             <p className="text-xs text-muted-foreground">Aún no está la escritura de tu territorio; se muestra la principal.</p>
           )}
@@ -183,7 +196,7 @@ export function WordContent({
         {/* «Mi territorio»: el audio de esa forma si existe; si no, el de la
             principal, avisando de qué forma es para no confundir. */}
         <AudioPlayer
-          src={audioTerritorio ?? audioSrc}
+          src={audioTerritorio ?? audioSrc ?? (word.audioUrl ? null : (ficha?.mismaEscritura?.find((m) => m.audioUrl)?.audioUrl ?? null))}
           wordLabel={audioTerritorio ? titulo : word.nasaYuwe}
           isCached={audioTerritorio ? false : isCached}
         />

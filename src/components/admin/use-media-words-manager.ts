@@ -10,6 +10,7 @@ import {
   type BulkPolicy,
   type BulkRowDecision,
 } from "@/lib/media/bulk-policy"
+import { archivoSubible } from "@/lib/media/nombre-subida"
 
 export type MediaField = "audioUrl" | "illustrationUrl"
 
@@ -336,7 +337,7 @@ export function useMediaWordsManager<F extends MediaField>(
       try {
         const comprimido = await config.compress(t.file)
         const fd = new FormData()
-        fd.append("file", comprimido)
+        fd.append("file", archivoSubible(comprimido))
         const up = await fetch(config.uploadEndpoint, { method: "POST", body: fd })
         const raw = (await up.json().catch(() => ({}))) as Record<string, unknown>
         const url = config.readUploadedUrl(raw)

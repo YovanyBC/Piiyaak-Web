@@ -7,6 +7,7 @@ import {
   MAX_AUDIO_SIZE,
 } from "@/lib/admin-utils"
 import { compressToOpus } from "@/lib/audio/compress-audio"
+import { archivoSubible } from "@/lib/media/nombre-subida"
 
 /**
  * Dominio de audio de la ficha: selección, validación, subida, drag&drop y
@@ -59,7 +60,7 @@ export function useWordAudio() {
       setIsUploadingAudio(true)
       try {
         const formData = new FormData()
-        formData.append("file", upFile)
+        formData.append("file", archivoSubible(upFile))
         const res = await fetch("/api/admin/upload-audio", { method: "POST", body: formData })
         const data = await res.json()
         if (res.ok) {

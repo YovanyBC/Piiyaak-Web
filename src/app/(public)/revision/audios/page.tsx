@@ -7,6 +7,7 @@ import { ArrowLeft, AudioLines, Check, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { pedir } from "@/components/revision/textos"
+import { audioSubible } from "@/lib/media/nombre-subida"
 
 type Terr = { id: string; nombre: string; modo: "directo" | "revision"; aprueba: boolean }
 type Pendiente = { id: string; forma: string; territorioId: string | null; hablante: string | null; url: string | null }
@@ -90,7 +91,7 @@ export default function AudiosTerritorioPage() {
       setFilas((prev) => prev.map((x, j) => (j === i ? { ...x, estado: "subiendo" } : x)))
       try {
         const fd = new FormData()
-        fd.append("file", f.file)
+        fd.append("file", await audioSubible(f.file))
         fd.append("territorioId", territorioId)
         const up = await fetch("/api/revision/audios/subir", { method: "POST", body: fd })
         const upData = (await up.json().catch(() => ({}))) as { objectKey?: string; message?: string }

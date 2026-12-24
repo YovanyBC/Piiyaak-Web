@@ -5,6 +5,7 @@ import { Upload, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { compressToOpus } from "@/lib/audio/compress-audio"
+import { archivoSubible } from "@/lib/media/nombre-subida"
 
 /**
  * Subida de audio con compresión client-side a Ogg Opus 24kbps mono.
@@ -16,7 +17,7 @@ import { compressToOpus } from "@/lib/audio/compress-audio"
 
 export type AudioUploadMeta = { objectKey?: string; size?: number }
 
-const ACCEPT = "audio/mpeg,audio/wav,audio/x-wav,audio/ogg,audio/vorbis,.mp3,.wav,.ogg"
+const ACCEPT = "audio/*,.mp3,.wav,.ogg,.m4a,.aac,.opus,.webm,.flac"
 
 function fmtBytes(n: number): string {
   if (n < 1024) return `${n} B`
@@ -52,7 +53,7 @@ export function AudioPicker({
         setDetalle(`${fmtBytes(res.originalBytes)} → ${fmtBytes(res.opusBytes)} Opus`)
       }
       const fd = new FormData()
-      fd.append("file", res.file)
+      fd.append("file", archivoSubible(res.file))
       const up = await fetch("/api/admin/upload-audio", { method: "POST", body: fd })
       const body = (await up.json().catch(() => ({}))) as {
         audioUrl?: string
