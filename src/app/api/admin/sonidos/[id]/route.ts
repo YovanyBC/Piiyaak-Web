@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { revalidatePath } from "next/cache"
 import { requireRole } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { TODOS_LOS_SONIDOS } from "@/lib/alfabeto"
@@ -26,5 +27,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     data.ejemploId = b.ejemploId ? String(b.ejemploId) : null
   }
   const s = await db.sonidoAlfabeto.upsert({ where: { id }, create: { id, ...data }, update: data })
+  // La página pública se guarda 10 min en caché: que el cambio se vea ya.
+  revalidatePath("/sonidos")
   return NextResponse.json({ sonido: s })
 }
