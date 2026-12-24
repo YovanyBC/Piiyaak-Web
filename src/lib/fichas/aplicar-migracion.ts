@@ -3,13 +3,14 @@ import { MIGRACION_CHECKSUM, MIGRACION_NOMBRE, MIGRACION_SENTENCIAS } from "./mi
 import { MIGRACION_TERRITORIOS } from "./migracion-territorios"
 import { MIGRACION_TERRITORIO_DICCIONARIO } from "./migracion-territorio-diccionario"
 import { MIGRACION_SONIDO_ALFABETO } from "./migracion-sonido-alfabeto"
+import { MIGRACION_SONIDO_BIN } from "./migracion-sonido-bin"
 
 export type Migracion = { nombre: string; checksum: string; sentencias: string[] }
 
 const FICHAS: Migracion = { nombre: MIGRACION_NOMBRE, checksum: MIGRACION_CHECKSUM, sentencias: MIGRACION_SENTENCIAS }
 
 /** Migraciones que Hostinger no aplica solo, en orden. */
-export const MIGRACIONES_PENDIENTES: Migracion[] = [FICHAS, MIGRACION_TERRITORIOS, MIGRACION_TERRITORIO_DICCIONARIO, MIGRACION_SONIDO_ALFABETO]
+export const MIGRACIONES_PENDIENTES: Migracion[] = [FICHAS, MIGRACION_TERRITORIOS, MIGRACION_TERRITORIO_DICCIONARIO, MIGRACION_SONIDO_ALFABETO, MIGRACION_SONIDO_BIN]
 
 type DbRaw = {
   $queryRawUnsafe: <T = unknown>(q: string, ...v: unknown[]) => Promise<T>

@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { BotonSonido } from "@/components/boton-sonido"
-import { BotonLetra } from "@/components/boton-letra"
+import { CajaProvider, LetraTablero, SelectorCaja, TextoCaja } from "@/components/sonidos/caja-sonidos"
 import { GRUPOS_CONSONANTES, VARIACIONES, VOCALES_BASE } from "@/lib/alfabeto"
 import { sonidosConEjemplos, type SonidoVista } from "@/lib/sonidos-db"
 
@@ -18,7 +18,7 @@ function Celda({ s }: { s?: SonidoVista; }) {
   if (!s) return null
   return (
     <div className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-lg border bg-card p-2 text-center">
-      <BotonLetra letra={s.id} audio={s.audioUrl} />
+      <LetraTablero letra={s.id} audio={s.audioUrl} />
       {s.ejemplo?.audioUrl ? (
         <BotonSonido src={s.ejemplo.audioUrl} palabra={s.ejemplo.nasaYuwe} />
       ) : s.ejemplo ? (
@@ -36,6 +36,7 @@ export default async function SonidosPage() {
   const por = new Map(lista.map((s) => [s.id, s]))
   const conAudio = lista.filter((s) => s.audioUrl).length
   return (
+    <CajaProvider>
     <main id="contenido" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
       <Breadcrumbs items={[{ label: "Diccionario", href: "/diccionario" }, { label: "Sonidos" }]} />
       <h1 className="font-serif text-3xl font-bold text-primary sm:text-4xl">Sonidos del Nasa Yuwe</h1>
@@ -43,6 +44,11 @@ export default async function SonidosPage() {
         El alfabeto unificado: toca una letra para escuchar su sonido. Debajo va una palabra del diccionario donde aparece, para
         escucharla y repetirla.
       </p>
+      <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+        <span>Ver las letras en:</span>
+        <SelectorCaja />
+        <span>Cada letra tiene un botón para copiarla.</span>
+      </div>
       {conAudio < lista.length && (
         <p className="mt-2 text-sm text-muted-foreground">
           Las letras en azul ya tienen grabación; las demás se están grabando.
@@ -63,7 +69,7 @@ export default async function SonidosPage() {
             ))}
             {VOCALES_BASE.map((b) => (
               <div key={b} className="contents">
-                <div className="flex items-center justify-center font-serif text-xl font-bold text-primary">{b}</div>
+                <div className="flex items-center justify-center font-serif text-xl font-bold text-primary"><TextoCaja texto={b} /></div>
                 {VARIACIONES.map((v) => <Celda key={v.id} s={por.get(v.forma(b))} />)}
               </div>
             ))}
@@ -96,5 +102,6 @@ export default async function SonidosPage() {
         <Link href="/relatos" className="text-primary underline">relato</Link>.
       </p>
     </main>
+    </CajaProvider>
   )
 }
