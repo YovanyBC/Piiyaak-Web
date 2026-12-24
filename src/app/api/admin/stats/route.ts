@@ -66,12 +66,16 @@ export async function GET() {
     // Nombres legibles para la actividad: palabra (español · Nasa Yuwe) y responsable.
     const wordIds = [...new Set(recentAuditLogs.filter((l) => l.entity === "DictionaryWord" && l.entityId).map((l) => l.entityId as string))]
     const userIds = [...new Set(recentAuditLogs.map((l) => l.userId).filter((u): u is string => !!u))]
-    const [words, users] = await Promise.all([
-      wordIds.length ? db.dictionaryWord.findMany({ where: { id: { in: wordIds } }, select: { id: true, spanish: true, nasaYuwe: true } }) : [],
-      userIds.length ? db.user.findMany({ where: { id: { in: userIds } }, select: { id: true, name: true, email: true } }) : [],
-    ])
-    const wordMap = new Map(words.map((w) => [w.id, `${w.spanish} · ${w.nasaYuwe}`]))
-    const userMap = new Map(users.map((u) => [u.id, u.name || u.email]))
+    type W = { id: string; spanish: string; nasaYuwe: string }
+    type U = { id: string; name: string | null; email: string }
+    const words: W[] = wordIds.length
+      ? await db.dictionaryWord.findMany({ where: { id: { in: wordIds } }, select: { id: true, spanish: true, nasaYuwe: true } })
+      : []
+    const users: U[] = userIds.length
+      ? await db.user.findMany({ where: { id: { in: userIds } }, select: { id: true, name: true, email: true } })
+      : []
+    const wordMap = new Map<string, string>(words.map((w): [string, string] => [w.id, `${w.spanish} · ${w.nasaYuwe}`]))
+    const userMap = new Map<string, string>(users.map((u): [string, string] => [u.id, u.name || u.email]))
     const logsConNombres = recentAuditLogs.map((l) => ({
       ...l,
       entityLabel: l.entityId ? wordMap.get(l.entityId) ?? null : null,
