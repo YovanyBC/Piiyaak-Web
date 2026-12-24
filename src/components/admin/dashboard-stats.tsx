@@ -141,43 +141,7 @@ export function DashboardStats({ stats, statusSum, sumMatchesTotal, publishedWit
         </Card>
       </div>
 
-      <Card className="mb-6 rounded-2xl border-0 bg-muted/40">
-        <CardContent className="pt-5 pb-5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              {sumMatchesTotal ? (
-                <CheckCircle2 className="h-5 w-5 text-secondary shrink-0" />
-              ) : (
-                <AlertTriangle className="h-5 w-5 text-tertiary shrink-0" />
-              )}
-              <div>
-                <p className="text-sm font-medium text-foreground">Verificación de consistencia</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Publicadas ({formatNumber(stats.publishedCount)}) + Borrador ({formatNumber(stats.draftCount)}) + Archivadas ({formatNumber(stats.archivedCount)}) = <span className="font-semibold tabular-nums text-foreground">{formatNumber(statusSum)}</span>
-                </p>
-              </div>
-            </div>
-            <Badge
-              variant={sumMatchesTotal ? "outline" : "destructive"}
-              className={`text-xs gap-1 ${sumMatchesTotal ? "border-secondary/30 text-secondary" : ""}`}
-            >
-              {sumMatchesTotal ? (
-                <>
-                  <CheckCircle2 className="h-3 w-3" />
-                  Coincide con el total ({formatNumber(stats.totalWords)})
-                </>
-              ) : (
-                <>
-                  <AlertTriangle className="h-3 w-3" />
-                  No coincide (total: {formatNumber(stats.totalWords)})
-                </>
-              )}
-            </Badge>
-          </div>
-        </CardContent>
-      </Card>
-
-      <h3 className="text-2xs uppercase tracking-[0.08em] text-muted-foreground mb-2">Cobertura de medios</h3>
+      <h3 className="text-2xs uppercase tracking-[0.08em] text-muted-foreground mb-2">Audio y actividad</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <Card className="rounded-2xl border border-outline-variant/30 bg-tertiary/5">
           <CardHeader className="pb-2">
@@ -258,48 +222,6 @@ export function DashboardStats({ stats, statusSum, sumMatchesTotal, publishedWit
         </Card>
       </div>
 
-      <Card className="mb-6 rounded-2xl border border-outline-variant/30">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Volume2 className="h-4 w-4 text-primary" />
-            Cobertura de audio — Publicadas
-          </CardTitle>
-          <CardDescription>Fichas publicadas con y sin grabación de audio</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="w-full h-4 rounded-full overflow-hidden flex bg-muted">
-            {stats.publishedCount > 0 && (
-              <>
-                <div
-                  className="h-full bg-secondary transition-all duration-300"
-                  style={{ width: `${(publishedWithAudio / stats.publishedCount) * 100}%` }}
-                  title={`Con audio: ${publishedWithAudio}`}
-                />
-                <div
-                  className="h-full bg-terracota transition-all duration-300"
-                  style={{ width: `${(stats.publishedWithoutAudio / stats.publishedCount) * 100}%` }}
-                  title={`Sin audio: ${stats.publishedWithoutAudio}`}
-                />
-              </>
-            )}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1.5 text-xs tabular-nums">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-secondary inline-block" />
-              <span className="text-muted-foreground">Con audio:</span>
-              <span className="font-semibold text-foreground">{formatNumber(publishedWithAudio)}</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-terracota inline-block" />
-              <span className="text-muted-foreground">Sin audio:</span>
-              <span className="font-semibold text-tertiary">{formatNumber(stats.publishedWithoutAudio)}</span>
-            </span>
-            <span className="text-muted-foreground">
-              ({stats.publishedCount > 0 ? `${((publishedWithAudio / stats.publishedCount) * 100).toFixed(0)}% completado` : "Sin publicadas"})
-            </span>
-          </div>
-        </CardContent>
-      </Card>
     </>
   )
 }

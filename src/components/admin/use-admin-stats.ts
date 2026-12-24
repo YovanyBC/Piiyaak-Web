@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
 import { type AdminStats, useMounted } from "@/lib/admin-utils"
+import type { Resumen } from "@/lib/admin/resumen"
 
 const AUTO_REFRESH_INTERVAL = 5 * 60 * 1000 // 5 minutes (HU3.5.6)
 
@@ -13,6 +14,8 @@ export function useAdminStats() {
   const mounted = useMounted()
 
   const [stats, setStats] = useState<AdminStats | null>(null)
+  // Resumen ampliado (medios, territorios, fuentes…): opcional, no bloquea el panel.
+  const [resumen, setResumen] = useState<Resumen | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -34,6 +37,10 @@ export function useAdminStats() {
         const data = await res.json()
         setStats(data)
         setLastRefreshed(new Date())
+        void fetch("/api/admin/stats/resumen")
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => setResumen(d && typeof d === "object" && "medios" in d ? (d as Resumen) : null))
+          .catch(() => {})
       } else if (!silent) {
         setError("Error al cargar las estadísticas")
       }
@@ -93,5 +100,6 @@ export function useAdminStats() {
     sumMatchesTotal,
     publishedWithAudio,
     handleRefresh,
+    resumen,
   }
 }

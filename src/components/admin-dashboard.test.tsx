@@ -71,10 +71,24 @@ describe("AdminDashboard", () => {
     expect(screen.getByText("Reintentar")).toBeDefined()
   })
 
-  it("shows verify consistency badge", async () => {
-    mockFetchStats()
+  it("muestra el resumen ampliado con la cobertura de ilustraciones", async () => {
+    const resumen = {
+      medios: { publicadas: 70, conAudio: 60, conIlus: 40, completas: 35, ninguno: 5 },
+      porTerritorio: [{ id: "wila", nombre: "Kwẽe Zi'j", fichas: 70, conAudio: 60 }],
+      porFuente: [{ id: "fuente-s01", codigo: "S01", nombre: "Conocimiento propio", formas: 70 }],
+      comunidad: { sugerencias: 2, audiosRevision: 1, ilusRevision: 0, borrados: 0, colaboradores: 3, representantes: 1 },
+      personas: { total: 5, nuevos7d: 1, porRol: [] },
+      contenido: { cursos: 1, cursosPub: 1, lecciones: 4, relatos: 1, sonidos: 69, sonidosGrabados: 10 },
+      calidad: { sinCategoria: 3, sinTema: 4, repetidas: 1, ejemplosRepetidas: [{ es: "hermano", n: 2 }] },
+    }
+    vi.mocked(fetch).mockImplementation(async (url) =>
+      Response.json(String(url).includes("resumen") ? resumen : mockStats)
+    )
     render(<AdminDashboard />)
-    expect(await screen.findByText(/Coincide con el total/)).toBeDefined()
+    expect(await screen.findByText("Cobertura de audio e ilustraciones")).toBeDefined()
+    expect(screen.getByText("30 publicadas sin ilustración")).toBeDefined()
+    expect(screen.getByText("2 sugerencias por revisar")).toBeDefined()
+    expect(screen.getByText("Por territorio")).toBeDefined()
   })
 
   it("renders no section tiles nav: navigation lives in the sidebar", async () => {
@@ -126,7 +140,7 @@ describe("AdminDashboard", () => {
   it("shows audio card", async () => {
     mockFetchStats()
     render(<AdminDashboard />)
-    expect(await screen.findByText("Cobertura de audio — Publicadas")).toBeDefined()
+    expect(await screen.findByText("Sin audio cargado")).toBeDefined()
   })
 
   it("shows recent activity section", async () => {

@@ -7,7 +7,11 @@ import {
   ArrowLeft,
   AudioLines,
   BookOpen,
+  BookMarked,
+  ClipboardCheck,
+  FileStack,
   GraduationCap,
+  MapPin,
   Images,
   LayoutDashboard,
   Lightbulb,
@@ -52,15 +56,14 @@ const NAV_GROUPS: NavGroup[] = [
     items: [{ title: "Resumen", href: "/admin", icon: LayoutDashboard }],
   },
   {
+    // Todo lo del contenido del diccionario, en el orden en que se trabaja.
     label: "Diccionario",
     items: [
       { title: "Palabras", href: "/admin/palabras", icon: BookOpen },
-      { title: "Sugerencias", href: "/admin/sugerencias", icon: Lightbulb },
+      { title: "Fichas por territorio", href: "/admin/fichas", icon: MapPin },
+      { title: "Recopilación", href: "/admin/recopilacion", icon: FileStack, adminOnly: true },
+      { title: "Fuentes y obras", href: "/admin/fuentes", icon: BookMarked, adminOnly: true },
     ],
-  },
-  {
-    label: "Cursos",
-    items: [{ title: "Gestión de cursos", href: "/admin/cursos", icon: GraduationCap }],
   },
   {
     label: "Medios",
@@ -71,13 +74,17 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "Sistema",
+    label: "Cursos",
+    items: [{ title: "Gestión de cursos", href: "/admin/cursos", icon: GraduationCap }],
+  },
+  {
+    // La parte comunitaria: propuestas, votaciones y quién participa.
+    label: "Comunidad",
     items: [
+      { title: "Sugerencias", href: "/admin/sugerencias", icon: Lightbulb },
+      { title: "Revisión y votos", href: "/revision", icon: ClipboardCheck },
+      { title: "Territorios y representantes", href: "/admin/representantes", icon: Vote, adminOnly: true },
       { title: "Usuarios", href: "/admin/usuarios", icon: Users, adminOnly: true },
-      { title: "Territorios", href: "/admin/representantes", icon: Vote, adminOnly: true },
-      { title: "Recopilación", href: "/admin/recopilacion", icon: BookOpen, adminOnly: true },
-      { title: "Fuentes y obras", href: "/admin/fuentes", icon: BookOpen, adminOnly: true },
-      { title: "Fichas por territorio", href: "/admin/fichas", icon: BookOpen },
     ],
   },
 ]

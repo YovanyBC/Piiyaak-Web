@@ -8,6 +8,10 @@ export interface AuditLogEntry {
   changes: string | null
   userId: string | null
   createdAt: string
+  /** «Español · Nasa Yuwe» de la palabra, si el resumen lo trae. */
+  entityLabel?: string | null
+  /** Nombre o correo del responsable, si el resumen lo trae. */
+  userName?: string | null
 }
 
 export interface AdminStats {

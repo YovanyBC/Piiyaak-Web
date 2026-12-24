@@ -63,6 +63,21 @@ export async function GET() {
       },
     })
 
+    // Nombres legibles para la actividad: palabra (español · Nasa Yuwe) y responsable.
+    const wordIds = [...new Set(recentAuditLogs.filter((l) => l.entity === "DictionaryWord" && l.entityId).map((l) => l.entityId as string))]
+    const userIds = [...new Set(recentAuditLogs.map((l) => l.userId).filter((u): u is string => !!u))]
+    const [words, users] = await Promise.all([
+      wordIds.length ? db.dictionaryWord.findMany({ where: { id: { in: wordIds } }, select: { id: true, spanish: true, nasaYuwe: true } }) : [],
+      userIds.length ? db.user.findMany({ where: { id: { in: userIds } }, select: { id: true, name: true, email: true } }) : [],
+    ])
+    const wordMap = new Map(words.map((w) => [w.id, `${w.spanish} · ${w.nasaYuwe}`]))
+    const userMap = new Map(users.map((u) => [u.id, u.name || u.email]))
+    const logsConNombres = recentAuditLogs.map((l) => ({
+      ...l,
+      entityLabel: l.entityId ? wordMap.get(l.entityId) ?? null : null,
+      userName: l.userId ? userMap.get(l.userId) ?? null : null,
+    }))
+
     return NextResponse.json({
       totalWords,
       draftCount,
@@ -73,7 +88,7 @@ export async function GET() {
       totalUsers,
       totalFavorites,
       recentWords,
-      recentAuditLogs,
+      recentAuditLogs: logsConNombres,
     })
   } catch (error) {
     console.error("Admin stats error:", error)

@@ -15,6 +15,7 @@ import { FullAuditLogModal } from "./FullAuditLogModal"
 import { useAdminStats } from "./use-admin-stats"
 import { DashboardStats } from "./dashboard-stats"
 import { DashboardActivity } from "./dashboard-activity"
+import { DashboardResumen } from "./dashboard-resumen"
 import { formatNumber } from "@/lib/admin-utils"
 
 /**
@@ -36,6 +37,7 @@ export function AdminDashboard({ isAdmin = true }: { isAdmin?: boolean }) {
     sumMatchesTotal,
     publishedWithAudio,
     handleRefresh,
+    resumen,
   } = useAdminStats()
 
   const [fullAuditLogOpen, setFullAuditLogOpen] = useState(false)
@@ -70,6 +72,15 @@ export function AdminDashboard({ isAdmin = true }: { isAdmin?: boolean }) {
       texto: `${formatNumber(stats.publishedWithoutAudio)} publicada${stats.publishedWithoutAudio !== 1 ? "s" : ""} sin audio`,
       href: "/admin/audios",
     })
+  }
+
+  if (resumen) {
+    const c = resumen.comunidad
+    const sinIlus = resumen.medios.publicadas - resumen.medios.conIlus
+    if (c.sugerencias > 0) pendientes.push({ texto: `${formatNumber(c.sugerencias)} sugerencia${c.sugerencias !== 1 ? "s" : ""} por revisar`, href: "/admin/sugerencias" })
+    if (c.audiosRevision > 0) pendientes.push({ texto: `${formatNumber(c.audiosRevision)} audio${c.audiosRevision !== 1 ? "s" : ""} de territorio por revisar`, href: "/revision/audios" })
+    if (c.borrados > 0) pendientes.push({ texto: `${formatNumber(c.borrados)} solicitud${c.borrados !== 1 ? "es" : ""} de borrado por aprobar`, href: "/revision" })
+    if (sinIlus > 0) pendientes.push({ texto: `${formatNumber(sinIlus)} publicada${sinIlus !== 1 ? "s" : ""} sin ilustración`, href: "/admin/ilustraciones" })
   }
 
   return (
@@ -129,6 +140,8 @@ export function AdminDashboard({ isAdmin = true }: { isAdmin?: boolean }) {
         sumMatchesTotal={sumMatchesTotal}
         publishedWithAudio={publishedWithAudio}
       />
+
+      {resumen && <DashboardResumen r={resumen} />}
 
       <DashboardActivity
         stats={stats}

@@ -117,14 +117,16 @@ export function DashboardActivity({ stats, onViewAll, isAdmin = false }: Dashboa
                       </TableCell>
                       <TableCell className="text-xs">
                         <span className="text-foreground font-medium">{getEntityLabel(log.entity)}</span>
-                        {log.entityId && (
-                          <span className="text-muted-foreground ml-1">#{log.entityId.slice(0, 8)}</span>
+                        {log.entityLabel ? (
+                          <span className="ml-1 text-foreground">{log.entityLabel}</span>
+                        ) : (
+                          log.entityId && <span className="text-muted-foreground ml-1">#{log.entityId.slice(0, 8)}</span>
                         )}
                       </TableCell>
                       <TableCell className="text-2xs">
                         <span className="inline-flex items-center gap-1 text-muted-foreground">
                           <User className="h-3 w-3" />
-                          {getResponsible(log.userId)}
+                          {log.userName ?? getResponsible(log.userId)}
                         </span>
                       </TableCell>
                     </TableRow>
