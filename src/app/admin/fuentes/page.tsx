@@ -48,7 +48,7 @@ export default function FuentesAdminPage() {
   }, [])
   useEffect(() => {
     cargar()
-    pedir<{ territorios: { id: string; nombre: string }[] }>("/api/territorios").then((r) => setTerrs(r.territorios)).catch(() => {})
+    pedir<{ territorios: { id: string; nombre: string }[] }>("/api/territorios?todos=1").then((r) => setTerrs(r.territorios)).catch(() => {})
   }, [cargar])
 
   const guardar = async () => {

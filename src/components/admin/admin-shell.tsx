@@ -8,6 +8,7 @@ import {
   AudioLines,
   BookOpen,
   BookMarked,
+  Keyboard,
   ClipboardCheck,
   FileStack,
   GraduationCap,
@@ -61,6 +62,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { title: "Palabras", href: "/admin/palabras", icon: BookOpen },
       { title: "Fichas por territorio", href: "/admin/fichas", icon: MapPin },
+      { title: "Carga rápida por territorio", href: "/admin/carga", icon: Keyboard },
       { title: "Recopilación", href: "/admin/recopilacion", icon: FileStack, adminOnly: true },
       { title: "Fuentes y obras", href: "/admin/fuentes", icon: BookMarked, adminOnly: true },
     ],

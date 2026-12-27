@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { requireRole } from "@/lib/auth"
 import { db } from "@/lib/db"
+import { ordenTerritorio } from "@/lib/fichas/territorios"
 
 /**
  * GET  /api/admin/representantes → territorios con sus representantes (vigentes y anteriores).
@@ -11,19 +12,20 @@ import { db } from "@/lib/db"
 export async function GET() {
   const { error } = await requireRole("admin")
   if (error) return error
-  const territorios = await db.territorio.findMany({
+  const territorios = (await db.territorio.findMany({
     orderBy: { nombre: "asc" },
     include: { miembros: { where: { rol: "REPRESENTANTE" }, orderBy: { desde: "desc" } } },
-  })
+  })).sort((a, b) => ordenTerritorio(a.id) - ordenTerritorio(b.id) || a.nombre.localeCompare(b.nombre, "es"))
   const ids = [...new Set(territorios.flatMap((t) => t.miembros.map((m) => m.userId)))]
   const usuarios = await db.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, email: true } })
-  const u = new Map(usuarios.map((x) => [x.id, x]))
+  const u = new Map<string, { id: string; name: string | null; email: string }>(usuarios.map((x) => [x.id, x]))
   const ahora = new Date()
   return NextResponse.json({
     territorios: territorios.map((t) => ({
       id: t.id,
       nombre: t.nombre,
       corto: t.corto,
+      publico: t.publico,
       identidad: {
         nombreNasa: t.nombreNasa,
         nombreOficial: t.nombreOficial,
