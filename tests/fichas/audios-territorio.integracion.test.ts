@@ -31,8 +31,8 @@ async function limpiar() {
 beforeAll(async () => {
   process.env.R2_PUBLIC_BASE_URL ??= "https://r2.test"
   await limpiar()
-  await db.territorio.create({ data: { id: T, nombre: "T", corto: "T" } })
-  await db.territorio.create({ data: { id: OTRO, nombre: "O", corto: "O" } })
+  await db.territorio.create({ data: { id: T, nombre: "T", corto: "T", publico: true } })
+  await db.territorio.create({ data: { id: OTRO, nombre: "O", corto: "O", publico: true } })
   for (const id of [REP, COL, NADIE]) await db.user.create({ data: { id, email: `${id}@test.local`, name: id } })
   await db.miembroTerritorio.create({ data: { userId: REP, territorioId: T, rol: "REPRESENTANTE" } })
   await db.miembroTerritorio.create({ data: { userId: COL, territorioId: T, rol: "COLABORADOR" } })

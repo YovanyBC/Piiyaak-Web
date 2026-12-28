@@ -40,9 +40,9 @@ async function limpiar() {
 
 beforeAll(async () => {
   await limpiar()
-  await db.territorio.create({ data: { id: A, nombre: "A", corto: "A" } })
-  await db.territorio.create({ data: { id: B, nombre: "B", corto: "B", minimoVotos: 2 } })
-  await db.territorio.create({ data: { id: C, nombre: "C", corto: "C" } })
+  await db.territorio.create({ data: { id: A, nombre: "A", corto: "A", publico: true } })
+  await db.territorio.create({ data: { id: B, nombre: "B", corto: "B", publico: true, minimoVotos: 2 } })
+  await db.territorio.create({ data: { id: C, nombre: "C", corto: "C", publico: true } })
   for (const id of U) await db.user.create({ data: { id, email: `${id}@test.local`, name: id } })
   for (const id of U.slice(1, 4)) await db.miembroTerritorio.create({ data: { userId: id, territorioId: B, rol: "REPRESENTANTE" } })
   for (const [i, id] of W.entries()) {

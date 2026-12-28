@@ -44,7 +44,7 @@ const version = async () => (await db.$queryRawUnsafe<{ version: number }[]>("SE
 
 beforeAll(async () => {
   await limpiar()
-  await db.territorio.create({ data: { id: T, nombre: "Territorio de prueba", corto: "Prueba" } })
+  await db.territorio.create({ data: { id: T, nombre: "Territorio de prueba", corto: "Prueba", publico: true } })
   for (const id of U) await db.user.create({ data: { id, email: `${id}@test.local`, name: id } })
   for (const id of U.slice(1, 5)) await db.miembroTerritorio.create({ data: { userId: id, territorioId: T, rol: "REPRESENTANTE" } })
   // u5 tuvo mandato, pero ya terminó.
