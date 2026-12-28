@@ -316,6 +316,12 @@ export function NavBar() {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem className="cursor-pointer" asChild>
+                    <Link href="/preferencias">
+                      <Settings className="mr-2 h-4 w-4 text-primary" />
+                      Preferencias
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-pointer" asChild>
                     <Link href="/revision">
                       <Vote className="mr-2 h-4 w-4 text-primary" />
                       Revisión comunitaria

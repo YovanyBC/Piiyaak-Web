@@ -5,6 +5,7 @@ import { PreviewAudioButton } from "@/components/preview-audio-button"
 import { cn } from "@/lib/utils"
 import { getCategoryDisplay, parseCategories } from "@/components/word-detail"
 import { AvisoOtroTerritorio } from "@/components/aviso-otro-territorio"
+import { useVerForma } from "@/lib/preferencias-caja"
 
 export interface WordPreview {
   id: string
@@ -71,7 +72,8 @@ export function WordPreviewTile({
   const [imagenRota, setImagenRota] = useState(false)
   const hasImage = Boolean(word.illustrationUrl) && !imagenRota
   const horizontal = layout === "horizontal"
-  const title = word.nasaYuwe || word.spanish
+  const verForma = useVerForma()
+  const title = word.nasaYuwe ? verForma(word.nasaYuwe) : word.spanish
   const category = parseCategories(word.category ?? null)
     .map(getCategoryDisplay)
     .join(" · ")

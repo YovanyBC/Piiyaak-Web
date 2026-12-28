@@ -16,6 +16,7 @@ import { FeaturedCourseCard } from "@/components/cursos/featured-course-card"
 import { CourseCatalogCard } from "@/components/cursos/course-catalog-card"
 import { Reveal } from "@/components/reveal"
 import { CourseListBandsSkeleton } from "@/components/skeletons"
+import { ConvocatoriaUdea } from "@/components/convocatoria-udea"
 
 const ANON_KEY = "piiyaak:course:anon:v1"
 
@@ -234,6 +235,10 @@ export default function CursosPage() {
   return (
       <main id="contenido" className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-8">
         <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Cursos" }]} />
+
+        <div className="mb-6">
+          <ConvocatoriaUdea compacta />
+        </div>
 
         {/* Hero editorial: 2 cols en xl (título / summary+CTA), apilado abajo */}
         <section aria-labelledby="cursos-titulo" className="mb-8 grid gap-4 xl:grid-cols-2 xl:items-end">

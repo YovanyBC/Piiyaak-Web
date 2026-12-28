@@ -1,3 +1,4 @@
+import { normalizaForma } from "@/lib/nasa-yuwe/normaliza"
 import { NextResponse } from "next/server"
 import { sincronizarSeguro } from "@/lib/fichas/sincronizar"
 import { db } from "@/lib/db"
@@ -135,7 +136,7 @@ export async function POST(request: Request) {
       const created = await tx.dictionaryWord.create({
         data: {
           spanish: spanish.trim(),
-          nasaYuwe: nasaYuwe.trim(),
+          nasaYuwe: normalizaForma(nasaYuwe),
           pronunciation: pronunciation?.trim() || null,
           audioUrl: audioUrl?.trim() || null,
           illustrationUrl: illustrationUrl?.trim() || null,

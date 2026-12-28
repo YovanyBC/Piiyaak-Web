@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { normalizaForma } from '@/lib/nasa-yuwe/normaliza'
 import { sincronizarSeguro } from '@/lib/fichas/sincronizar'
 import { NextResponse } from 'next/server'
 import { requireAdmin, requireRole } from '@/lib/auth'
@@ -59,6 +60,10 @@ export async function PUT(
     const normalizedBody: Record<string, unknown> = { ...body }
     if ('status' in normalizedBody && typeof normalizedBody.status === 'string') {
       normalizedBody.status = normalizedBody.status.toUpperCase().trim()
+    }
+    // El apóstrofo depende del teclado (’ ´ ` ʼ…): se guarda siempre el mismo signo.
+    if (typeof normalizedBody.nasaYuwe === 'string') {
+      normalizedBody.nasaYuwe = normalizaForma(normalizedBody.nasaYuwe)
     }
 
     // Validate required fields if provided (must not be empty strings)
