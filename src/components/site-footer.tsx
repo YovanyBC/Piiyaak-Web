@@ -12,6 +12,7 @@ const COLUMNAS: { titulo: string; enlaces: { label: string; href: string }[] }[]
       { label: "Homófonos", href: "/homofonos" },
       { label: "Relatos", href: "/relatos" },
       { label: "Sufijos y prefijos", href: "/gramatica/piezas" },
+      { label: "La familia", href: "/parentesco" },
       { label: "Descargar app", href: "/descargar" },
     ],
   },
