@@ -13,7 +13,18 @@ type Fuente = {
   descripcion: string | null
   url: string | null
   escrituras: number
-  obras?: { codigo: string | null; obra: string; autor: string | null; url: string | null; palabras: number; enlace: boolean }[]
+  obras?: {
+    codigo: string | null
+    obra: string
+    autor: string | null
+    url: string | null
+    palabras: number
+    enlace: boolean
+    anio?: number | null
+    clase?: string | null
+    territorio?: string | null
+    notas?: string | null
+  }[]
 }
 
 /**
@@ -79,16 +90,23 @@ export default function FuentesPage() {
               {f.obras && f.obras.length > 0 && (
                 <div className="pt-1">
                   <p className="text-sm font-medium">Cartillas, libros y sitios consultados</p>
-                  <ul className="list-disc pl-5 text-sm">
+                  <ul className="mt-1 space-y-2 text-sm">
                     {f.obras.map((o) => (
-                      <li key={o.codigo ?? o.obra} id={o.codigo ?? undefined} className="scroll-mt-24">
-                        {o.url ? (
-                          <a className="underline break-all" href={o.url} target="_blank" rel="noopener noreferrer">{o.obra}</a>
-                        ) : (
-                          o.obra
-                        )}
-                        {o.autor ? <span className="text-muted-foreground"> · {o.autor}</span> : null}{" "}
-                        <span className="text-muted-foreground">({o.palabras})</span>
+                      <li key={o.codigo ?? o.obra} id={o.codigo ?? undefined} className="scroll-mt-24 rounded-lg bg-muted/40 px-3 py-2 target:ring-2 target:ring-primary">
+                        <p className="font-medium">
+                          {o.url ? (
+                            <a className="underline break-all" href={o.url} target="_blank" rel="noopener noreferrer">{o.obra}</a>
+                          ) : (
+                            o.obra
+                          )}
+                          {o.codigo && <span className="ml-1 text-xs font-normal text-muted-foreground">{o.codigo}</span>}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {[o.clase ? o.clase[0]!.toUpperCase() + o.clase.slice(1) : null, o.autor, o.territorio, `${o.palabras} ${o.palabras === 1 ? "forma" : "formas"} en el diccionario`]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                        {o.notas && <p className="mt-0.5 text-xs leading-relaxed">{o.notas}</p>}
                       </li>
                     ))}
                   </ul>

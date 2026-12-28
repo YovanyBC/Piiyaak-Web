@@ -60,10 +60,13 @@ function conAportante(s: Sello, aportante: string | null): Sello {
   return { ...s, detalle: [s.detalle, `Aportó: ${aportante}.`].filter(Boolean).join(" ") }
 }
 
-function sello(estado: string, fuente: FuenteFila, origen?: string | null): Sello {
-  // Forma copiada a otro territorio por el equipo (sin fuente propia).
+function sello(estado: string, fuente: FuenteFila, origen?: string | null, territorioId?: string | null): Sello {
+  // Forma registrada por el equipo en otro territorio sin fuente propia: es
+  // recopilación (no conocimiento propio de Kwẽe Zi'j).
   if (estado !== "VALIDADO" && !fuente && origen === "PROPIO")
-    return { tipo: "SEGUN_FUENTE", texto: "PIIYAAK (sin validar)", fuente: null, codigo: null, detalle: "Forma registrada por el equipo PIIYAAK para este territorio. Falta validarla con la comunidad." }
+    return territorioId && territorioId !== "wila"
+      ? { tipo: "SEGUN_FUENTE", texto: "Recopilación PIIYAAK (sin validar)", fuente: null, codigo: null, detalle: "Forma recopilada por el equipo PIIYAAK para este territorio. Falta validarla con la comunidad." }
+      : { tipo: "SEGUN_FUENTE", texto: "PIIYAAK (sin validar)", fuente: null, codigo: null, detalle: "Forma registrada por el equipo PIIYAAK para este territorio. Falta validarla con la comunidad." }
   return estado === "VALIDADO"
     ? { tipo: "VALIDADO", texto: "Validado por la comunidad", fuente: null, detalle: null }
     : {
@@ -125,7 +128,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
         .filter((a) => a.url),
       alfabeto: e.alfabeto,
       principal: e.principal,
-      sello: conAportante(sello(e.estado, e.fuente, e.origen), (e.rasgos as { aportante?: string } | null)?.aportante ?? null),
+      sello: conAportante(sello(e.estado, e.fuente, e.origen, e.territorioId), (e.rasgos as { aportante?: string } | null)?.aportante ?? null),
     })),
     temas: f.temas
       .map((t) => (t.tema.padre ? `${t.tema.padre.nombre} › ${t.tema.nombre}` : t.tema.nombre))

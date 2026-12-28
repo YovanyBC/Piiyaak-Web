@@ -145,7 +145,8 @@ export function WordContent({
               {label}
             </Badge>
           ))}
-          {ficha && <SelloFicha sello={ficha.sello} />}
+          {/* El sello es el de la forma que se está mostrando (la del territorio escogido o la principal). */}
+          {ficha && <SelloFicha sello={(miEscritura ?? principalTerr)?.sello ?? ficha.sello} />}
         </div>
       )}
 

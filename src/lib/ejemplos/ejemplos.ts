@@ -191,7 +191,13 @@ export async function ejemplosDeFicha(db: PrismaClient, fichaId: string, limite 
     es: f.es,
     territorio: f.territorioId ? (corto.get(f.territorioId) ?? null) : null,
     etiqueta:
-      f.estado === "VALIDADO" ? "Validado" : f.origen === "FUENTE" ? "Según la fuente" : "Propuesta PIIYAAK (sin validar)",
+      f.estado === "VALIDADO"
+        ? "Validado"
+        : f.origen === "FUENTE"
+          ? "Según la fuente"
+          : f.territorioId && f.territorioId !== "wila"
+            ? "Recopilación PIIYAAK (sin validar)"
+            : "Propuesta PIIYAAK (sin validar)",
     piezas: f.piezas,
   }))
 }
