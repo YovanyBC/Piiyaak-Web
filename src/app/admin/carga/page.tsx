@@ -299,7 +299,7 @@ export default function CargaRapidaPage() {
                 )}
               />
             )}
-            {qEsp.trim() && !ficha && !creando && fichas.length === 0 && (
+            {esp.trim() && qEsp.trim() === esp.trim() && !ficha && !creando && fichas.length === 0 && (
               <p className="mt-1 text-xs text-muted-foreground">
                 No hay ficha con «{qEsp.trim()}».{" "}
                 <button

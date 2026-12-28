@@ -1,34 +1,19 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState } from "react"
 import { BotonLetra } from "@/components/boton-letra"
 import { CopyButton } from "@/components/copy-button"
 import { cambiarCaja, type Caja } from "@/lib/mayusculas"
+import { usePreferenciaCaja, type Ambito } from "@/lib/preferencias-caja"
 
-const CLAVE = "piiyaak-caja-sonidos"
-const Ctx = createContext<{ caja: Caja; setCaja: (c: Caja) => void }>({ caja: "minusculas", setCaja: () => {} })
-
-/** Guarda si el tablero se ve en minúsculas, con mayúscula inicial o en mayúsculas. */
+/** El tablero usa la preferencia «sonidos» (por defecto Aa), la misma de Preferencias. */
 export function CajaProvider({ children }: { children: React.ReactNode }) {
-  const [caja, setCajaEstado] = useState<Caja>("minusculas")
-  useEffect(() => {
-    try {
-      const v = localStorage.getItem(CLAVE) as Caja | null
-      if (v === "minusculas" || v === "mayusculas" || v === "primera") setCajaEstado(v)
-    } catch {
-      // sin almacenamiento: queda en minúsculas
-    }
-  }, [])
-  const setCaja = (c: Caja) => {
-    setCajaEstado(c)
-    try {
-      localStorage.setItem(CLAVE, c)
-    } catch {}
-  }
-  return <Ctx.Provider value={{ caja, setCaja }}>{children}</Ctx.Provider>
+  return <>{children}</>
 }
 
-export const useCaja = () => useContext(Ctx)
+export function useCaja() {
+  const [caja, setCaja] = usePreferenciaCaja("sonidos")
+  return { caja, setCaja }
+}
 
 const OPCIONES: { c: Caja; t: string; d: string }[] = [
   { c: "minusculas", t: "aa", d: "Minúsculas" },
@@ -36,10 +21,10 @@ const OPCIONES: { c: Caja; t: string; d: string }[] = [
   { c: "mayusculas", t: "AA", d: "Mayúsculas" },
 ]
 
-export function SelectorCaja() {
-  const { caja, setCaja } = useCaja()
+export function SelectorCaja({ ambito = "sonidos", etiqueta = "Ver las letras en" }: { ambito?: Ambito; etiqueta?: string }) {
+  const [caja, setCaja] = usePreferenciaCaja(ambito)
   return (
-    <div role="group" aria-label="Ver las letras en" className="inline-flex overflow-hidden rounded-lg border">
+    <div role="group" aria-label={etiqueta} className="inline-flex overflow-hidden rounded-lg border">
       {OPCIONES.map((o) => (
         <button
           key={o.c}

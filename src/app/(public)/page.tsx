@@ -15,6 +15,7 @@ import { InstallBanner } from "@/components/pwa/install-banner";
 import { InstallSectionLazy } from "@/components/pwa/install-section-lazy";
 import { DownloadBanner } from "@/components/download-banner"
 import { Reveal } from "@/components/reveal";
+import { ConvocatoriaUdea } from "@/components/convocatoria-udea";
 import { WordOfDayCard } from "@/components/word-of-day-card";
 import { WordDetailCard } from "@/components/word-detail-card";
 import { useHomeRedirect } from "@/hooks/use-home-redirect";
@@ -169,6 +170,15 @@ function HomeContent() {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        {/* Convocatoria: cursos de Nasa Yuwe en la UdeA */}
+        <section aria-label="Cursos en la Universidad de Antioquia" className="bg-background">
+          <div className="mx-auto max-w-3xl px-4 pb-10 sm:px-6 sm:pb-12">
+            <Reveal>
+              <ConvocatoriaUdea />
+            </Reveal>
           </div>
         </section>
 

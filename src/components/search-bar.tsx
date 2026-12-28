@@ -16,6 +16,7 @@ import { WordDetailCard } from "@/components/word-detail-card";
 import { searchLocalWords, isLocalDBReady } from "@/lib/local-db";
 import { saveSearchHistory } from "@/lib/save-search-history";
 import { AvisoOtroTerritorio } from "@/components/aviso-otro-territorio";
+import { useVerForma } from "@/lib/preferencias-caja";
 
 const SINGLE_CHAR_DEBOUNCE_MS = 1000;
 interface SearchResult {
@@ -98,6 +99,7 @@ function SearchResultRow({
   onHighlight,
   onPlayState,
 }: SearchResultRowProps) {
+  const verForma = useVerForma();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const hasAudio = Boolean(result.audioUrl);
@@ -177,7 +179,7 @@ function SearchResultRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className={`font-medium ${esGrande ? "text-base" : "text-sm"}`}>
-            {result.nasaYuwe}
+            {verForma(result.nasaYuwe)}
           </span>
           <AvisoOtroTerritorio territorio={result.territorioMostrado} />
           <span className={`text-muted-foreground ${esGrande ? "text-sm" : "text-xs"}`}>

@@ -28,6 +28,7 @@ import { Separator } from "@/components/ui/separator"
 import { MEDIA_BUDGET_BYTES, formatMB } from "@/lib/media-sync"
 import { useLocalDB } from "@/hooks/use-local-db"
 import { useOnlineStatus } from "@/hooks/use-online-status"
+import { SelectorCaja } from "@/components/sonidos/caja-sonidos"
 
 // ─── Hydration-safe mount guard ─────────────────────────────────────────────
 
@@ -144,6 +145,16 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
         </DialogHeader>
 
         <div className="mt-2 flex flex-col gap-4">
+          {/* ─── Cómo se ven las palabras ───────────────────────── */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+            <div className="min-w-0">
+              <p className="text-sm font-medium">Palabras en</p>
+              <a href="/preferencias" className="text-xs text-muted-foreground underline-offset-2 hover:underline">
+                Más preferencias
+              </a>
+            </div>
+            <SelectorCaja ambito="palabras" etiqueta="Ver las palabras en" />
+          </div>
           {/* ─── Connection Status ──────────────────────────────── */}
           <div
             className={`flex items-center gap-3 p-3 rounded-lg border ${

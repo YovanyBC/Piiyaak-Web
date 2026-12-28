@@ -23,6 +23,7 @@ const COLUMNAS: { titulo: string; enlaces: { label: string; href: string }[] }[]
       { label: "Créditos", href: "/creditos" },
       { label: "Revisión comunitaria", href: "/revision" },
       { label: "Apoya PIIYAAK", href: "/apoya" },
+      { label: "Preferencias", href: "/preferencias" },
     ],
   },
 ];

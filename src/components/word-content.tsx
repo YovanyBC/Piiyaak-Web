@@ -29,6 +29,7 @@ import { SelloFicha } from "@/components/revision/sello-ficha";
 import { agruparEscrituras } from "@/lib/fichas/ficha-publica";
 import { TERRITORIO_POR_DEFECTO, useMiTerritorio } from "@/lib/mi-territorio";
 import { useTerritorios } from "@/lib/territorios-cliente";
+import { useVerForma } from "@/lib/preferencias-caja";
 
 interface WordContentProps {
   word: WordDetail | null;
@@ -65,6 +66,7 @@ export function WordContent({
 }: WordContentProps) {
   const [miTerritorio] = useMiTerritorio();
   const listaTerr = useTerritorios();
+  const verForma = useVerForma();
   if (isLoading) {
     return <WordDetailSkeleton layout="wide" />;
   }
@@ -156,9 +158,9 @@ export function WordContent({
               lang="pbb"
               className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-primary"
             >
-              {titulo}
+              {verForma(titulo)}
             </h2>
-            <CopyButton text={titulo} />
+            <CopyButton text={verForma(titulo)} />
           </div>
           <p className="mt-0.5 text-lg text-muted-foreground">{word.spanish}</p>
           {ficha && ficha.glosas.length > 0 && (
