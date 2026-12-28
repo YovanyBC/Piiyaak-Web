@@ -55,7 +55,7 @@ const sel = "mt-1 block h-10 w-full rounded-md border bg-background px-2 text-sm
 export default function FormarPage() {
   const [verbos, setVerbos] = useState<VerboPublico[] | null>(null)
   const [verboId, setVerboId] = useState("")
-  const [persona, setPersona] = useState("1s")
+  const [persona, setPersona] = useState("3s")
   const [tiempo, setTiempo] = useState("")
   const [modo, setModo] = useState("")
   const [neg, setNeg] = useState(false)
