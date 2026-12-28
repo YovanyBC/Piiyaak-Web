@@ -1,0 +1,102 @@
+"use client"
+
+import Link from "next/link"
+import { useEffect, useState } from "react"
+import { Breadcrumbs } from "@/components/breadcrumbs"
+import { Skeleton } from "@/components/ui/skeleton"
+
+type Morfema = {
+  id: string
+  forma: string
+  formaCorta: string | null
+  tipo: string
+  rasgo: string
+  significado: string
+  territorioId: string | null
+  fichaId: string | null
+  ejemplo: string | null
+  estado: string
+}
+type Grupo = { id: string; nombre: string; explicacion: string; morfemas: Morfema[] }
+
+const guion = (m: Morfema) => (m.tipo === "prefijo" ? `${m.forma}-` : m.tipo === "circunfijo" ? m.forma : `-${m.forma}`)
+
+/** /gramatica/piezas — Sufijos y prefijos: qué significa cada pieza y dónde aparece. */
+export default function PiezasPage() {
+  const [grupos, setGrupos] = useState<Grupo[] | null>(null)
+  const [soloWila, setSoloWila] = useState(false)
+  useEffect(() => {
+    fetch("/api/gramatica/morfemas")
+      .then((r) => r.json())
+      .then((d: { grupos?: Grupo[] }) => setGrupos(d.grupos ?? []))
+      .catch(() => setGrupos([]))
+  }, [])
+
+  return (
+    <main id="contenido" className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">
+      <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Sufijos y prefijos" }]} />
+      <h1 className="font-serif text-4xl font-bold text-primary">Sufijos y prefijos</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        En Nasa Yuwe muchas ideas se dicen agregando piezas a la palabra: quién lo hace, cuándo, si se niega, si es una orden o el
+        lugar. Aquí está cada pieza con su significado. Las marcadas con <b>Kwẽe Zi&apos;j</b> son propuestas del equipo PIIYAAK para
+        esa variante; las demás son la estructura general. Todo está pendiente de validación con la comunidad.
+      </p>
+      <label className="mt-3 inline-flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={soloWila} onChange={(e) => setSoloWila(e.target.checked)} />
+        Ver solo lo de Kwẽe Zi&apos;j
+      </label>
+
+      {!grupos ? (
+        <Skeleton className="mt-6 h-64" />
+      ) : grupos.length === 0 ? (
+        <p className="mt-6 text-sm text-muted-foreground">Pronto estarán aquí las piezas de la gramática.</p>
+      ) : (
+        <div className="mt-6 space-y-6">
+          {grupos.map((g) => {
+            const lista = soloWila ? g.morfemas.filter((m) => m.territorioId === "wila") : g.morfemas
+            if (lista.length === 0) return null
+            return (
+              <section key={g.id} aria-labelledby={`g-${g.id}`}>
+                <h2 id={`g-${g.id}`} className="font-sans text-lg font-bold">
+                  {g.nombre}
+                </h2>
+                <p className="text-sm text-muted-foreground">{g.explicacion}</p>
+                <ul className="mt-2 divide-y rounded-xl border">
+                  {lista.map((m) => (
+                    <li key={m.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3 py-2">
+                      <span lang="pbb" className="min-w-20 font-mono text-base font-semibold text-primary">
+                        {guion(m)}
+                        {m.formaCorta ? <span className="text-sm font-normal text-muted-foreground"> / -{m.formaCorta}</span> : null}
+                      </span>
+                      <span className="flex-1 text-sm">{m.significado}</span>
+                      {m.territorioId === "wila" && (
+                        <span className="rounded-full bg-amber-100 px-2 py-px text-2xs text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">Kwẽe Zi&apos;j</span>
+                      )}
+                      {(m.ejemplo || m.fichaId) && (
+                        <span className="basis-full text-xs text-muted-foreground">
+                          {m.ejemplo && (
+                            <>
+                              Ejemplo: <span lang="pbb">{m.ejemplo}</span>
+                            </>
+                          )}
+                          {m.fichaId && (
+                            <>
+                              {m.ejemplo ? " · " : ""}
+                              <Link href={`/palabra/${m.fichaId}`} className="underline underline-offset-2">
+                                Ver ficha y frases de ejemplo
+                              </Link>
+                            </>
+                          )}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          })}
+        </div>
+      )}
+    </main>
+  )
+}

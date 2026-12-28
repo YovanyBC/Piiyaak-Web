@@ -30,6 +30,7 @@ import { TERRITORIO_POR_DEFECTO, useMiTerritorio } from "@/lib/mi-territorio";
 import { useTerritorios } from "@/lib/territorios-cliente";
 import { useVerForma } from "@/lib/preferencias-caja";
 import { EjemplosFicha } from "@/components/ejemplos-ficha";
+import { FormasFicha } from "@/components/formas-ficha";
 
 interface WordContentProps {
   word: WordDetail | null;
@@ -341,6 +342,7 @@ export function WordContent({
           </div>
         )}
 
+        <FormasFicha fichaId={word.id} />
         <EjemplosFicha fichaId={word.id} antiguos={word.examples} />
 
         {/* Favorite button */}

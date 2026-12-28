@@ -419,6 +419,12 @@ model Ficha {
   prestamoDe    String?                          // "mico"
   prestamoLengua String?                         // "español"
   uso           String?  @db.Text                // sufijos y marcas
+  /// Gramática (propuesta PIIYAAK, se valida como lo demás).
+  claseRaiz         ClaseRaiz?                     // N, VN, Q, V
+  claseVerbo        ClaseVerbo?                    // DESCRIPTIVO (ser, estar, tener…) o ACCION
+  vocalImperfectivo String?                        // e (deh → dehe'th), u (u'p → u'pukuk)
+  raizLarga         String?                        // piiya, fxi'ze: la forma al agregar piezas
+  lexicoEstado      EstadoRevision @default(BORRADOR)
   estado        EstadoRevision @default(BORRADOR)
   creadoPor     String?
   creadoEn      DateTime @default(now())
@@ -508,7 +514,47 @@ model FormaGramatical {
   rasgos       Json?
   orden        Int     @default(0)
   estado       EstadoRevision @default(BORRADOR)
+  /// Lo que proponía el motor de gramática al registrarla y si coincide con lo que dijo el hablante.
+  propuestaMotor String?
+  coincide     Boolean?
+  fuente       String?                            // hoja de traducciones, taller, audio…
+  creadoPor    String?
+  creadoEn     DateTime @default(now())
   escritura    Escritura @relation(fields: [escrituraId], references: [id], onDelete: Cascade)
+}
+
+enum ClaseRaiz {
+  N
+  VN
+  Q
+  V
+}
+
+enum ClaseVerbo {
+  DESCRIPTIVO
+  ACCION
+}
+
+/// Sufijos, prefijos y demás piezas con que se forman las palabras.
+model Morfema {
+  id           String   @id @default(cuid())
+  forma        String                            // ku'
+  formaCorta   String?                           // k (tras vocal)
+  tipo         String   @default("sufijo")       // sufijo | prefijo | circunfijo
+  grupo        String                            // persona, tiempo, fase, caso, derivación…
+  rasgo        String                            // D2, NEG, 1S.ASER…
+  significado  String
+  territorioId String?                           // null = estructura general
+  fichaId      String?                           // ficha del diccionario de esta pieza (a', k…)
+  ejemplo      String?
+  orden        Int      @default(0)
+  estado       EstadoRevision @default(SEGUN_FUENTE)
+  creadoEn     DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+  eliminadoEn  DateTime?
+
+  @@index([grupo, orden])
+  @@index([fichaId])
 }
 
 model Relacion {

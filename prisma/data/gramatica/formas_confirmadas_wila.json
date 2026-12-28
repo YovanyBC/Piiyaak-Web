@@ -1,0 +1,698 @@
+[
+ {
+  "rasgos": {
+   "raiz": "deh",
+   "vol": "VOL",
+   "persona": "3s"
+  },
+  "forma": "Deewẽ'",
+  "nota": "quiere dormir",
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "deh",
+   "persona": "3s"
+  },
+  "forma": "Dehk",
+  "nota": "durmió",
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "ũ'",
+   "persona": "3s"
+  },
+  "forma": "Ũ'k",
+  "nota": "comió",
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "deh",
+   "impf": "e",
+   "fase": "INT",
+   "persona": "3p"
+  },
+  "forma": "Deheçkta'",
+  "nota": "dormían (Tupa mama)",
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "yahy",
+   "impf": "i",
+   "modo": "EXH"
+  },
+  "forma": "Yaayiik",
+  "nota": "pensemos",
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "ũ'",
+   "modo": "SEC"
+  },
+  "forma": "Ũ'çx",
+  "nota": "habiendo comido",
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "aph",
+   "modo": "IMP"
+  },
+  "forma": "Maph",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "ezee",
+   "modo": "IMP"
+  },
+  "forma": "Mezee",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "ĩ'pxh",
+   "modo": "IMP"
+  },
+  "forma": "Mĩ'pxh",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "bele",
+   "modo": "IMP"
+  },
+  "forma": "Beele",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "çuhde",
+   "modo": "IMP"
+  },
+  "forma": "Zuhde",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "deewuu",
+   "modo": "IMP"
+  },
+  "forma": "Mdeewuu",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "txiit",
+   "modo": "IMP"
+  },
+  "forma": "Dxiit",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "pa'j",
+   "modo": "IMP"
+  },
+  "forma": "Ba'j",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "kaah",
+   "modo": "IMP"
+  },
+  "forma": "Gaah",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "piiy",
+   "modo": "PROH"
+  },
+  "forma": "Piiynu",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "pew",
+   "modo": "PROH"
+  },
+  "forma": "Pewnu",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "sxihka",
+   "modo": "PROH"
+  },
+  "forma": "Sxikanu",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "piiy",
+   "larga": "piiya",
+   "der": "FACT"
+  },
+  "forma": "Kpiiya'j",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "fxi'z",
+   "larga": "fxi'ze",
+   "der": "FACT"
+  },
+  "forma": "Kfxi'ze'j",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "sxihka",
+   "larga": "sxiika",
+   "der": "FACT"
+  },
+  "forma": "Ksxiika'j",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "iis",
+   "larga": "iisa",
+   "der": "FACT"
+  },
+  "forma": "Kiisa'",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "piiy",
+   "larga": "piiya",
+   "der": "FACT",
+   "nominal": true
+  },
+  "forma": "Kpiiya'jnas",
+  "nota": "el que hace aprender",
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "persona": "1s"
+  },
+  "forma": "Wẽeth",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "persona": "2s"
+  },
+  "forma": "Wẽeg",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "persona": "1p"
+  },
+  "forma": "Wẽethã'w",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "persona": "2p"
+  },
+  "forma": "Wẽei'w",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "persona": "3p",
+   "estativo": true
+  },
+  "forma": "Wẽetã'",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "neg": true,
+   "persona": "1s"
+  },
+  "forma": "Wẽemeeth",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "neg": true,
+   "persona": "2s"
+  },
+  "forma": "Wẽemeeg",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "neg": true,
+   "persona": "3s",
+   "estativo": true
+  },
+  "forma": "Wẽeme'",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "neg": true,
+   "persona": "1p"
+  },
+  "forma": "Wẽemeethã'w",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "dist": "D2",
+   "persona": "1s"
+  },
+  "forma": "Wẽeku'th",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "dist": "D2",
+   "persona": "1s",
+   "continuo": true
+  },
+  "forma": "Wẽeku'thyu'",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "dist": "D2",
+   "persona": "1p"
+  },
+  "forma": "Wẽekthã'w",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "modo": "FUT",
+   "persona": "1s"
+  },
+  "forma": "Wẽje'n",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "modo": "FUT",
+   "persona": "2s"
+  },
+  "forma": "Wẽje'ni'g",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "modo": "FUT",
+   "persona": "1p"
+  },
+  "forma": "Wẽje'nkha'w",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "modo": "FUT",
+   "persona": "3p"
+  },
+  "forma": "Wẽjeçn",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "modo": "FUT",
+   "neg": true,
+   "persona": "1s"
+  },
+  "forma": "Wẽeme'n",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "modo": "FUT",
+   "neg": true,
+   "persona": "2s"
+  },
+  "forma": "Wẽemeeni'g",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "modo": "FUT",
+   "neg": true,
+   "persona": "3s"
+  },
+  "forma": "Wẽemeen",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "persona": "3s",
+   "estativo": true
+  },
+  "forma": "Wẽea'",
+  "nota": "descriptivo: -a' completo",
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "jii",
+   "persona": "3s",
+   "estativo": true
+  },
+  "forma": "Jiia'",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "dist": "D2",
+   "persona": "3s"
+  },
+  "forma": "Wẽekuk",
+  "nota": "tuvo hambre",
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "dist": "D2",
+   "persona": "2p"
+  },
+  "forma": "Wẽeku'w",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "dist": "D2",
+   "persona": "3p"
+  },
+  "forma": "Wẽekuç",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "wẽe",
+   "neg": true,
+   "dist": "D2",
+   "persona": "1s"
+  },
+  "forma": "Wẽemeeku'th",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "u'p",
+   "persona": "1p"
+  },
+  "forma": "U'ptha'w",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "u'p",
+   "persona": "3p",
+   "estativo": true
+  },
+  "forma": "U'pta'",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "u'p",
+   "impf": "u",
+   "estativo": true,
+   "dist": "D2",
+   "persona": "3s"
+  },
+  "forma": "U'pukuk",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "u'p",
+   "impf": "u",
+   "estativo": true,
+   "dist": "D2",
+   "persona": "1s"
+  },
+  "forma": "U'puku'th",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "u'p",
+   "impf": "u",
+   "estativo": true,
+   "dist": "D2",
+   "persona": "1s",
+   "continuo": true
+  },
+  "forma": "U'pku'thyu'",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "uwe",
+   "impf": "e",
+   "aspecto": "IMPF",
+   "persona": "1s"
+  },
+  "forma": "Uwe'th",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "uwe",
+   "persona": "1s"
+  },
+  "forma": "Uweth",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "deh",
+   "persona": "1p"
+  },
+  "forma": "Dehtha'w",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "deh",
+   "dist": "D2",
+   "persona": "1p"
+  },
+  "forma": "Dehktha'w",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "deh",
+   "dist": "D2",
+   "persona": "2p"
+  },
+  "forma": "Dehku'w",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "deh",
+   "modo": "FUT",
+   "persona": "1s"
+  },
+  "forma": "Dehe'n",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "deh",
+   "modo": "PROH"
+  },
+  "forma": "Deenuu",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "deh",
+   "neg": true,
+   "persona": "1s"
+  },
+  "forma": "Dehmeeth",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "deh",
+   "dist": "D2",
+   "persona": "1s"
+  },
+  "forma": "Dehku'th",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "u'p",
+   "persona": "1s"
+  },
+  "forma": "U'pth",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ },
+ {
+  "rasgos": {
+   "raiz": "u'p",
+   "persona": "3s",
+   "estativo": true
+  },
+  "forma": "U'pa'",
+  "nota": null,
+  "perfil": "wila",
+  "estado": "CONFIRMADA_EQUIPO"
+ }
+]
