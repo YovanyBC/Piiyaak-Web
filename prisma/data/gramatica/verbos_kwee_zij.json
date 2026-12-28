@@ -1,0 +1,394 @@
+[
+ {
+  "codigo": "C-00343",
+  "espanol": "Casa",
+  "raiz": "Yat",
+  "claseRaiz": "VN",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": null,
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": []
+ },
+ {
+  "codigo": "C-00291",
+  "espanol": "Tierra",
+  "raiz": "Txiwe",
+  "claseRaiz": "VN",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": null,
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": []
+ },
+ {
+  "codigo": "C-00318",
+  "espanol": "Agarrar",
+  "raiz": "Uwe",
+  "claseRaiz": "V",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": "e",
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "Uwe'th",
+    "significado": "yo agarro (siempre)",
+    "modo": null
+   },
+   {
+    "forma": "Uweth",
+    "significado": "yo acabo de agarrar",
+    "modo": null
+   }
+  ]
+ },
+ {
+  "codigo": "C-02762",
+  "espanol": "Querer",
+  "raiz": "Wẽe",
+  "claseRaiz": "V",
+  "claseVerbo": "DESCRIPTIVO",
+  "vocalImperfectivo": null,
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": []
+ },
+ {
+  "codigo": "C-02759",
+  "espanol": "Dormir",
+  "raiz": "Deh",
+  "claseRaiz": "V",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": "e",
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": []
+ },
+ {
+  "codigo": "C-00664",
+  "espanol": "Comer",
+  "raiz": "Ũ'",
+  "claseRaiz": "V",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": null,
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "Ũ'çx",
+    "significado": "habiendo comido",
+    "modo": null
+   }
+  ]
+ },
+ {
+  "codigo": "C-00337",
+  "espanol": "Jigra",
+  "raiz": "Ya'ja",
+  "claseRaiz": "VN",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": null,
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": []
+ },
+ {
+  "codigo": "C-00160",
+  "espanol": "Olla",
+  "raiz": "Miçh",
+  "claseRaiz": "VN",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": null,
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": []
+ },
+ {
+  "codigo": "C-00140",
+  "espanol": "Piedra",
+  "raiz": "Kwet",
+  "claseRaiz": "VN",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": null,
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": []
+ },
+ {
+  "codigo": "C-00232",
+  "espanol": "Sol",
+  "raiz": "Sek",
+  "claseRaiz": "VN",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": null,
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": []
+ },
+ {
+  "codigo": "C-03001",
+  "espanol": "Pensar, recordar, reflexionar",
+  "raiz": "Yahy",
+  "claseRaiz": "V",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": "i",
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "Yahy",
+    "significado": "pensar, recordar, reflexionar",
+    "modo": null
+   },
+   {
+    "forma": "Yaayiik",
+    "significado": "pensemos, recordemos, reflexionemos",
+    "modo": "EXH"
+   }
+  ]
+ },
+ {
+  "codigo": "C-03002",
+  "espanol": "Aprender",
+  "raiz": "Piiy",
+  "claseRaiz": "V",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": "a",
+  "raizLarga": "piiya",
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "Piiynu",
+    "significado": "no aprenda",
+    "modo": null
+   },
+   {
+    "forma": "Kpiiya'j",
+    "significado": "hacer aprender, enseñar",
+    "modo": null
+   },
+   {
+    "forma": "Piiynas",
+    "significado": "estudiante",
+    "modo": null
+   },
+   {
+    "forma": "Kpiiya'jnas",
+    "significado": "el que enseña",
+    "modo": null
+   }
+  ]
+ },
+ {
+  "codigo": "C-03003",
+  "espanol": "Reír",
+  "raiz": "Sxihka",
+  "claseRaiz": "VN",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": "a",
+  "raizLarga": "sxiika",
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "Sxikanu",
+    "significado": "no se ría",
+    "modo": null
+   },
+   {
+    "forma": "Ksxiika'j",
+    "significado": "hacer reír",
+    "modo": null
+   },
+   {
+    "forma": "Ksxiika'jnas",
+    "significado": "el que hace reír",
+    "modo": null
+   }
+  ]
+ },
+ {
+  "codigo": "C-03004",
+  "espanol": "Vivir",
+  "raiz": "Fxi'z",
+  "claseRaiz": "V",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": "a",
+  "raizLarga": "fxi'ze",
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": []
+ },
+ {
+  "codigo": "C-03005",
+  "espanol": "Estar (sentado o no alargado)",
+  "raiz": "U'p",
+  "claseRaiz": "V",
+  "claseVerbo": "DESCRIPTIVO",
+  "vocalImperfectivo": "u",
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "U'puku'th",
+    "significado": "yo estuve",
+    "modo": null
+   },
+   {
+    "forma": "U'pku'thyu'",
+    "significado": "yo estaba",
+    "modo": null
+   },
+   {
+    "forma": "U'pukuk",
+    "significado": "él estuvo",
+    "modo": null
+   },
+   {
+    "forma": "Yatt u'puçmeeku'th",
+    "significado": "yo no solía estar en la casa",
+    "modo": null
+   },
+   {
+    "forma": "Meeth",
+    "significado": "no estoy",
+    "modo": null
+   }
+  ]
+ },
+ {
+  "codigo": "C-03006",
+  "espanol": "Estar (acostado o alargado)",
+  "raiz": "Ũs",
+  "claseRaiz": "V",
+  "claseVerbo": "DESCRIPTIVO",
+  "vocalImperfectivo": "u",
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "Ũsuuk",
+    "significado": "invitación: vamos a estar",
+    "modo": "EXH"
+   }
+  ]
+ },
+ {
+  "codigo": "C-03007",
+  "espanol": "Tener",
+  "raiz": "Ji'p",
+  "claseRaiz": "V",
+  "claseVerbo": "DESCRIPTIVO",
+  "vocalImperfectivo": "u",
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "Ji'puuk",
+    "significado": "invitación: vamos a tener",
+    "modo": "EXH"
+   }
+  ]
+ },
+ {
+  "codigo": "C-03008",
+  "espanol": "Saber",
+  "raiz": "Jii",
+  "claseRaiz": "V",
+  "claseVerbo": "DESCRIPTIVO",
+  "vocalImperfectivo": "u",
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "Jiyuuk",
+    "significado": "invitación: vamos a saber",
+    "modo": "EXH"
+   }
+  ]
+ },
+ {
+  "codigo": "C-03009",
+  "espanol": "Sembrar",
+  "raiz": "Uh",
+  "claseRaiz": "V",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": "a",
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "Uhaak",
+    "significado": "invitación: vamos a sembrar",
+    "modo": "EXH"
+   }
+  ]
+ },
+ {
+  "codigo": "C-03010",
+  "espanol": "Contar",
+  "raiz": "Isa",
+  "claseRaiz": "V",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": "a",
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "Isaak",
+    "significado": "invitación: vamos a contar",
+    "modo": "EXH"
+   }
+  ]
+ },
+ {
+  "codigo": "C-03011",
+  "espanol": "Mirar",
+  "raiz": "Theg",
+  "claseRaiz": "V",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": "u",
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "Theguuk",
+    "significado": "invitación: vamos a mirar",
+    "modo": "EXH"
+   }
+  ]
+ },
+ {
+  "codigo": "C-03012",
+  "espanol": "Bailar",
+  "raiz": "Ku'j",
+  "claseRaiz": "V",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": "u",
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "Ku'juuk",
+    "significado": "invitación: vamos a bailar",
+    "modo": "EXH"
+   }
+  ]
+ },
+ {
+  "codigo": "C-03013",
+  "espanol": "Jugar",
+  "raiz": "Pweese'j",
+  "claseRaiz": "V",
+  "claseVerbo": "ACCION",
+  "vocalImperfectivo": "e",
+  "raizLarga": null,
+  "estadoClase": "Pendiente de revisión",
+  "formasRegistradas": [
+   {
+    "forma": "Pweese'jeek",
+    "significado": "invitación: vamos a jugar",
+    "modo": "EXH"
+   }
+  ]
+ }
+]
