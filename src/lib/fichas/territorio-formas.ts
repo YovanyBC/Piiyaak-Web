@@ -6,7 +6,15 @@
  */
 import type { PrismaClient } from "@prisma/client"
 
-export type ConTerritorio<T> = T & { nasaYuwePrincipal?: string; formaDelTerritorio?: boolean }
+export type ConTerritorio<T> = T & {
+  nasaYuwePrincipal?: string
+  formaDelTerritorio?: boolean
+  /** Si la forma que se ve es de OTRO territorio (no hay en el escogido): su nombre corto. */
+  territorioMostrado?: string
+}
+
+/** Sin territorio escogido se muestra Kwẽe Zi'j. */
+const POR_DEFECTO = "wila"
 
 export function territorioDeLaUrl(url: string): string | null {
   try {
@@ -22,7 +30,8 @@ export async function aplicarTerritorio<T extends { id: string; nasaYuwe: string
   palabras: T[],
   territorioId: string | null
 ): Promise<ConTerritorio<T>[]> {
-  if (!territorioId || palabras.length === 0) return palabras
+  if (palabras.length === 0) return palabras
+  if (!territorioId) return marcarOtroTerritorio(db, palabras, POR_DEFECTO)
   try {
     const esc = await db.escritura.findMany({
       where: {
@@ -68,7 +77,7 @@ export async function aplicarTerritorio<T extends { id: string; nasaYuwe: string
       const k = e?.audios[0] ? keyDe.get(e.audios[0].mediaAssetId) : undefined
       return k ? `${base}/${k}` : null
     }
-    return palabras.map((p) => {
+    const conForma = palabras.map((p) => {
       const f = forma.get(p.id)
       if (!f || f === p.nasaYuwe) return p
       return {
@@ -79,6 +88,28 @@ export async function aplicarTerritorio<T extends { id: string; nasaYuwe: string
         ...("audioUrl" in p ? { audioUrl: audioDe(p.id, f) } : {}),
       }
     })
+    // Las que no tienen forma en el territorio escogido muestran la principal: se marca de qué territorio es.
+    const sinForma = conForma.filter((p) => !forma.has(p.id))
+    const marcadas = new Map((await marcarOtroTerritorio(db, sinForma, territorioId)).map((p) => [p.id, p]))
+    return conForma.map((p) => marcadas.get(p.id) ?? p)
+  } catch {
+    return palabras
+  }
+}
+
+/** Marca `territorioMostrado` en las palabras cuya forma principal no es del territorio indicado. */
+async function marcarOtroTerritorio<T extends { id: string }>(db: PrismaClient, palabras: T[], territorioId: string): Promise<ConTerritorio<T>[]> {
+  if (palabras.length === 0) return palabras
+  try {
+    const principales = await db.escritura.findMany({
+      where: { fichaId: { in: palabras.map((p) => p.id) }, principal: true, eliminadoEn: null },
+      select: { fichaId: true, territorioId: true, territorio: { select: { corto: true, nombreNasa: true } } },
+    })
+    const otro = new Map<string, string>()
+    for (const e of principales) {
+      if (e.territorioId && e.territorioId !== territorioId) otro.set(e.fichaId, e.territorio?.corto || e.territorio?.nombreNasa || e.territorioId)
+    }
+    return palabras.map((p) => (otro.has(p.id) ? { ...p, territorioMostrado: otro.get(p.id) } : p))
   } catch {
     return palabras
   }

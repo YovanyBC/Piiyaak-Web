@@ -15,6 +15,7 @@ import { SuggestWordModal } from "@/components/suggest-word-modal";
 import { WordDetailCard } from "@/components/word-detail-card";
 import { searchLocalWords, isLocalDBReady } from "@/lib/local-db";
 import { saveSearchHistory } from "@/lib/save-search-history";
+import { AvisoOtroTerritorio } from "@/components/aviso-otro-territorio";
 
 const SINGLE_CHAR_DEBOUNCE_MS = 1000;
 interface SearchResult {
@@ -24,6 +25,8 @@ interface SearchResult {
   pronunciation: string | null;
   category: string | null;
   audioUrl?: string | null;
+  /** La forma que se ve es de otro territorio (no hay en el escogido). */
+  territorioMostrado?: string;
 }
 
 /** Accent-insensitive compare so grouping matches the API ranking (LIKE collation). */
@@ -176,6 +179,7 @@ function SearchResultRow({
           <span className={`font-medium ${esGrande ? "text-base" : "text-sm"}`}>
             {result.nasaYuwe}
           </span>
+          <AvisoOtroTerritorio territorio={result.territorioMostrado} />
           <span className={`text-muted-foreground ${esGrande ? "text-sm" : "text-xs"}`}>
             — {result.spanish}
           </span>

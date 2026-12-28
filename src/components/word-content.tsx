@@ -27,7 +27,8 @@ import { CopyButton } from "@/components/copy-button";
 import { SugerirCambio } from "@/components/revision/sugerir-cambio";
 import { SelloFicha } from "@/components/revision/sello-ficha";
 import { agruparEscrituras } from "@/lib/fichas/ficha-publica";
-import { useMiTerritorio } from "@/lib/mi-territorio";
+import { TERRITORIO_POR_DEFECTO, useMiTerritorio } from "@/lib/mi-territorio";
+import { useTerritorios } from "@/lib/territorios-cliente";
 
 interface WordContentProps {
   word: WordDetail | null;
@@ -63,6 +64,7 @@ export function WordContent({
   onLoginClick,
 }: WordContentProps) {
   const [miTerritorio] = useMiTerritorio();
+  const listaTerr = useTerritorios();
   if (isLoading) {
     return <WordDetailSkeleton layout="wide" />;
   }
@@ -93,7 +95,14 @@ export function WordContent({
     miEscritura && miEscritura.forma !== word.nasaYuwe
       ? (ficha?.escrituras.find((e) => e.territorioId === miTerritorio && e.audios?.length)?.audios[0]?.url ?? null)
       : null;
-  const sinFormaEnMiTerritorio = Boolean(ficha && miTerritorio && !miEscritura);
+  // Sin forma en el territorio escogido (o en Kwẽe Zi'j, si no escogió): se
+  // muestra la principal y se dice de qué territorio es.
+  const terrVisto = miTerritorio ?? TERRITORIO_POR_DEFECTO;
+  const nombreTerr = (id: string | null | undefined) =>
+    listaTerr.find((t) => t.id === id)?.corto || listaTerr.find((t) => t.id === id)?.nombreNasa || null;
+  const sinFormaEnMiTerritorio = Boolean(
+    ficha && !ficha.escrituras.some((e) => e.territorioId === terrVisto) && principalTerr && principalTerr.territorioId !== terrVisto
+  );
   // Territorios que escriben igual que la forma principal (sin el principal).
   const igualEn = grupos.principal?.territorios.filter((t) => t.id !== escrituraPrincipal?.territorioId) ?? [];
   const totalOtros = igualEn.length + grupos.otras.reduce((n, g) => n + g.territorios.length, 0);
@@ -169,7 +178,10 @@ export function WordContent({
             </p>
           )}
           {sinFormaEnMiTerritorio && (
-            <p className="text-xs text-muted-foreground">Aún no está la escritura de tu territorio; se muestra la principal.</p>
+            <p className="text-xs text-amber-800 dark:text-amber-300">
+              Aún no está la escritura de {nombreTerr(terrVisto) ?? "tu territorio"}; se muestra la de{" "}
+              {principalTerr?.territorioCorto ?? nombreTerr(principalTerr?.territorioId) ?? "otro territorio"}.
+            </p>
           )}
           {escrituraPrincipal?.territorio && (
             <p className="text-xs text-muted-foreground">
