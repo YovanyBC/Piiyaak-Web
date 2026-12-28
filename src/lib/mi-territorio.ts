@@ -8,6 +8,8 @@ import { useEffect, useState } from "react"
 
 const CLAVE = "piiyaak:mi-territorio"
 const EVENTO = "piiyaak:mi-territorio"
+/** Sin elección, se muestra Kwẽe Zi'j (la escritura principal de las fichas). */
+export const TERRITORIO_POR_DEFECTO = "wila"
 
 export function leerMiTerritorio(): string | null {
   try {

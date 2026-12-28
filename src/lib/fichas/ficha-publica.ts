@@ -84,7 +84,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
       escrituras: {
         where: { eliminadoEn: null },
         include: {
-          territorio: { select: { nombre: true, corto: true } },
+          territorio: { select: { nombre: true, corto: true, publico: true } },
           fuente: { select: { codigo: true, corto: true, nombre: true, permisos: true, tipo: true, anio: true, url: true } },
           audios: { where: { eliminadoEn: null, estado: { in: ["VALIDADO", "SEGUN_FUENTE"] } }, orderBy: { creadoEn: "asc" } },
         },
@@ -100,8 +100,10 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
     : []
   const base = (process.env.R2_PUBLIC_BASE_URL ?? "").replace(/\/$/, "")
   const urlDe = new Map(assets.map((a) => [a.id, `${base}/${a.objectKey}`]))
+  // Las formas de territorios ocultos del sitio no se muestran (la principal siempre).
   const escrituras = f.escrituras
     .filter((e) => visible(e.estado))
+    .filter((e) => e.principal || !e.territorio || e.territorio.publico !== false)
     .sort((a, b) => Number(b.principal) - Number(a.principal))
   const fuentePrincipal = escrituras[0]?.fuente ?? null
   return {

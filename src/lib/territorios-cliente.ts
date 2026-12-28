@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { guardarMiTerritorio, leerMiTerritorio } from "@/lib/mi-territorio"
 
 export type TerritorioPublico = {
   id: string
@@ -22,7 +23,14 @@ let cache: Promise<TerritorioPublico[]> | null = null
 function cargar(): Promise<TerritorioPublico[]> {
   cache ??= fetch("/api/territorios")
     .then((r) => (r.ok ? r.json() : { territorios: [] }))
-    .then((d: { territorios?: TerritorioPublico[] }) => d.territorios ?? [])
+    .then((d: { territorios?: TerritorioPublico[] }) => {
+      const lista = d.territorios ?? []
+      // Quien tenía guardado un territorio que ya no se muestra vuelve a
+      // Kwẽe Zi'j (la escritura principal, que es la opción por defecto).
+      const mio = leerMiTerritorio()
+      if (lista.length && mio && !lista.some((t) => t.id === mio)) guardarMiTerritorio(null)
+      return lista
+    })
     .catch(() => {
       cache = null
       return []
