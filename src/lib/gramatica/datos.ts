@@ -325,3 +325,33 @@ export async function importarCsv(db: PrismaClient, texto: string, userId: strin
   }
   return rep
 }
+
+/** Todos los sufijos y prefijos para el panel (incluye archivados al final). */
+export async function morfemasAdmin(db: PrismaClient) {
+  return db.morfema.findMany({ where: { eliminadoEn: null }, orderBy: [{ grupo: "asc" }, { orden: "asc" }] })
+}
+
+export type CambiosMorfema = { forma?: string; formaCorta?: string | null; significado?: string; ejemplo?: string | null; estado?: string }
+
+/** Corregir un sufijo o prefijo: forma, significado, ejemplo o estado (RETIRADO = archivado). */
+export async function editarMorfema(db: PrismaClient, id: string, c: CambiosMorfema) {
+  const data: Record<string, unknown> = {}
+  if (c.forma !== undefined) {
+    const f = normalizaForma(c.forma).slice(0, 60)
+    if (!f) throw new ErrorGramatica("La forma no puede quedar vacía.")
+    data.forma = f
+  }
+  if (c.formaCorta !== undefined) data.formaCorta = c.formaCorta ? normalizaForma(c.formaCorta).slice(0, 60) : null
+  if (c.significado !== undefined) {
+    if (!c.significado.trim()) throw new ErrorGramatica("Escribe el significado.")
+    data.significado = c.significado.trim().slice(0, 190)
+  }
+  if (c.ejemplo !== undefined) data.ejemplo = c.ejemplo ? normalizaForma(c.ejemplo).slice(0, 190) : null
+  if (c.estado !== undefined) {
+    if (!["SEGUN_FUENTE", "VALIDADO", "CAMBIOS_PEDIDOS", "RETIRADO"].includes(c.estado)) throw new ErrorGramatica("Estado no válido.")
+    data.estado = c.estado
+  }
+  const existe = await db.morfema.findUnique({ where: { id }, select: { id: true } })
+  if (!existe) throw new ErrorGramatica("No se encontró la pieza.", 404)
+  return db.morfema.update({ where: { id }, data })
+}

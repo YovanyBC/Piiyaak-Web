@@ -88,6 +88,7 @@ export default function GramaticaAdminPage() {
       </section>
       {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
       {g && <FichaGramatica key={g.id} g={g} onCambio={() => fichaId && void cargar(fichaId)} onError={setError} />}
+      <EditarMorfemas />
       <ImportarCsv />
     </>
   )
@@ -333,5 +334,73 @@ function ImportarCsv() {
       </Button>
       {rep && <pre className="mt-2 max-h-64 overflow-auto rounded bg-muted p-2 text-xs">{rep}</pre>}
     </details>
+  )
+}
+
+type MorfemaAdmin = { id: string; forma: string; formaCorta: string | null; grupo: string; significado: string; ejemplo: string | null; territorioId: string | null; estado: string }
+
+function EditarMorfemas() {
+  const [lista, setLista] = useState<MorfemaAdmin[] | null>(null)
+  const [filtro, setFiltro] = useState("")
+  const cargar = () =>
+    pedir<{ morfemas: MorfemaAdmin[] }>("/api/admin/gramatica/morfemas")
+      .then((r) => setLista(r.morfemas))
+      .catch(() => setLista([]))
+  return (
+    <details className="mt-6 rounded-lg border p-3 text-sm" onToggle={(e) => (e.currentTarget.open && !lista ? void cargar() : undefined)}>
+      <summary className="cursor-pointer font-medium">Sufijos y prefijos (corregir significado y ejemplos)</summary>
+      <Input className="mt-2 h-8 max-w-xs" value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Filtrar: wẽ, tiempo, caso…" />
+      {!lista ? (
+        <p className="mt-2 text-xs text-muted-foreground">Cargando…</p>
+      ) : (
+        <ul className="mt-2 divide-y">
+          {lista
+            .filter((m) => !filtro.trim() || `${m.forma} ${m.formaCorta ?? ""} ${m.grupo} ${m.significado}`.toLowerCase().includes(filtro.toLowerCase()))
+            .map((m) => (
+              <FilaMorfema key={m.id} m={m} onGuardado={cargar} />
+            ))}
+        </ul>
+      )}
+    </details>
+  )
+}
+
+function FilaMorfema({ m, onGuardado }: { m: MorfemaAdmin; onGuardado: () => void }) {
+  const [forma, setForma] = useState(m.forma)
+  const [significado, setSignificado] = useState(m.significado)
+  const [ejemplo, setEjemplo] = useState(m.ejemplo ?? "")
+  const [msg, setMsg] = useState("")
+  const guardar = async (cambios: Record<string, unknown>) => {
+    try {
+      await pedir(`/api/admin/gramatica/morfemas/${m.id}`, { method: "PATCH", body: JSON.stringify(cambios) })
+      setMsg("Guardado")
+      onGuardado()
+    } catch (e) {
+      setMsg((e as Error).message)
+    }
+  }
+  const cambiado = forma !== m.forma || significado !== m.significado || ejemplo !== (m.ejemplo ?? "")
+  return (
+    <li className="grid gap-1 py-2 sm:grid-cols-[7rem_1fr_1fr_auto] sm:items-center">
+      <Input className="h-8 font-mono" lang="pbb" value={forma} onChange={(e) => setForma(e.target.value)} aria-label="Forma" />
+      <Input className="h-8" value={significado} onChange={(e) => setSignificado(e.target.value)} aria-label="Significado" />
+      <Input className="h-8" lang="pbb" value={ejemplo} onChange={(e) => setEjemplo(e.target.value)} placeholder="Ejemplo" aria-label="Ejemplo" />
+      <span className="flex items-center gap-1">
+        <span className="text-2xs text-muted-foreground">
+          {m.grupo}
+          {m.territorioId ? " · Kwẽe Zi'j" : ""}
+          {m.estado === "RETIRADO" ? " · archivado" : ""}
+        </span>
+        {cambiado && (
+          <Button size="sm" className="h-7 px-2 text-xs" onClick={() => void guardar({ forma, significado, ejemplo })}>
+            Guardar
+          </Button>
+        )}
+        <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => void guardar({ estado: m.estado === "RETIRADO" ? "SEGUN_FUENTE" : "RETIRADO" })}>
+          {m.estado === "RETIRADO" ? "Recuperar" : "Archivar"}
+        </Button>
+        {msg && <span className="text-2xs text-muted-foreground">{msg}</span>}
+      </span>
+    </li>
   )
 }
