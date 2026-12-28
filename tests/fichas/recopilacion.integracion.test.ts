@@ -22,8 +22,8 @@ async function limpiar() {
 beforeAll(async () => {
   await limpiar()
   await asegurarFuentes(db)
-  await db.territorio.create({ data: { id: A, nombre: "A", corto: "A" } })
-  await db.territorio.create({ data: { id: B, nombre: "B", corto: "B" } })
+  await db.territorio.create({ data: { id: A, nombre: "A", corto: "A", publico: true } })
+  await db.territorio.create({ data: { id: B, nombre: "B", corto: "B", publico: true } })
   const esp = ["itrecop perro", "itrecop casa", "itrecop casa"] // dos fichas con el mismo español
   for (const [i, id] of W.entries()) {
     await db.dictionaryWord.create({ data: { id, spanish: esp[i]!, nasaYuwe: `Rc${i}`, status: "PUBLISHED" } })

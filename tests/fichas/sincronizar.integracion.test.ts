@@ -18,7 +18,7 @@ async function limpiar() {
 beforeAll(async () => {
   await limpiar()
   if (!(await db.territorio.findUnique({ where: { id: "wila" } })))
-    await db.territorio.create({ data: { id: "wila", nombre: "Wila", corto: "Wila" } })
+    await db.territorio.create({ data: { id: "wila", nombre: "Wila", corto: "Wila", publico: true } })
 })
 afterAll(async () => {
   await limpiar()

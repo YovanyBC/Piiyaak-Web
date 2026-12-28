@@ -26,7 +26,7 @@ type Identidad = {
   porcentajeAprobacion: number
   minimoVotos: number
 }
-type Terr = { id: string; nombre: string; corto: string; identidad: Identidad; porcentajeAprobacion: number; minimoVotos: number; representantes: Rep[] }
+type Terr = { id: string; nombre: string; corto: string; publico: boolean; identidad: Identidad; porcentajeAprobacion: number; minimoVotos: number; representantes: Rep[] }
 
 /** Misma regla que lib/fichas/territorios.ts (nombresVisibles). */
 function vistaPrevia(i: Record<string, string>, corto: string) {
@@ -115,7 +115,7 @@ export default function RepresentantesPage() {
     <>
       <AdminPageHeader
         title="Territorios y representantes"
-        description="Personas elegidas por la comunidad para aprobar las fichas. Cada cambio necesita el 75 % de los votos y al menos el mínimo de votos del territorio."
+        description="«Mostrar en el sitio» decide qué territorios aparecen en el selector del diccionario y en la lista pública (los demás siguen guardando sus formas). Representantes: personas elegidas por la comunidad para aprobar las fichas. Cada cambio necesita el 75 % de los votos y al menos el mínimo de votos del territorio."
       />
       {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
       {!terrs ? (
@@ -130,6 +130,21 @@ export default function RepresentantesPage() {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="font-semibold">{t.nombre}</h2>
+                    <label className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-xs" title="Si está apagado, no aparece en el selector del diccionario ni en la lista de territorios. Sus formas se conservan.">
+                      <input
+                        type="checkbox"
+                        checked={t.publico}
+                        onChange={async (e) => {
+                          try {
+                            await pedir(`/api/admin/territorios/${t.id}/visible`, { method: "PATCH", body: JSON.stringify({ publico: e.target.checked }) })
+                            await cargar()
+                          } catch (x) {
+                            setError((x as Error).message)
+                          }
+                        }}
+                      />
+                      Mostrar en el sitio
+                    </label>
                     <Button size="sm" variant="ghost" onClick={() => (editando === t.id ? setEditando(null) : abrirEdicion(t))}>
                       {editando === t.id ? "Cerrar" : "Editar nombres"}
                     </Button>

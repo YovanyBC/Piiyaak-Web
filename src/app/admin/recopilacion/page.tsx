@@ -44,7 +44,7 @@ export default function RecopilacionPage() {
   const [error, setError] = useState("")
 
   useEffect(() => {
-    pedir<{ territorios: { id: string; nombre: string }[] }>("/api/territorios")
+    pedir<{ territorios: { id: string; nombre: string }[] }>("/api/territorios?todos=1")
       .then((r) => {
         setTerrs(r.territorios)
         setTerritorioId(r.territorios.find((t) => t.id !== "wila")?.id ?? "")

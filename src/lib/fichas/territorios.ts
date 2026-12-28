@@ -102,10 +102,23 @@ export const META_PRUEBA = 10
 
 const VISIBLE = ["VALIDADO", "SEGUN_FUENTE"] as const
 
-/** Lista pública: identidad y avance de cada territorio. */
-export async function listarTerritorios(db: PrismaClient) {
-  const [terrs, porEstado, talleres, reps] = await Promise.all([
-    db.territorio.findMany({ where: { id: { not: "nd" } }, orderBy: { nombre: "asc" } }),
+/**
+ * Orden fijo de los territorios con más información; los demás van después
+ * por nombre. Lo usan los selectores y la lista pública.
+ */
+export const ORDEN_TERRITORIOS = ["wila", "toribio", "tierradentro"]
+export function ordenTerritorio(id: string): number {
+  const i = ORDEN_TERRITORIOS.indexOf(id)
+  return i === -1 ? ORDEN_TERRITORIOS.length : i
+}
+
+/**
+ * Lista pública: identidad y avance de cada territorio. Solo los marcados
+ * para mostrarse en el sitio (`publico`), salvo que se pidan todos (panel).
+ */
+export async function listarTerritorios(db: PrismaClient, { todos = false }: { todos?: boolean } = {}) {
+  const [terrs0, porEstado, talleres, reps] = await Promise.all([
+    db.territorio.findMany({ where: { id: { not: "nd" }, ...(todos ? {} : { publico: true }) }, orderBy: { nombre: "asc" } }),
     db.escritura.groupBy({ by: ["territorioId", "estado"], where: { eliminadoEn: null, estado: { in: [...VISIBLE] } }, _count: { _all: true } }),
     db.taller.groupBy({ by: ["territorioId"], _count: { _all: true } }),
     db.miembroTerritorio.groupBy({
@@ -116,8 +129,10 @@ export async function listarTerritorios(db: PrismaClient) {
   ])
   const cuenta = (id: string, estado?: string) =>
     porEstado.filter((p) => p.territorioId === id && (!estado || p.estado === estado)).reduce((n, p) => n + p._count._all, 0)
+  const terrs = [...terrs0].sort((a, b) => ordenTerritorio(a.id) - ordenTerritorio(b.id) || a.nombre.localeCompare(b.nombre, "es"))
   return terrs.map((t) => ({
     ...publicoBasico(t),
+    publico: t.publico,
     palabras: cuenta(t.id),
     validadas: cuenta(t.id, "VALIDADO"),
     talleres: talleres.find((x) => x.territorioId === t.id)?._count._all ?? 0,

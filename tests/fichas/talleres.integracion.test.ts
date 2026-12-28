@@ -29,7 +29,7 @@ async function limpiar() {
 
 beforeAll(async () => {
   await limpiar()
-  await db.territorio.create({ data: { id: T, nombre: "Territorio taller", corto: "Taller" } })
+  await db.territorio.create({ data: { id: T, nombre: "Territorio taller", corto: "Taller", publico: true } })
   for (const id of U) await db.user.create({ data: { id, email: `${id}@test.local`, name: id, role: id.endsWith("u4") ? "editor" : "user" } })
   for (const id of U.slice(1, 4)) await db.miembroTerritorio.create({ data: { userId: id, territorioId: T, rol: "REPRESENTANTE" } })
   for (const [i, id] of W.entries()) {
