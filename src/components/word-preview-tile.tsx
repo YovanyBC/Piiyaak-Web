@@ -4,6 +4,7 @@ import { useCallback, useState } from "react"
 import { PreviewAudioButton } from "@/components/preview-audio-button"
 import { cn } from "@/lib/utils"
 import { getCategoryDisplay, parseCategories } from "@/components/word-detail"
+import { AvisoOtroTerritorio } from "@/components/aviso-otro-territorio"
 
 export interface WordPreview {
   id: string
@@ -12,6 +13,8 @@ export interface WordPreview {
   category?: string | null
   audioUrl?: string | null
   illustrationUrl?: string | null
+  /** La forma que se ve es de otro territorio (no hay en el escogido). */
+  territorioMostrado?: string
 }
 
 interface WordPreviewTileProps {
@@ -141,6 +144,7 @@ export function WordPreviewTile({
           >
             {title}
           </h3>
+          <AvisoOtroTerritorio territorio={word.territorioMostrado} className="mt-0.5" />
           {subtitle && (
             <p
               className={cn(

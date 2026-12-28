@@ -21,7 +21,8 @@ export type TerritorioPublico = {
 // Una sola consulta por visita, compartida por el selector y el encabezado.
 let cache: Promise<TerritorioPublico[]> | null = null
 function cargar(): Promise<TerritorioPublico[]> {
-  cache ??= fetch("/api/territorios")
+  cache ??= Promise.resolve()
+    .then(() => fetch("/api/territorios"))
     .then((r) => (r.ok ? r.json() : { territorios: [] }))
     .then((d: { territorios?: TerritorioPublico[] }) => {
       const lista = d.territorios ?? []

@@ -6,7 +6,8 @@
  * página, Enter guarda y abre la siguiente.
  */
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Check, Undo2 } from "lucide-react"
+import { Check, Plus, Undo2 } from "lucide-react"
+import { CATEGORY_LABELS } from "@/components/word-detail"
 import { AdminPageHeader } from "@/components/admin/admin-page-header"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -16,7 +17,7 @@ type Terr = { id: string; nombre: string; publico?: boolean }
 type Fuente = { id: string; codigo: string; nombre: string; anio: number | null; territorioId: string | null }
 type Ficha = { id: string; spanish: string; nasaYuwe: string; otros: string[]; enTerritorio: { id: string; forma: string }[] }
 type Forma = { forma: string; delTerritorio: boolean }
-type Hecha = { escrituraId: string; spanish: string; forma: string; pagina: string; deshecha?: boolean }
+type Hecha = { escrituraId: string; spanish: string; forma: string; pagina: string; deshecha?: boolean; nueva?: boolean }
 
 function useDebounce<T>(v: T, ms = 200) {
   const [d, setD] = useState(v)
@@ -69,6 +70,10 @@ export default function CargaRapidaPage() {
   const [act, setAct] = useState(0)
   const [foco, setFoco] = useState<"esp" | "forma" | null>("esp")
   const [guardando, setGuardando] = useState(false)
+  // Ficha nueva cuando el español no existe todavía.
+  const [creando, setCreando] = useState(false)
+  const [formaWila, setFormaWila] = useState("")
+  const [categoria, setCategoria] = useState("")
   const refEsp = useRef<HTMLInputElement>(null)
   const refForma = useRef<HTMLInputElement>(null)
   const refPag = useRef<HTMLInputElement>(null)
@@ -115,6 +120,8 @@ export default function CargaRapidaPage() {
     setTimeout(() => refForma.current?.focus(), 0)
   }
 
+  const referencia = () => (pagina.trim() ? `Pág ${pagina.trim().replace(/^p(á|a)g\.?\s*/i, "")}` : "")
+
   const guardar = useCallback(async () => {
     if (!ficha || !forma.trim() || guardando) return
     setGuardando(true)
@@ -122,7 +129,7 @@ export default function CargaRapidaPage() {
     try {
       const r = await pedir<{ id: string }>(`/api/admin/fichas/${ficha.id}/escrituras`, {
         method: "POST",
-        body: JSON.stringify({ forma: forma.trim(), territorioId, fuenteId, referencia: pagina.trim() ? `Pág ${pagina.trim().replace(/^p(á|a)g\.?\s*/i, "")}` : "", aportante }),
+        body: JSON.stringify({ forma: forma.trim(), territorioId, fuenteId, referencia: referencia(), aportante }),
       })
       setHechas((h) => [{ escrituraId: r.id, spanish: ficha.spanish, forma: forma.trim(), pagina }, ...h])
       // La página se queda: en una cartilla se siguen varias de la misma página.
@@ -138,6 +145,56 @@ export default function CargaRapidaPage() {
       setGuardando(false)
     }
   }, [ficha, forma, territorioId, fuenteId, pagina, aportante, guardando])
+
+  /**
+   * Crea la ficha nueva y su forma en el territorio:
+   * - con forma de Kwẽe Zi'j: esa queda como principal y la del territorio se agrega;
+   * - sin ella: la del territorio queda como principal (con su fuente y página).
+   */
+  const crearFicha = async () => {
+    const spanish = esp.trim()
+    const fTerr = forma.trim()
+    const fWila = formaWila.trim()
+    if (!spanish || !fTerr || guardando) return
+    setGuardando(true)
+    setError("")
+    try {
+      const { word } = await pedir<{ word: { id: string } }>("/api/admin/words", {
+        method: "POST",
+        body: JSON.stringify({ spanish, nasaYuwe: fWila || fTerr, category: categoria || null, status: "PUBLISHED" }),
+      })
+      let escrituraId = ""
+      if (fWila && territorioId !== "wila") {
+        const r = await pedir<{ id: string }>(`/api/admin/fichas/${word.id}/escrituras`, {
+          method: "POST",
+          body: JSON.stringify({ forma: fTerr, territorioId, fuenteId, referencia: referencia(), aportante }),
+        })
+        escrituraId = r.id
+      } else {
+        // La principal se creó como de Kwẽe Zi'j: se pasa al territorio con su fuente.
+        const d = await pedir<{ escrituras: { id: string; principal: boolean }[] }>(`/api/admin/fichas/${word.id}`)
+        const p = d.escrituras.find((e) => e.principal)
+        if (!p) throw new Error("La ficha se creó, pero no se encontró su forma principal. Revísala en Fichas.")
+        await pedir(`/api/admin/escrituras/${p.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ territorioId, fuenteId, referencia: referencia(), aportante }),
+        })
+        escrituraId = p.id
+      }
+      setHechas((h) => [{ escrituraId, spanish, forma: fTerr, pagina, nueva: true }, ...h])
+      setEsp("")
+      setForma("")
+      setFormaWila("")
+      setCategoria("")
+      setCreando(false)
+      setFoco("esp")
+      setTimeout(() => refEsp.current?.focus(), 0)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setGuardando(false)
+    }
+  }
 
   const deshacer = async (h: Hecha) => {
     try {
@@ -223,6 +280,7 @@ export default function CargaRapidaPage() {
               onChange={(e) => {
                 setEsp(e.target.value)
                 setFicha(null)
+                setCreando(false)
               }}
               onKeyDown={teclas(fichas, (i) => elegirFicha(fichas[i]!), () => fichas[0] && elegirFicha(fichas[0]))}
               placeholder="perro"
@@ -241,8 +299,21 @@ export default function CargaRapidaPage() {
                 )}
               />
             )}
-            {qEsp.trim() && !ficha && fichas.length === 0 && (
-              <p className="mt-1 text-xs text-muted-foreground">No hay ficha con ese español. Créala primero en Palabras (con la forma de Kwẽe Zi&apos;j).</p>
+            {qEsp.trim() && !ficha && !creando && fichas.length === 0 && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                No hay ficha con «{qEsp.trim()}».{" "}
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-0.5 font-medium text-primary underline-offset-2 hover:underline"
+                  onClick={() => {
+                    setCreando(true)
+                    setFoco("forma")
+                    setTimeout(() => refForma.current?.focus(), 0)
+                  }}
+                >
+                  <Plus className="h-3 w-3" aria-hidden /> Crear ficha nueva
+                </button>
+              </p>
             )}
           </div>
           <div className="relative">
@@ -255,11 +326,11 @@ export default function CargaRapidaPage() {
               lang="pbb"
               value={forma}
               autoComplete="off"
-              disabled={!ficha}
+              disabled={!ficha && !creando}
               onFocus={() => setFoco("forma")}
               onChange={(e) => setForma(e.target.value)}
-              onKeyDown={teclas(formas, (i) => setForma(formas[i]!.forma) , () => void guardar())}
-              placeholder={ficha ? `Kwẽe Zi'j: ${ficha.nasaYuwe}` : "Elige primero la palabra"}
+              onKeyDown={teclas(formas, (i) => setForma(formas[i]!.forma), () => void (creando ? crearFicha() : guardar()))}
+              placeholder={ficha ? `Kwẽe Zi'j: ${ficha.nasaYuwe}` : creando ? "Forma de la cartilla" : "Elige primero la palabra"}
             />
             {foco === "forma" && (
               <Sugerencias
@@ -279,11 +350,54 @@ export default function CargaRapidaPage() {
             )}
           </div>
           <div className="flex items-end">
-            <Button onClick={() => void guardar()} disabled={!ficha || !forma.trim() || guardando}>
-              Guardar ↵
-            </Button>
+            {creando ? (
+              <Button onClick={() => void crearFicha()} disabled={!esp.trim() || !forma.trim() || guardando}>
+                Crear ↵
+              </Button>
+            ) : (
+              <Button onClick={() => void guardar()} disabled={!ficha || !forma.trim() || guardando}>
+                Guardar ↵
+              </Button>
+            )}
           </div>
         </div>
+        {creando && (
+          <div className="mt-3 grid gap-2 rounded-md border border-dashed bg-muted/30 p-3 sm:grid-cols-[1fr_1fr_auto]">
+            <p className="text-xs text-muted-foreground sm:col-span-3">
+              Ficha nueva para «{esp.trim()}». Se publica con la forma de {nombreTerr}
+              {territorioId !== "wila" ? (
+                <>
+                  . Si sabes la forma de Kwẽe Zi&apos;j, escríbela y queda como principal; si no, la principal será la de {nombreTerr} (el sitio
+                  dirá que aún no está la de Kwẽe Zi&apos;j).
+                </>
+              ) : (
+                "."
+              )}
+            </p>
+            {territorioId !== "wila" && (
+              <label className="text-xs">
+                Forma en Kwẽe Zi&apos;j (opcional)
+                <Input className="mt-1" lang="pbb" value={formaWila} onChange={(e) => setFormaWila(e.target.value)} placeholder="Si se conoce" />
+              </label>
+            )}
+            <label className="text-xs">
+              Categoría (opcional)
+              <select className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
+                <option value="">Sin categoría</option>
+                {Object.entries(CATEGORY_LABELS).map(([id, nombre]) => (
+                  <option key={id} value={id}>
+                    {nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="flex items-end">
+              <Button variant="ghost" size="sm" onClick={() => setCreando(false)}>
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        )}
         {ficha && ya.length > 0 && (
           <p className="mt-2 text-xs text-amber-700">
             Esta ficha ya tiene en {nombreTerr}: {ya.map((x) => x.forma).join(", ")}. Si guardas, queda como otra forma.
@@ -305,7 +419,8 @@ export default function CargaRapidaPage() {
                 <span className="w-40 truncate">{h.spanish}</span>
                 <b lang="pbb">{h.forma}</b>
                 {h.pagina && <span className="text-xs text-muted-foreground">Pág {h.pagina}</span>}
-                {!h.deshecha && (
+                {h.nueva && <span className="rounded bg-emerald-100 px-1.5 text-2xs text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">ficha nueva</span>}
+                {!h.deshecha && !h.nueva && (
                   <button type="button" onClick={() => deshacer(h)} className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive">
                     <Undo2 className="h-3.5 w-3.5" aria-hidden /> Deshacer
                   </button>
