@@ -12,16 +12,16 @@ export type Termino = {
   mio: string | null
   suyo: string | null
   nota?: string
-  fuente: "equipo" | "mayoras"
+  fuente: "mayoras" | "mayoras"
 }
 
 export const TERMINOS: Termino[] = [
-  { id: "mismo", relacion: "Hermano o hermana del mismo sexo", mio: "Yakthẽ'", suyo: "Dyaakh", fuente: "equipo", nota: "Un hombre llama así a su hermano y una mujer, a su hermana." },
-  { id: "hermana-h", relacion: "Hermana de un hombre", mio: "Pe'sx", suyo: "Npe'sx (o Nbe'sx)", fuente: "equipo" },
-  { id: "hermano-m", relacion: "Hermano de una mujer", mio: "Zxi'sx", suyo: "Ziiy", fuente: "equipo" },
-  { id: "cunado-h", relacion: "Cuñado entre hombres (esposo de la hermana o hermano de la esposa)", mio: "Çu'm", suyo: "Zu'm", fuente: "equipo" },
-  { id: "cunada-m", relacion: "Cuñada entre mujeres (esposa del hermano o hermana del esposo)", mio: "Çi'jnas", suyo: "Zi'jnas", fuente: "equipo" },
-  { id: "cunado-x", relacion: "Cuñado o cuñada de sexo contrario (esposa del hermano, si habla un hombre; hermano del esposo, si habla una mujer)", mio: "Su'w", suyo: "Nsu'w", fuente: "equipo" },
+  { id: "mismo", relacion: "Hermano o hermana del mismo sexo", mio: "Yakthẽ'", suyo: "Dyaakh", fuente: "mayoras", nota: "Un hombre llama así a su hermano y una mujer, a su hermana." },
+  { id: "hermana-h", relacion: "Hermana de un hombre", mio: "Pe'sx", suyo: "Npe'sx (o Nbe'sx)", fuente: "mayoras" },
+  { id: "hermano-m", relacion: "Hermano de una mujer", mio: "Zxi'sx", suyo: "Ziiy", fuente: "mayoras" },
+  { id: "cunado-h", relacion: "Cuñado entre hombres (esposo de la hermana o hermano de la esposa)", mio: "Çu'm", suyo: "Zu'm", fuente: "mayoras" },
+  { id: "cunada-m", relacion: "Cuñada entre mujeres (esposa del hermano o hermana del esposo)", mio: "Çi'jnas", suyo: "Zi'jnas", fuente: "mayoras" },
+  { id: "cunado-x", relacion: "Cuñado o cuñada de sexo contrario (esposa del hermano, si habla un hombre; hermano del esposo, si habla una mujer)", mio: "Su'w", suyo: "Nsu'w", fuente: "mayoras" },
   { id: "tio-p", relacion: "Tío, hermano del papá", mio: "Nxũw", suyo: "Neenxũw", fuente: "mayoras" },
   { id: "tia-pe", relacion: "Tía, esposa del hermano del papá", mio: "Penxũw", suyo: "Penxũw", fuente: "mayoras", nota: "No cambia." },
   { id: "tia-p", relacion: "Tía, hermana del papá", mio: "Peeçuhç", suyo: "Npeeçuhç", fuente: "mayoras" },
@@ -35,7 +35,6 @@ export const TERMINOS: Termino[] = [
 ]
 
 export const FUENTES_PARENTESCO = {
-  equipo: "Equipo PIIYAAK",
   mayoras: "Asened Chaca y Dolores Capaz",
 } as const
 

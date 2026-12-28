@@ -106,8 +106,7 @@ export default function ParentescoPage() {
           <li>La forma con «su» no sale de una regla: a veces cambia la primera letra (Çu&apos;m → Zu&apos;m), a veces no cambia (Penxũw) y a veces es otra palabra (Taaluul → Neesx).</li>
           <li>Aún no hay datos de los tíos por parte de la mamá.</li>
           <li>
-            Fuentes: tíos, abuelos, bisabuelos, nietos y bisnietos, {FUENTES_PARENTESCO.mayoras}; hermanos y cuñados, {FUENTES_PARENTESCO.equipo}. Territorio: Kwẽe
-            Zi&apos;j.
+            Fuente: {FUENTES_PARENTESCO.mayoras}. Territorio: Kwẽe Zi&apos;j.
           </li>
           <li>
             ¿Conoces cómo se dice en tu territorio o tienes un dato que falta? <Link href="/revision" className="underline underline-offset-2">Colabora</Link>.

@@ -355,3 +355,31 @@ export async function editarMorfema(db: PrismaClient, id: string, c: CambiosMorf
   if (!existe) throw new ErrorGramatica("No se encontró la pieza.", 404)
   return db.morfema.update({ where: { id }, data })
 }
+
+export type VerboPublico = { id: string; forma: string; spanish: string; claseVerbo: string | null; vocalImperfectivo: string | null; raizLarga: string | null }
+
+/** Verbos con clase registrada, para el constructor de formas (forma de Kwẽe Zi'j). */
+export async function verbosConClase(db: PrismaClient): Promise<VerboPublico[]> {
+  const filas = await db.ficha.findMany({
+    where: { eliminadoEn: null, claseVerbo: { not: null } },
+    select: {
+      id: true,
+      claseVerbo: true,
+      vocalImperfectivo: true,
+      raizLarga: true,
+      glosas: { where: { principal: true }, select: { texto: true }, take: 1 },
+      escrituras: { where: { territorioId: "wila", eliminadoEn: null, estado: { notIn: ["RETIRADO", "RECHAZADO"] } }, select: { forma: true, principal: true } },
+    },
+  })
+  return filas
+    .map((f) => ({
+      id: f.id,
+      forma: (f.escrituras.find((e) => e.principal) ?? f.escrituras[0])?.forma ?? "",
+      spanish: f.glosas[0]?.texto ?? "",
+      claseVerbo: f.claseVerbo,
+      vocalImperfectivo: f.vocalImperfectivo,
+      raizLarga: f.raizLarga,
+    }))
+    .filter((v) => v.forma)
+    .sort((a, b) => a.spanish.localeCompare(b.spanish, "es"))
+}

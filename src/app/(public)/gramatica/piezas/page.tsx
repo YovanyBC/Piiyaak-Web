@@ -41,6 +41,11 @@ export default function PiezasPage() {
         lugar. Aquí está cada pieza con su significado. Las marcadas con <b>Kwẽe Zi&apos;j</b> son propuestas del equipo PIIYAAK para
         esa variante; las demás son la estructura general. Todo está pendiente de validación con la comunidad.
       </p>
+      <p className="mt-2 text-sm">
+        <Link href="/gramatica/formar" className="font-medium text-primary underline underline-offset-2">
+          Prueba a formar palabras con estas piezas →
+        </Link>
+      </p>
       <label className="mt-3 inline-flex items-center gap-2 text-sm">
         <input type="checkbox" checked={soloWila} onChange={(e) => setSoloWila(e.target.checked)} />
         Ver solo lo de Kwẽe Zi&apos;j
