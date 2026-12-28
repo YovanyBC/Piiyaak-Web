@@ -194,6 +194,27 @@ export async function detalleTerritorio(db: PrismaClient, id: string) {
   })
   const es = new Map(glosas.map((g) => [g.fichaId, g.texto]))
   const validadas = escrituras.filter((e) => e.estado === "VALIDADO")
+  // Fuentes de este territorio: las obras del catálogo asignadas a él y las
+  // que ya tienen formas suyas en el diccionario.
+  const porFuente = await db.escritura
+    .groupBy({ by: ["fuenteId"], where: { territorioId: id, eliminadoEn: null, estado: { in: [...VISIBLE] }, fuenteId: { not: null } }, _count: { _all: true } })
+    .catch(() => [] as { fuenteId: string | null; _count: { _all: number } }[])
+  const fuentesFilas = await db.fuente
+    .findMany({
+      where: { OR: [{ territorioId: id }, { id: { in: porFuente.map((f) => f.fuenteId).filter((x): x is string => !!x) } }] },
+      orderBy: { codigo: "asc" },
+    })
+    .catch(() => [])
+  const fuentes = fuentesFilas.map((f) => ({
+    codigo: f.codigo,
+    nombre: f.tipo === "obra" ? f.nombre : f.corto,
+    anio: f.anio,
+    autor: f.autor,
+    clase: f.tipo === "obra" ? f.licencia : null,
+    notas: f.tipo === "obra" ? f.permisos : null,
+    url: f.url,
+    formas: porFuente.find((x) => x.fuenteId === f.id)?._count._all ?? 0,
+  }))
   return {
     ...publicoBasico(t),
     avance: {
@@ -209,6 +230,7 @@ export async function detalleTerritorio(db: PrismaClient, id: string) {
       spanish: es.get(e.fichaId) ?? "",
       validada: e.estado === "VALIDADO",
     })),
+    fuentes,
     talleres: talleres.map((x) => ({
       id: x.id,
       fecha: x.fecha,

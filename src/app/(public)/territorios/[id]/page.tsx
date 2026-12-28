@@ -22,6 +22,7 @@ type Detalle = {
   avance: { palabras: number; validadas: number; enVotacion: number; representantes: number; meta: number }
   palabras: { fichaId: string; forma: string; spanish: string; validada: boolean }[]
   talleres: { id: string; fecha: string; lugar: string | null; fichas: number; consenso: number; asistentes: number }[]
+  fuentes?: { codigo: string; nombre: string; anio: number | null; autor: string | null; clase: string | null; notas: string | null; url: string | null; formas: number }[]
 }
 
 const fecha = (d: string) => new Date(d).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" })
@@ -76,6 +77,28 @@ export default function TerritorioPage() {
         <h2 className="font-semibold">Cómo se escribe aquí</h2>
         <p className="text-sm">{d.nasales.texto}</p>
       </section>
+
+      {d.fuentes && d.fuentes.length > 0 && (
+        <section className="rounded-xl border p-4 space-y-2">
+          <h2 className="font-semibold">De dónde vienen las palabras</h2>
+          <ul className="space-y-2 text-sm">
+            {d.fuentes.map((f) => (
+              <li key={f.codigo}>
+                <Link href={`/fuentes#${f.codigo}`} className="font-medium underline-offset-2 hover:underline">
+                  {f.nombre}
+                  {f.anio && !f.nombre.includes(String(f.anio)) ? ` (${f.anio})` : ""}
+                </Link>
+                <p className="text-xs text-muted-foreground">
+                  {[f.clase ? f.clase[0]!.toUpperCase() + f.clase.slice(1) : null, f.autor, f.formas ? `${f.formas} ${f.formas === 1 ? "forma" : "formas"}` : null]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                {f.notas && <p className="text-xs leading-relaxed">{f.notas}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="rounded-xl border p-4 space-y-3">
         <h2 className="font-semibold">Lo que se ha hecho</h2>

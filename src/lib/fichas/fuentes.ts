@@ -52,7 +52,7 @@ export async function asegurarFuentes(db: PrismaClient) {
 /** Texto público de una fuente (para el sello y la explicación en la ficha). */
 /** Fuentes para la página pública /fuentes. */
 export async function fuentesPublicas(db: PrismaClient) {
-  const [fuentes, cuentas, conReferencia] = await Promise.all([
+  const [fuentes, cuentas, conReferencia, territorios] = await Promise.all([
     db.fuente.findMany({ orderBy: { codigo: "asc" } }),
     db.escritura.groupBy({ by: ["fuenteId"], where: { eliminadoEn: null, estado: { in: ["VALIDADO", "SEGUN_FUENTE"] } }, _count: { _all: true } }),
     db.escritura.findMany({
@@ -60,7 +60,9 @@ export async function fuentesPublicas(db: PrismaClient) {
       select: { fuenteId: true, rasgos: true },
       take: 5000,
     }),
+    db.territorio.findMany({ select: { id: true, nombre: true } }).catch(() => [] as { id: string; nombre: string }[]),
   ])
+  const nombreTerr = new Map(territorios.map((t) => [t.id, t.nombre]))
   // Obras y sitios de donde se tomaron las formas (sin la página).
   const obras = new Map<string, Map<string, number>>()
   for (const e of conReferencia) {
@@ -87,6 +89,11 @@ export async function fuentesPublicas(db: PrismaClient) {
           url: o.url,
           palabras: contar(o.id),
           enlace: Boolean(o.url),
+          // Datos de la obra para el público: año, tipo, territorio y notas (edición, estado…).
+          anio: o.anio,
+          clase: o.licencia,
+          territorio: o.territorioId ? (nombreTerr.get(o.territorioId) ?? null) : null,
+          notas: o.permisos,
         }))
         const sueltas = [...(obras.get(f.id)?.entries() ?? [])].map(([obra, palabras]) => ({
           codigo: null as string | null,
@@ -95,6 +102,10 @@ export async function fuentesPublicas(db: PrismaClient) {
           url: /^https?:\/\//.test(obra) ? obra : null,
           palabras,
           enlace: /^https?:\/\//.test(obra),
+          anio: null as number | null,
+          clase: null as string | null,
+          territorio: null as string | null,
+          notas: null as string | null,
         }))
         return {
           codigo: f.codigo,
