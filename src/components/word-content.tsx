@@ -3,7 +3,6 @@
 import { PreviewAudioButton } from "@/components/preview-audio-button";
 
 import {
-  BookOpen,
   Heart,
   Loader2,
   MessageCircle,
@@ -30,6 +29,7 @@ import { agruparEscrituras } from "@/lib/fichas/ficha-publica";
 import { TERRITORIO_POR_DEFECTO, useMiTerritorio } from "@/lib/mi-territorio";
 import { useTerritorios } from "@/lib/territorios-cliente";
 import { useVerForma } from "@/lib/preferencias-caja";
+import { EjemplosFicha } from "@/components/ejemplos-ficha";
 
 interface WordContentProps {
   word: WordDetail | null;
@@ -340,27 +340,7 @@ export function WordContent({
           </div>
         )}
 
-        {word.examples && word.examples.length > 0 && (
-          <div className="flex flex-col gap-1.5">
-            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-primary" />
-              Ejemplos de uso
-            </h3>
-            <div className="flex flex-col gap-1.5">
-              {word.examples.map((ex, i) => (
-                <div
-                  key={i}
-                  className="px-3 py-2 rounded-lg bg-surface-container-high border-l-2 border-terracota"
-                >
-                  <p lang="pbb" className="text-sm text-primary font-medium">
-                    {ex.nasaYuwe}
-                  </p>
-                  <p className="text-sm text-foreground mt-0.5">{ex.spanish}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        <EjemplosFicha fichaId={word.id} antiguos={word.examples} />
 
         {/* Favorite button */}
         <div className="flex flex-col gap-2 pb-2">
