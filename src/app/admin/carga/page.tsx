@@ -222,6 +222,13 @@ export default function CargaRapidaPage() {
     }
   }
 
+  const iniciarCreacion = () => {
+    setCreando(true)
+    setFichas([])
+    setFoco("forma")
+    setTimeout(() => refForma.current?.focus(), 0)
+  }
+
   const nombreTerr = terrs.find((t) => t.id === territorioId)?.nombre ?? territorioId
   const ya = ficha?.enTerritorio ?? []
   return (
@@ -267,9 +274,23 @@ export default function CargaRapidaPage() {
       <div className="rounded-lg border p-3">
         <div className="grid gap-2 sm:grid-cols-[1.2fr_1fr_auto]">
           <div className="relative">
-            <label className="text-xs text-muted-foreground" htmlFor="c-esp">
-              Español
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-xs text-muted-foreground" htmlFor="c-esp">
+                Español
+              </label>
+              {/* Siempre a mano (arriba, para que las sugerencias no lo tapen): crear
+                  una ficha nueva con lo escrito, aunque haya palabras parecidas. */}
+              {esp.trim() && !ficha && !creando && (
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-0.5 text-xs font-medium text-primary underline-offset-2 hover:underline"
+                  title="Atajo: Ctrl + Enter (o Alt + N) en el campo Español"
+                  onClick={iniciarCreacion}
+                >
+                  <Plus className="h-3 w-3" aria-hidden /> Crear ficha «{esp.trim()}»
+                </button>
+              )}
+            </div>
             <Input
               id="c-esp"
               ref={refEsp}
@@ -282,7 +303,15 @@ export default function CargaRapidaPage() {
                 setFicha(null)
                 setCreando(false)
               }}
-              onKeyDown={teclas(fichas, (i) => elegirFicha(fichas[i]!), () => fichas[0] && elegirFicha(fichas[0]))}
+              onKeyDown={(e) => {
+                // Atajo para crear ficha nueva aunque haya sugerencias parecidas.
+                if ((e.key === "Enter" && (e.ctrlKey || e.metaKey)) || (e.altKey && e.key.toLowerCase() === "n")) {
+                  e.preventDefault()
+                  if (esp.trim()) iniciarCreacion()
+                  return
+                }
+                teclas(fichas, (i) => elegirFicha(fichas[i]!), () => fichas[0] && elegirFicha(fichas[0]))(e)
+              }}
               placeholder="perro"
             />
             {foco === "esp" && (
@@ -305,11 +334,7 @@ export default function CargaRapidaPage() {
                 <button
                   type="button"
                   className="inline-flex items-center gap-0.5 font-medium text-primary underline-offset-2 hover:underline"
-                  onClick={() => {
-                    setCreando(true)
-                    setFoco("forma")
-                    setTimeout(() => refForma.current?.focus(), 0)
-                  }}
+                  onClick={iniciarCreacion}
                 >
                   <Plus className="h-3 w-3" aria-hidden /> Crear ficha nueva
                 </button>
@@ -404,7 +429,7 @@ export default function CargaRapidaPage() {
           </p>
         )}
         <p className="mt-2 text-xs text-muted-foreground">
-          Flechas ↑↓ para elegir, Enter para aceptar. Con la sugerencia de forma abierta, Enter la toma; Enter otra vez guarda.
+          Flechas ↑↓ para elegir, Enter para aceptar, Ctrl + Enter para crear ficha nueva. Con la sugerencia de forma abierta, Enter la toma; Enter otra vez guarda.
         </p>
         {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
       </div>
