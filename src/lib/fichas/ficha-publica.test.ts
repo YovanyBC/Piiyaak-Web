@@ -3,6 +3,7 @@ import { agruparEscrituras, type FichaPublica } from "./ficha-publica"
 
 const s = (tipo: "VALIDADO" | "SEGUN_FUENTE", fuente = "F") => ({ tipo, texto: tipo, fuente: tipo === "VALIDADO" ? null : fuente })
 const e = (forma: string, id: string, principal = false, tipo: "VALIDADO" | "SEGUN_FUENTE" = "SEGUN_FUENTE"): FichaPublica["escrituras"][number] => ({
+  id: `e-${id}-${forma}`,
   forma,
   territorio: `${id} (nombre largo)`,
   territorioId: id,

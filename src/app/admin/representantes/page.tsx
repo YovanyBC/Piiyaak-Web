@@ -44,6 +44,14 @@ export default function RepresentantesPage() {
   const [terrs, setTerrs] = useState<Terr[] | null>(null)
   const [error, setError] = useState("")
   const [form, setForm] = useState<Record<string, { email: string; elegidoPor: string }>>({})
+  // Desde Usuarios → «Nombrar representante…»: el correo llega ya escrito.
+  const [emailInicial] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get("email") ?? ""
+    } catch {
+      return ""
+    }
+  })
   const [editando, setEditando] = useState<string | null>(null)
   const [ident, setIdent] = useState<Record<string, string>>({})
 
@@ -124,7 +132,7 @@ export default function RepresentantesPage() {
         <div className="grid gap-4 lg:grid-cols-2">
           {terrs.map((t) => {
             const vigentes = t.representantes.filter((r) => r.vigente)
-            const f = form[t.id] ?? { email: "", elegidoPor: "" }
+            const f = form[t.id] ?? { email: emailInicial, elegidoPor: "" }
             return (
               <section key={t.id} className="rounded-lg border p-4 space-y-3">
                 <div>

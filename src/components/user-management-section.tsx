@@ -55,6 +55,8 @@ interface UserRow {
     favorites: number
     viewHistory: number
   }
+  /** Colaborador o representante vigente, por territorio. */
+  comunidad?: { rol: string; territorio: string | null }[]
 }
 
 const ROLE_LABELS: Record<Role, string> = {
@@ -277,6 +279,16 @@ export function UserManagementSection() {
                             Usuario
                           </Badge>
                         )}
+                        {(user.comunidad ?? []).map((m, i) => (
+                          <Badge
+                            key={i}
+                            variant="outline"
+                            className={`ml-1 mt-1 gap-1 ${m.rol === "REPRESENTANTE" ? "border-[#496B55] text-[#173F35]" : ""}`}
+                          >
+                            {m.rol === "REPRESENTANTE" ? "Representante" : "Colaborador"}
+                            {m.territorio ? ` · ${m.territorio}` : ""}
+                          </Badge>
+                        ))}
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
                         <span className="flex items-center gap-1 text-sm tabular-nums text-muted-foreground">
@@ -327,6 +339,12 @@ export function UserManagementSection() {
                                       {role === user.role && <Check className="ml-auto h-3 w-3" />}
                                     </DropdownMenuItem>
                                   ))}
+                                  <DropdownMenuItem asChild>
+                                    <a href={`/admin/representantes?email=${encodeURIComponent(user.email)}`}>
+                                      <Users className="h-3 w-3" />
+                                      Nombrar representante…
+                                    </a>
+                                  </DropdownMenuItem>
                                 </DropdownMenuContent>
                               </DropdownMenu>
                               <Button

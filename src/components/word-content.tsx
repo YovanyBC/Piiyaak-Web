@@ -26,6 +26,7 @@ import { AudioPlayer } from "@/components/audio-player";
 import { getCategoryDisplay, type WordDetail } from "./word-detail";
 import { CopyButton } from "@/components/copy-button";
 import { SugerirCambio } from "@/components/revision/sugerir-cambio";
+import { ValidarForma } from "@/components/revision/validar-forma";
 import { SelloFicha } from "@/components/revision/sello-ficha";
 import { agruparEscrituras } from "@/lib/fichas/ficha-publica";
 import { TERRITORIO_POR_DEFECTO, useMiTerritorio } from "@/lib/mi-territorio";
@@ -202,6 +203,9 @@ export function WordContent({
             <div className="-ml-2 mt-1">
               <SugerirCambio wordId={word.id} />
             </div>
+          )}
+          {isAuthenticated && isOnline && (miEscritura ?? principalTerr)?.id && (
+            <ValidarForma escrituraId={(miEscritura ?? principalTerr)!.id} />
           )}
         </>
       ) : (

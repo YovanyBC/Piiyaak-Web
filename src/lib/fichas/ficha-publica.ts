@@ -25,6 +25,7 @@ export type FichaPublica = {
   categoria: string | null
   glosas: string[] // otras traducciones al español (sin la principal)
   escrituras: {
+    id: string
     forma: string
     territorio: string | null // nombre visible: «Kwẽe Zi'j (Resguardo Indígena de Huila)»
     territorioId: string | null
@@ -116,6 +117,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
     categoria: f.categoria?.nombre ?? null,
     glosas: f.glosas.filter((g) => visible(g.estado) && !g.principal).map((g) => g.texto),
     escrituras: escrituras.map((e) => ({
+      id: e.id,
       forma: e.forma,
       territorio: e.territorio?.nombre ?? null,
       territorioId: e.territorioId,

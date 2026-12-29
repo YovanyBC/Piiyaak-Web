@@ -55,8 +55,27 @@ export async function GET(request: NextRequest) {
       db.user.count({ where }),
     ])
 
+    // Colaboradores y representantes vigentes (por territorio), para verlos en la lista.
+    const ahora = new Date()
+    type Miembro = { userId: string; rol: string; territorio: { corto: string } | null }
+    let miembros: Miembro[] = []
+    try {
+      miembros = await db.miembroTerritorio.findMany({
+        where: { userId: { in: users.map((u) => u.id) }, desde: { lte: ahora }, OR: [{ hasta: null }, { hasta: { gt: ahora } }] },
+        select: { userId: true, rol: true, territorio: { select: { corto: true } } },
+      })
+    } catch {
+      miembros = []
+    }
+    const conComunidad = users.map((u) => ({
+      ...u,
+      comunidad: miembros
+        .filter((m) => m.userId === u.id)
+        .map((m) => ({ rol: m.rol as string, territorio: m.territorio?.corto ?? null })),
+    }))
+
     return NextResponse.json({
-      users,
+      users: conComunidad,
       total,
       page,
       pageSize,
