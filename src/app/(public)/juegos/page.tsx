@@ -23,13 +23,20 @@ export default async function JuegosPage() {
   const JUEGOS: Array<{
     href: string
     motivo: GameMotif
-    gameId: GameId
+    gameId?: GameId
     title: string
     description: string
     locked: boolean
     lockedBadge?: string
     lockedNote?: string
   }> = [
+    {
+      href: "/juegos/familia",
+      motivo: "relacionar",
+      title: "La familia",
+      description: "¿Cómo llamas a tu hermano, a tu tía o a tu abuela? Tres juegos para aprender el parentesco en Nasa Yuwe.",
+      locked: false,
+    },
     {
       href: "/juegos/flashcards",
       motivo: "flash",
