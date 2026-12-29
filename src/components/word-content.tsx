@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { PreviewAudioButton } from "@/components/preview-audio-button";
 
 import {
@@ -31,6 +33,7 @@ import { useTerritorios } from "@/lib/territorios-cliente";
 import { useVerForma } from "@/lib/preferencias-caja";
 import { EjemplosFicha } from "@/components/ejemplos-ficha";
 import { FormasFicha } from "@/components/formas-ficha";
+import { esPalabraDeFamilia } from "@/lib/parentesco";
 
 interface WordContentProps {
   word: WordDetail | null;
@@ -344,6 +347,11 @@ export function WordContent({
 
         <FormasFicha fichaId={word.id} />
         <EjemplosFicha fichaId={word.id} antiguos={word.examples} />
+        {esPalabraDeFamilia(word.nasaYuwe) && (
+          <Link href="/juegos/familia" className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-2 hover:underline">
+            Practicar en el juego de la familia →
+          </Link>
+        )}
 
         {/* Favorite button */}
         <div className="flex flex-col gap-2 pb-2">

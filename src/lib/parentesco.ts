@@ -12,26 +12,36 @@ export type Termino = {
   mio: string | null
   suyo: string | null
   nota?: string
-  fuente: "mayoras" | "mayoras"
+  fuente: "mayoras"
+  /** padres = padres, hijos y abuelos; tios = se nombran por la relación; hermanos = dependen del sexo de quien habla. */
+  grupo: "padres" | "tios" | "hermanos"
+  /** Nombre corto en español (para «mi tío · su tío»). */
+  corto?: string
 }
 
 export const TERMINOS: Termino[] = [
-  { id: "mismo", relacion: "Hermano o hermana del mismo sexo", mio: "Yakthẽ'", suyo: "Dyaakh", fuente: "mayoras", nota: "Un hombre llama así a su hermano y una mujer, a su hermana." },
-  { id: "hermana-h", relacion: "Hermana de un hombre", mio: "Pe'sx", suyo: "Npe'sx (o Nbe'sx)", fuente: "mayoras" },
-  { id: "hermano-m", relacion: "Hermano de una mujer", mio: "Zxi'sx", suyo: "Ziiy", fuente: "mayoras" },
-  { id: "cunado-h", relacion: "Cuñado entre hombres (esposo de la hermana o hermano de la esposa)", mio: "Çu'm", suyo: "Zu'm", fuente: "mayoras" },
-  { id: "cunada-m", relacion: "Cuñada entre mujeres (esposa del hermano o hermana del esposo)", mio: "Çi'jnas", suyo: "Zi'jnas", fuente: "mayoras" },
-  { id: "cunado-x", relacion: "Cuñado o cuñada de sexo contrario (esposa del hermano, si habla un hombre; hermano del esposo, si habla una mujer)", mio: "Su'w", suyo: "Nsu'w", fuente: "mayoras" },
-  { id: "tio-p", relacion: "Tío, hermano del papá", mio: "Nxũw", suyo: "Neenxũw", fuente: "mayoras" },
-  { id: "tia-pe", relacion: "Tía, esposa del hermano del papá", mio: "Penxũw", suyo: "Penxũw", fuente: "mayoras", nota: "No cambia." },
-  { id: "tia-p", relacion: "Tía, hermana del papá", mio: "Peeçuhç", suyo: "Npeeçuhç", fuente: "mayoras" },
-  { id: "tio-pe", relacion: "Tío, esposo de la hermana del papá", mio: "Kahka", suyo: "Gaak", fuente: "mayoras" },
-  { id: "abuelo", relacion: "Abuelo", mio: "Taaluul", suyo: "Neesx", fuente: "mayoras" },
-  { id: "abuela", relacion: "Abuela", mio: "Luula", suyo: "Nezx", fuente: "mayoras" },
-  { id: "bisabuelo", relacion: "Bisabuelo", mio: "Isxi", suyo: null, fuente: "mayoras" },
-  { id: "bisabuela", relacion: "Bisabuela", mio: null, suyo: "Neepezx", fuente: "mayoras" },
-  { id: "nieto", relacion: "Nieto", mio: "Zuun", suyo: null, fuente: "mayoras" },
-  { id: "bisnieto", relacion: "Bisnieto", mio: "Jwetezuun", suyo: null, fuente: "mayoras" },
+  { id: "papa", relacion: "Papá", corto: "papá", mio: "Tata", suyo: "Ney", fuente: "mayoras", grupo: "padres" },
+  { id: "mama", relacion: "Mamá", corto: "mamá", mio: "Mama", suyo: "Nnxih", fuente: "mayoras", grupo: "padres" },
+  { id: "hijo", relacion: "Hijo", corto: "hijo", mio: "Zxi'k", suyo: null, fuente: "mayoras", grupo: "padres" },
+  { id: "hija", relacion: "Hija", corto: "hija", mio: "Nxiis", suyo: null, fuente: "mayoras", grupo: "padres" },
+  { id: "yerno", relacion: "Yerno (esposo de la hija)", corto: "yerno", mio: "Duh", suyo: null, fuente: "mayoras", grupo: "padres" },
+  { id: "nuera", relacion: "Nuera (esposa del hijo)", corto: "nuera", mio: "Nkwẽwnxu", suyo: null, fuente: "mayoras", grupo: "padres" },
+  { id: "mismo", grupo: "hermanos", corto: "hermano o hermana", relacion: "Hermano o hermana del mismo sexo", mio: "Yakthẽ'", suyo: "Dyaakh", fuente: "mayoras", nota: "Un hombre llama así a su hermano y una mujer, a su hermana." },
+  { id: "hermana-h", grupo: "hermanos", corto: "hermana", relacion: "Hermana de un hombre", mio: "Pe'sx", suyo: "Npe'sx", fuente: "mayoras" },
+  { id: "hermano-m", grupo: "hermanos", corto: "hermano", relacion: "Hermano de una mujer", mio: "Zxi'sx", suyo: "Ziiy", fuente: "mayoras" },
+  { id: "cunado-h", grupo: "hermanos", corto: "cuñado", relacion: "Cuñado entre hombres (esposo de la hermana o hermano de la esposa)", mio: "Çu'm", suyo: "Zu'm", fuente: "mayoras" },
+  { id: "cunada-m", grupo: "hermanos", corto: "cuñada", relacion: "Cuñada entre mujeres (esposa del hermano o hermana del esposo)", mio: "Çi'jnas", suyo: "Zi'jnas", fuente: "mayoras" },
+  { id: "cunado-x", grupo: "hermanos", corto: "cuñado o cuñada", relacion: "Cuñado o cuñada de sexo contrario (esposa del hermano, si habla un hombre; hermano del esposo, si habla una mujer)", mio: "Su'w", suyo: "Nsu'w", fuente: "mayoras" },
+  { id: "tio-p", grupo: "tios", corto: "tío", relacion: "Tío, hermano del papá", mio: "Nxũw", suyo: "Neenxũw", fuente: "mayoras" },
+  { id: "tia-pe", grupo: "tios", corto: "tía", relacion: "Tía, esposa del hermano del papá", mio: "Penxũw", suyo: "Penxũw", fuente: "mayoras", nota: "No cambia." },
+  { id: "tia-p", grupo: "tios", corto: "tía", relacion: "Tía, hermana del papá", mio: "Peeçuhç", suyo: "Npeeçuhç", fuente: "mayoras" },
+  { id: "tio-pe", grupo: "tios", corto: "tío", relacion: "Tío, esposo de la hermana del papá", mio: "Kahka", suyo: "Gaak", fuente: "mayoras" },
+  { id: "abuelo", grupo: "padres", corto: "abuelo", relacion: "Abuelo", mio: "Taaluul", suyo: "Neesx", fuente: "mayoras" },
+  { id: "abuela", grupo: "padres", corto: "abuela", relacion: "Abuela", mio: "Luula", suyo: "Nezx", fuente: "mayoras" },
+  { id: "bisabuelo", grupo: "padres", corto: "bisabuelo", relacion: "Bisabuelo", mio: "Isxi", suyo: null, fuente: "mayoras" },
+  { id: "bisabuela", grupo: "padres", corto: "bisabuela", relacion: "Bisabuela", mio: null, suyo: "Neepezx", fuente: "mayoras" },
+  { id: "nieto", grupo: "padres", corto: "nieto", relacion: "Nieto", mio: "Zuun", suyo: null, fuente: "mayoras" },
+  { id: "bisnieto", grupo: "padres", corto: "bisnieto", relacion: "Bisnieto", mio: "Jwetezuun", suyo: null, fuente: "mayoras" },
 ]
 
 export const FUENTES_PARENTESCO = {
@@ -40,6 +50,12 @@ export const FUENTES_PARENTESCO = {
 
 /** Parientes que se pueden elegir; cada uno dice qué término usa según quién habla. */
 export const PARIENTES: { id: string; nombre: string; termino: Partial<Record<Sexo, string>>; falta?: string }[] = [
+  { id: "papa", nombre: "Papá", termino: { hombre: "papa", mujer: "papa" } },
+  { id: "mama", nombre: "Mamá", termino: { hombre: "mama", mujer: "mama" } },
+  { id: "hijo", nombre: "Hijo", termino: { hombre: "hijo", mujer: "hijo" } },
+  { id: "hija", nombre: "Hija", termino: { hombre: "hija", mujer: "hija" } },
+  { id: "yerno", nombre: "Yerno (esposo de la hija)", termino: { hombre: "yerno", mujer: "yerno" } },
+  { id: "nuera", nombre: "Nuera (esposa del hijo)", termino: { hombre: "nuera", mujer: "nuera" } },
   { id: "hermano", nombre: "Hermano", termino: { hombre: "mismo", mujer: "hermano-m" } },
   { id: "hermana", nombre: "Hermana", termino: { hombre: "hermana-h", mujer: "mismo" } },
   { id: "esposo-hermana", nombre: "Esposo de la hermana", termino: { hombre: "cunado-h" }, falta: "Aún no hay dato de cómo lo llama una mujer." },
@@ -76,4 +92,23 @@ export function elegirPalabra(sexo: Sexo, parienteId: string, dueno: Dueno): Res
     termino: t,
     aviso: palabra ? null : `Aún no tenemos la forma para «${dueno === "mio" ? "mi, nuestro, tu" : "su, de ustedes"}».`,
   }
+}
+
+/** Los dos juntos (pares de parientes). */
+export const PARES: { id: string; relacion: string; palabra: string; nota?: string }[] = [
+  { id: "pxyaakh", relacion: "Dos hermanos o dos hermanas", palabra: "Pxyaakh", nota: "«Son hermanos»: Pxyaakhta'." },
+  { id: "pziiy", relacion: "Una hermana y un hermano", palabra: "Pziiy" },
+  { id: "ptaam", relacion: "Los esposos", palabra: "Ptaam" },
+  { id: "pzxik", relacion: "El padre o la madre y el hijo", palabra: "Pzxi'k" },
+  { id: "pnxiis", relacion: "El padre o la madre y la hija", palabra: "Pnxiis" },
+]
+
+/** Yo y él / ella. */
+export const PRONOMBRES = { yoHombre: "Anx", yoMujer: "U'w", el: "Txã'" } as const
+
+/** ¿La forma es una palabra de familia de esta lista? (para el enlace «Practicar en el juego»). */
+export function esPalabraDeFamilia(forma: string | null | undefined): boolean {
+  if (!forma) return false
+  const f = forma.normalize("NFC").toLocaleLowerCase("es")
+  return [...TERMINOS.flatMap((t) => [t.mio, t.suyo]), ...PARES.map((p) => p.palabra)].some((x) => x?.normalize("NFC").toLocaleLowerCase("es") === f)
 }
