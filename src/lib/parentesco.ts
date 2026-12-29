@@ -104,7 +104,7 @@ export const PARES: { id: string; relacion: string; palabra: string; nota?: stri
 ]
 
 /** Yo y él / ella. */
-export const PRONOMBRES = { yoHombre: "Anx", yoMujer: "U'w", el: "Txaã" } as const
+export const PRONOMBRES = { yoHombre: "Anx", yoMujer: "U'w", el: "Txãa" } as const
 
 /** ¿La forma es una palabra de familia de esta lista? (para el enlace «Practicar en el juego»). */
 export function esPalabraDeFamilia(forma: string | null | undefined): boolean {
