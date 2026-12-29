@@ -46,6 +46,26 @@ export default function PiezasPage() {
           Prueba a formar palabras con estas piezas →
         </Link>
       </p>
+      <section aria-labelledby="genero" className="mt-5 rounded-xl border bg-muted/30 p-4 text-sm leading-relaxed">
+        <h2 id="genero" className="font-sans text-lg font-bold">
+          ¿Masculino o femenino?
+        </h2>
+        <p className="mt-1">
+          La mayoría de las palabras en Nasa Yuwe <b>no tienen género</b>: <span lang="pbb">Misx</span> es gato o gata,{" "}
+          <span lang="pbb">Talx</span> es flaco o flaca, <span lang="pbb">Luuçx</span> es niño o niña. Por eso en el diccionario se traducen con las
+          dos formas.
+        </p>
+        <p className="mt-1">
+          Si hace falta decirlo, se agrega <span lang="pbb">u&apos;y</span> (mujer, hembra) o <span lang="pbb">pihç</span> (hombre, macho). Con animales
+          y personas va después: <span lang="pbb">Misx u&apos;y</span> (gata), <span lang="pbb">Misx pihç</span> (gato). Con cualidades va primero la
+          persona: <span lang="pbb">U&apos;y talx</span> (mujer flaca), <span lang="pbb">Pihç talx</span> (hombre flaco).
+        </p>
+        <p className="mt-1 text-muted-foreground">
+          Sí dependen de quién habla <span lang="pbb">Anx</span> (yo, lo dice un hombre) y <span lang="pbb">U&apos;w</span> (yo, lo dice una mujer), y
+          las palabras de la familia (<Link href="/parentesco" className="underline underline-offset-2">ver La familia</Link>). Las combinaciones son
+          propuestas hasta que se graben o validen.
+        </p>
+      </section>
       <label className="mt-3 inline-flex items-center gap-2 text-sm">
         <input type="checkbox" checked={soloWila} onChange={(e) => setSoloWila(e.target.checked)} />
         Ver solo lo de Kwẽe Zi&apos;j
