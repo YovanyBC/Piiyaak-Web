@@ -109,6 +109,8 @@ const T = (id: string) => TERMINOS.find((t) => t.id === id) as Termino
 const nudoDe = (pariente: string) => NUDOS.find((n) => n.pariente === pariente)?.id ?? null
 const quien = (s: Sexo) => (s === "hombre" ? "Un hombre" : "Una mujer")
 const eres = (s: Sexo) => (s === "hombre" ? "Eres hombre." : "Eres mujer.")
+/** «a el …» → «al …». */
+const alA = (t: string) => (t.startsWith("el ") ? `al ${t.slice(3)}` : `a ${t}`)
 const otro = (s: Sexo): Sexo => (s === "hombre" ? "mujer" : "hombre")
 
 const NIVEL1 = ["papa", "mama", "hijo", "hija", "abuelo", "abuela", "nieto", "bisnieto", "bisabuelo"]
@@ -156,7 +158,7 @@ function preguntaNivel2(rng: Rng, i: number): Pregunta {
     else if (delOtro && delOtro !== r.palabra) explicacion += ` ${quien(otro(sexo))} diría ${delOtro}.`
     return {
       id: `n2-${i}-${p.pariente}-${sexo}`,
-      texto: `${eres(sexo)} ¿Cómo llamas a ${p.texto}?`,
+      texto: `${eres(sexo)} ¿Cómo llamas ${alA(p.texto)}?`,
       opciones: opciones(r.palabra, [delOtro], resto, rng),
       correcta: r.palabra,
       explicacion,
@@ -172,7 +174,7 @@ function preguntaNivel3(rng: Rng, i: number): Pregunta {
   const correcta = t.mio as string
   return {
     id: `n3-${i}-${q.id}`,
-    texto: `¿Cómo llamas a ${q.texto}?`,
+    texto: `¿Cómo llamas ${alA(q.texto)}?`,
     opciones: opciones(correcta, [t.suyo], NIVEL3.map((x) => T(x.id).mio), rng),
     correcta,
     explicacion: `${correcta}: ${t.relacion.toLowerCase()}.${t.suyo && t.suyo !== correcta ? ` Para «su» o «de ustedes» se dice ${t.suyo}.` : " No cambia con «su»."}`,
@@ -202,7 +204,7 @@ function preguntaNivel5(rng: Rng, i: number): Pregunta {
   const p = PARES[Math.floor(rng() * PARES.length)]!
   return {
     id: `n5-${i}-${p.id}`,
-    texto: `¿Cómo se llama a ${p.relacion.charAt(0).toLowerCase()}${p.relacion.slice(1)}, los dos juntos?`,
+    texto: `¿Cómo se llama ${alA(p.relacion.charAt(0).toLowerCase() + p.relacion.slice(1))}, los dos juntos?`,
     opciones: opciones(p.palabra, [], PARES.map((x) => x.palabra), rng),
     correcta: p.palabra,
     explicacion: `${p.relacion}, juntos: ${p.palabra}.${p.nota ? ` ${p.nota}` : ""}`,
