@@ -389,7 +389,7 @@ export default function CargaRapidaPage() {
         {creando && (
           <div className="mt-3 grid gap-2 rounded-md border border-dashed bg-muted/30 p-3 sm:grid-cols-[1fr_1fr_auto]">
             <p className="text-xs text-muted-foreground sm:col-span-3">
-              Ficha nueva para «{esp.trim()}». Se publica con la forma de {nombreTerr}
+              Ficha nueva para «{esp.trim()}». Si la palabra no tiene género, escribe en español las dos formas (gato, gata). Se publica con la forma de {nombreTerr}
               {territorioId !== "wila" ? (
                 <>
                   . Si sabes la forma de Kwẽe Zi&apos;j, escríbela y queda como principal; si no, la principal será la de {nombreTerr} (el sitio
