@@ -13,7 +13,90 @@ import { Input } from "@/components/ui/input"
 import { pedir } from "@/components/revision/textos"
 
 type Terr = { id: string; corto?: string; nombre: string }
-type Pieza = { orden: number; texto: string; fichaId: string | null; ficha: { id: string; codigo: string } | null }
+type Segmento = { texto: string; tipo: "raiz" | "morfema" | "desconocido"; fichaId?: string | null; morfemaId?: string | null }
+type Pieza = {
+  orden: number
+  texto: string
+  fichaId: string | null
+  segmentos?: Segmento[] | null
+  ficha: { id: string; codigo: string; spanish?: string } | null
+}
+type MorfemaLista = { id: string; forma: string; significado: string; territorioId: string | null }
+
+/** Sufijos y prefijos para elegir al corregir las piezas (se cargan una vez). */
+let morfemasCache: Promise<MorfemaLista[]> | null = null
+function cargarMorfemas() {
+  morfemasCache ??= Promise.resolve()
+    .then(() => fetch("/api/admin/gramatica/morfemas"))
+    .then((r) => (r?.ok ? r.json() : { morfemas: [] }))
+    .then((d: { morfemas?: MorfemaLista[] }) => d.morfemas ?? [])
+    .catch(() => [])
+  return morfemasCache
+}
+
+/** Corrige las piezas de una palabra: raíz y sufijos. */
+function EditorPiezas({ pieza, onGuardar }: { pieza: Pieza; onGuardar: (s: Segmento[] | null) => void }) {
+  const [morfemas, setMorfemas] = useState<MorfemaLista[]>([])
+  const [segs, setSegs] = useState<Segmento[]>(pieza.segmentos ?? [{ texto: pieza.texto, tipo: pieza.fichaId ? "raiz" : "desconocido", fichaId: pieza.fichaId }])
+  useEffect(() => {
+    let vivo = true
+    cargarMorfemas().then((m) => vivo && setMorfemas(m))
+    return () => {
+      vivo = false
+    }
+  }, [])
+  const cambiar = (i: number, c: Partial<Segmento>) => setSegs((l) => l.map((x, j) => (j === i ? { ...x, ...c } : x)))
+  const unido = segs.map((x) => x.texto).join("")
+  return (
+    <div className="mt-2 rounded border border-dashed p-2 text-xs">
+      <p className="mb-1 font-medium">Piezas de «{pieza.texto}»</p>
+      {segs.map((x, i) => (
+        <div key={i} className="mb-1 flex flex-wrap items-center gap-1">
+          <Input className="h-7 w-24" lang="pbb" value={x.texto} onChange={(ev) => cambiar(i, { texto: ev.target.value })} aria-label="Texto de la pieza" />
+          <select
+            className="h-7 rounded border bg-background px-1"
+            value={x.tipo}
+            onChange={(ev) => cambiar(i, { tipo: ev.target.value as Segmento["tipo"] })}
+            aria-label="Tipo de pieza"
+          >
+            <option value="raiz">Raíz (ficha)</option>
+            <option value="morfema">Sufijo / prefijo</option>
+            <option value="desconocido">Sin identificar</option>
+          </select>
+          {x.tipo === "morfema" && (
+            <select
+              className="h-7 max-w-56 rounded border bg-background px-1"
+              value={x.morfemaId ?? ""}
+              onChange={(ev) => cambiar(i, { morfemaId: ev.target.value || null })}
+              aria-label="Cuál sufijo"
+            >
+              <option value="">— elegir —</option>
+              {morfemas.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.forma} — {m.significado}
+                  {m.territorioId ? "" : " (general)"}
+                </option>
+              ))}
+            </select>
+          )}
+          {x.tipo === "raiz" && <span className="text-muted-foreground">{x.fichaId === pieza.fichaId && pieza.ficha ? `${pieza.ficha.codigo} ${pieza.ficha.spanish ?? ""}` : x.fichaId ? "enlazada" : "elige la ficha arriba"}</span>}
+          <Button size="sm" variant="ghost" className="h-7 px-1" onClick={() => setSegs((l) => l.filter((_, j) => j !== i))} disabled={segs.length < 2}>
+            Quitar
+          </Button>
+        </div>
+      ))}
+      {unido !== pieza.texto && <p className="text-amber-700 dark:text-amber-300">Las piezas juntas dicen «{unido}», no «{pieza.texto}».</p>}
+      <div className="mt-1 flex gap-2">
+        <Button size="sm" variant="outline" className="h-7" onClick={() => setSegs((l) => [...l, { texto: "", tipo: "morfema" }])}>
+          Agregar pieza
+        </Button>
+        <Button size="sm" className="h-7" onClick={() => onGuardar(segs.filter((x) => x.texto.trim()).map((x) => (x.tipo === "raiz" ? { ...x, fichaId: x.fichaId ?? pieza.fichaId } : x)))}>
+          Guardar piezas
+        </Button>
+      </div>
+    </div>
+  )
+}
 type Ejemplo = {
   id: string
   lenta: string
@@ -221,6 +304,9 @@ function FilaEjemplo({ e, terrs, onCambiar }: { e: Ejemplo; terrs: Terr[]; onCam
               >
                 {p.fichaId ? <Link2 className="h-3 w-3" aria-hidden /> : <Link2Off className="h-3 w-3 opacity-60" aria-hidden />}
                 {p.texto}
+                {p.segmentos && p.segmentos.length > 1 && (
+                  <span className="text-2xs text-muted-foreground">({p.segmentos.map((x) => x.texto).join(" + ")})</span>
+                )}
               </button>
             ))}
           </p>
@@ -243,10 +329,23 @@ function FilaEjemplo({ e, terrs, onCambiar }: { e: Ejemplo; terrs: Terr[]; onCam
           }}
         />
       )}
+      {pieza !== null && !editando && e.piezas.find((p) => p.orden === pieza) && (
+        <EditorPiezas
+          key={`${e.id}-${pieza}`}
+          pieza={e.piezas.find((p) => p.orden === pieza)!}
+          onGuardar={(segmentos) => {
+            onCambiar({ segmentos: [{ orden: pieza, segmentos }] })
+            setPieza(null)
+          }}
+        />
+      )}
       {!editando && (
         <div className="mt-2 flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={() => setEditando(true)}>
             Corregir
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => onCambiar({ reanalizar: true })} title="Partir otra vez las palabras en raíz y sufijos (conserva los enlaces puestos a mano)">
+            Volver a analizar
           </Button>
           {e.estado !== "SEGUN_FUENTE" && e.estado !== "VALIDADO" && (
             <Button size="sm" onClick={() => onCambiar({ estado: "SEGUN_FUENTE" })}>

@@ -669,8 +669,12 @@ model PiezaFrase {
   ejemploId   String
   orden       Int
   texto       String                              // dee
-  fichaId     String?
+  fichaId     String?                             // ficha de la raíz
   escrituraId String?
+  /// Piezas de la palabra: [{texto, tipo: raiz|morfema|desconocido, fichaId?, morfemaId?}].
+  segmentos   Json?
+  /// Ids de los morfemas de la palabra, separados por espacios (para buscar ejemplos de un sufijo).
+  morfemas    String?    @db.VarChar(500)
   ejemplo     Ejemplo    @relation(fields: [ejemploId], references: [id], onDelete: Cascade)
   ficha       Ficha?     @relation(fields: [fichaId], references: [id])
   escritura   Escritura? @relation(fields: [escrituraId], references: [id])
