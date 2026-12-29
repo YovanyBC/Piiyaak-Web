@@ -16,6 +16,7 @@ describe("¿Cómo lo llamo?", () => {
         expect(q.opciones.length).toBeGreaterThanOrEqual(3)
         q.opciones.forEach((o) => expect(conocidas.has(o)).toBe(true))
         expect(q.explicacion).toContain(q.correcta)
+        expect(q.texto).not.toMatch(/ a el /)
       }
     })
   }
