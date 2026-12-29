@@ -5,6 +5,7 @@
 import type { PrismaClient } from "@prisma/client"
 import { esRepresentante, estadoVotacion, reglaDe } from "./sugerencias"
 import { resultadoVotacion, votosVigentes } from "./votacion"
+import { AUTOR_COMUNIDAD } from "./validacion"
 
 type Db = PrismaClient
 
@@ -15,7 +16,8 @@ export type FiltroBandeja = {
   pendientesDe?: string | null // userId: solo las que esa persona aún no ha votado
 }
 
-const nombreDe = (u: { name: string | null; email: string } | undefined) => u?.name || u?.email?.split("@")[0] || "—"
+const nombreDe = (u: { name: string | null; email: string } | undefined, id?: string) =>
+  id === AUTOR_COMUNIDAD ? "Validación comunitaria" : u?.name || u?.email?.split("@")[0] || "—"
 
 export async function listarBandeja(db: Db, userId: string, f: FiltroBandeja = {}) {
   const estado = f.estado && f.estado !== "TODAS" ? f.estado : f.estado === "TODAS" ? undefined : "ABIERTA"
@@ -70,7 +72,7 @@ export async function listarBandeja(db: Db, userId: string, f: FiltroBandeja = {
       territorio: t?.corto ?? s.territorioId,
       territorioId: s.territorioId,
       creadoEn: s.creadoEn,
-      autor: nombreDe(autorPorId.get(s.autorId)),
+      autor: nombreDe(autorPorId.get(s.autorId), s.autorId),
       esMia: s.autorId === userId,
       ficha: w
         ? { id: w.id, spanish: w.spanish, nasaYuwe: w.nasaYuwe, illustrationUrl: w.illustrationUrl }
@@ -132,7 +134,7 @@ export async function detalleSugerencia(db: Db, id: string, userId: string) {
       version: s.version,
       contenido: s.contenido,
       creadoEn: s.creadoEn,
-      autor: nombreDe(uPorId.get(s.autorId)),
+      autor: nombreDe(uPorId.get(s.autorId), s.autorId),
       esMia: s.autorId === userId,
       territorio: terr,
     },
