@@ -49,7 +49,7 @@ export default function FormarPage() {
 
   const verbo = verbos?.find((v) => v.id === verboId)
   const desc = verbo?.claseVerbo === "DESCRIPTIVO"
-  const conTiempo = !querer && (aspecto === "CUMPLIDA" || (desc && aspecto === "CUMPLIDA"))
+  const conTiempo = !querer && aspecto === "CUMPLIDA"
   const res = useMemo<Resultado | null>(() => {
     if (!verbo) return null
     if (modo) {
