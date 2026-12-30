@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input"
 import { pedir } from "@/components/revision/textos"
 
 type Terr = { id: string; corto?: string; nombre: string }
-type Segmento = { texto: string; tipo: "raiz" | "morfema" | "desconocido"; fichaId?: string | null; morfemaId?: string | null }
+type Segmento = { texto: string; tipo: "raiz" | "morfema" | "union" | "desconocido"; fichaId?: string | null; morfemaId?: string | null }
 type Pieza = {
   orden: number
   texto: string
@@ -61,6 +61,7 @@ function EditorPiezas({ pieza, onGuardar }: { pieza: Pieza; onGuardar: (s: Segme
           >
             <option value="raiz">Raíz (ficha)</option>
             <option value="morfema">Sufijo / prefijo</option>
+            <option value="union">Vocal de unión</option>
             <option value="desconocido">Sin identificar</option>
           </select>
           {x.tipo === "morfema" && (

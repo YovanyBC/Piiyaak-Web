@@ -9,11 +9,24 @@ const dic: Diccionario = {
     { forma: "Uy", fichaId: "ver", territorioId: "wila" },
     { forma: "Uy", fichaId: "encontrar", territorioId: "wila" },
     { forma: "a'", fichaId: "marca-a", territorioId: "wila" },
+    { forma: "Uh", fichaId: "aguila", territorioId: "wila" },
+    { forma: "Uh", fichaId: "sembrar", territorioId: "wila", clase: "V" },
+    { forma: "Piiy", fichaId: "aprender", territorioId: "wila", clase: "V" },
+    { forma: "Deh", fichaId: "dormir", territorioId: "wila", clase: "V" },
+    { forma: "Ũ'", fichaId: "comer", territorioId: "wila", clase: "V" },
   ],
   morfemas: [
-    { id: "m-a-est", forma: "a'", formaCorta: "'", grupo: "persona", significado: "él / ella (estado)", territorioId: null },
+    { id: "m-a-est", forma: "a'", formaCorta: "'", grupo: "persona", significado: "él / ella (estado)", territorioId: null, fichaId: "marca-a" },
     { id: "m-a-top", forma: "a'", formaCorta: null, grupo: "caso", significado: "tema", territorioId: null },
     { id: "m-mee", forma: "mee", formaCorta: "me", grupo: "negacion", significado: "no", territorioId: "wila" },
+    { id: "m-uh", forma: "uh", formaCorta: null, grupo: "caso", significado: "pieza de prueba", territorioId: null },
+    { id: "m-pa", forma: "pa", formaCorta: null, grupo: "modo", significado: "pieza de prueba", territorioId: null },
+    { id: "m-gu", forma: "gu", formaCorta: null, grupo: "modo", significado: "pieza de prueba", territorioId: null },
+    { id: "m-th", forma: "thu", formaCorta: "th", grupo: "persona", significado: "yo", territorioId: null },
+    { id: "m-thaw", forma: "tha'w", formaCorta: null, grupo: "persona", significado: "nosotros", territorioId: null },
+    { id: "m-int", forma: "ç", formaCorta: null, grupo: "fase", significado: "en curso", territorioId: null },
+    { id: "m-we", forma: "wẽ", formaCorta: null, grupo: "voluntad", significado: "querer", territorioId: null },
+    { id: "m-ayer", forma: "ku'", formaCorta: "k", grupo: "tiempo", significado: "ayer", territorioId: "wila" },
     { id: "m-k", forma: "ku", formaCorta: "k", grupo: "persona", significado: "él / ella (acción)", territorioId: null },
   ],
 }
@@ -35,8 +48,25 @@ describe("segmentar", () => {
     expect(s.map((x) => [x.texto, x.morfemaId])).toEqual([["mee", "m-mee"], ["a'", "m-a-est"]])
   })
   it("homónimos sin enlazar; lo desconocido queda marcado", () => {
-    expect(segmentarPalabra("Uy", dic, "wila")).toEqual([{ texto: "Uy", tipo: "desconocido" }])
+    expect(segmentarPalabra("Uy", dic, "wila")).toEqual([{ texto: "Uy", tipo: "raiz", fichaId: null }])
     expect(segmentarPalabra("Zzz", dic, "wila")[0]!.tipo).toBe("desconocido")
+  })
+  it("una palabra del diccionario no se toma como sufijo; al comienzo no se parte en piezas cortas", () => {
+    expect(segmentarPalabra("Uh", dic, "wila")).toEqual([{ texto: "Uh", tipo: "raiz", fichaId: null }])
+    expect(segmentarPalabra("Pagu", dic, "wila")).toEqual([{ texto: "Pagu", tipo: "desconocido" }])
+  })
+  it("patrones de los verbos", () => {
+    const v = (f: string) => segmentarPalabra(f, dic, "wila").map((x) => `${x.texto}:${x.tipo}:${x.fichaId ?? x.morfemaId ?? ""}`)
+    expect(v("Piiyaçth")).toEqual(["Piiy:raiz:aprender", "a:union:", "ç:morfema:m-int", "th:morfema:m-th"])
+    expect(v("Deewẽth")).toEqual(["Dee:raiz:dormir", "wẽ:morfema:m-we", "th:morfema:m-th"])
+    expect(v("Ũ'thã'w")).toEqual(["Ũ':raiz:comer", "thã'w:morfema:m-thaw"])
+    expect(v("Uhth")).toEqual(["Uh:raiz:sembrar", "th:morfema:m-th"]) // homónimo: el sufijo de verbo decide
+    expect(segmentarPalabra("Piiyk", dic, "wila")[1]!.morfemaId).toBe("m-k") // al final, k = él/ella
+  })
+  it("a' en medio de la frase es el tema; al final, está", () => {
+    const a = analizarFrase("Yata' wula'", dic, "wila")
+    expect(a[0]!.segmentos[1]!.morfemaId).toBe("m-a-top")
+    expect(a[1]!.segmentos[1]!.morfemaId).toBe("m-a-est")
   })
   it("hablada ↔ separada", () => {
     expect(esSeparada("Yata' wula'", dic)).toBe(false)

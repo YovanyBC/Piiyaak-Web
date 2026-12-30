@@ -414,7 +414,7 @@ export async function editarEjemplo(db: PrismaClient, id: string, c: CambiosEjem
       const lista = Array.isArray(e.segmentos) ? e.segmentos.slice(0, 12) : null
       const limpios = lista?.map((x) => ({
         texto: String(x.texto ?? "").slice(0, 60),
-        tipo: x.tipo === "raiz" || x.tipo === "morfema" ? x.tipo : "desconocido",
+        tipo: x.tipo === "raiz" || x.tipo === "morfema" || x.tipo === "union" ? x.tipo : "desconocido",
         fichaId: x.fichaId ?? null,
         morfemaId: x.morfemaId ?? null,
       }))

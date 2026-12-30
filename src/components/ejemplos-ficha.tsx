@@ -20,6 +20,7 @@ export function explicarPieza(p: PiezaPub): string | null {
     .map((s) => {
       if (s.tipo === "morfema") return `-${s.texto.replace(/^-/, "")}${s.significado ? ` (${s.significado})` : ""}`
       if (s.tipo === "raiz") return `${s.texto}${s.nombre ? ` (${s.nombre.toLocaleLowerCase("es")})` : ""}`
+      if (s.tipo === "union") return `${s.texto} (vocal de unión)`
       return `${s.texto} (sin identificar)`
     })
     .join(" + ")
