@@ -27,6 +27,12 @@ const dic: Diccionario = {
     { id: "m-int", forma: "ç", formaCorta: null, grupo: "fase", significado: "en curso", territorioId: null },
     { id: "m-we", forma: "wẽ", formaCorta: null, grupo: "voluntad", significado: "querer", territorioId: null },
     { id: "m-ayer", forma: "ku'", formaCorta: "k", grupo: "tiempo", significado: "ayer", territorioId: "wila" },
+    { id: "m-pres", forma: "'", formaCorta: null, grupo: "tiempo", significado: "lo hace", territorioId: "wila" },
+    { id: "m-pues", forma: "tx", formaCorta: null, grupo: "modo", significado: "pues", territorioId: "wila" },
+    { id: "m-txi", forma: "txi", formaCorta: "tx", grupo: "persona", significado: "ellos (otros territorios)", territorioId: null },
+    { id: "m-lej", forma: "ku'", formaCorta: "ku / k", grupo: "tiempo", significado: "pasado lejano", territorioId: "wila" },
+    { id: "m-pos", forma: "n", formaCorta: null, grupo: "fase", significado: "ya en posición", territorioId: "wila" },
+    { id: "m-hacia", forma: "na", formaCorta: "n", grupo: "caso", significado: "hacia", territorioId: null },
     { id: "m-k", forma: "ku", formaCorta: "k", grupo: "persona", significado: "él / ella (acción)", territorioId: null },
   ],
 }
@@ -67,6 +73,13 @@ describe("segmentar", () => {
     expect(separadaDesde(analizarFrase("Piiyaçth", dic, "wila"), dic)).toBe("Piiya ç thu")
     const d2 = { ...dic, morfemas: [...dic.morfemas, { id: "m-pres", forma: "'", formaCorta: null, grupo: "tiempo", significado: "presente", territorioId: "wila" }] }
     expect(separadaDesde(analizarFrase("Uhaçth", d2, "wila"), d2)).toBe("Uha ç thu")
+  })
+  it("reglas confirmadas de Kwẽe Zi'j", () => {
+    const v = (f: string) => segmentarPalabra(f, dic, "wila").map((x) => `${x.texto}:${x.tipo === "union" ? "u" : (x.fichaId ?? x.morfemaId ?? "")}`)
+    expect(v("Piiya'th")).toEqual(["Piiy:aprender", "a:u", "':m-pres", "th:m-th"])
+    expect(v("Dehe'thtx")).toEqual(["Deh:dormir", "e:u", "':m-pres", "th:m-th", "tx:m-pues"])
+    expect(v("Dehkuk")).toEqual(["Deh:dormir", "ku:m-lej", "k:m-k"])
+    expect(v("Dehn")).toEqual(["Deh:dormir", "n:m-pos"])
   })
   it("a' en medio de la frase es el tema; al final, está", () => {
     const a = analizarFrase("Yata' wula'", dic, "wila")

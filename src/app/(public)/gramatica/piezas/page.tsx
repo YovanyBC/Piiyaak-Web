@@ -79,11 +79,14 @@ export default function PiezasPage() {
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         En Nasa Yuwe muchas ideas se dicen agregando piezas a la palabra: quién lo hace, cuándo, si se niega, si es una orden o el
         lugar. Aquí está cada pieza con su significado. Las marcadas con <b>Kwẽe Zi&apos;j</b> son propuestas del equipo PIIYAAK para
-        esa variante; las demás son la estructura general. Todo está pendiente de validación con la comunidad.
+        esa variante; las demás vienen del material general y pueden cambiar según el territorio. Todo está pendiente de validación con la comunidad.
       </p>
       <p className="mt-2 text-sm">
         <Link href="/gramatica/formar" className="font-medium text-primary underline underline-offset-2">
           Prueba a formar palabras con estas piezas →
+        </Link> ·{" "}
+        <Link href="/gramatica/verbos" className="font-medium text-primary underline underline-offset-2">
+          Cómo se forman los verbos
         </Link>
       </p>
       <section aria-labelledby="genero" className="mt-5 rounded-xl border bg-muted/30 p-4 text-sm leading-relaxed">
