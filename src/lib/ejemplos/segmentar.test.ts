@@ -63,6 +63,11 @@ describe("segmentar", () => {
     expect(v("Uhth")).toEqual(["Uh:raiz:sembrar", "th:morfema:m-th"]) // homónimo: el sufijo de verbo decide
     expect(segmentarPalabra("Piiyk", dic, "wila")[1]!.morfemaId).toBe("m-k") // al final, k = él/ella
   })
+  it("en la versión separada, la vocal de unión y el saltillo van con la raíz", () => {
+    expect(separadaDesde(analizarFrase("Piiyaçth", dic, "wila"), dic)).toBe("Piiya ç thu")
+    const d2 = { ...dic, morfemas: [...dic.morfemas, { id: "m-pres", forma: "'", formaCorta: null, grupo: "tiempo", significado: "presente", territorioId: "wila" }] }
+    expect(separadaDesde(analizarFrase("Uhaçth", d2, "wila"), d2)).toBe("Uha ç thu")
+  })
   it("a' en medio de la frase es el tema; al final, está", () => {
     const a = analizarFrase("Yata' wula'", dic, "wila")
     expect(a[0]!.segmentos[1]!.morfemaId).toBe("m-a-top")

@@ -219,21 +219,23 @@ export function analizarFrase(frase: string, dic: Diccionario, territorioId: str
   return ps.map((t, i) => ({ texto: t, segmentos: segmentarPalabra(t, dic, territorioId, idx, i === ps.length - 1) }))
 }
 
-/** De la versión hablada a la separada: cada pieza aparte, con la forma completa del morfema. */
+/**
+ * De la versión hablada a la separada: cada pieza aparte, con la forma completa
+ * del morfema. La vocal de unión y el saltillo solo van con lo anterior
+ * (Piiya ç thu, Wẽzi' thu, Uwe' thu).
+ */
 export function separadaDesde(analisis: PalabraAnalizada[], dic: Diccionario): string {
   const porId = new Map(dic.morfemas.map((m) => [m.id, m]))
-  return analisis
-    .flatMap((p) => {
-      const out: string[] = []
-      for (const s of p.segmentos) {
-        const t = s.tipo === "morfema" && s.morfemaId ? (porId.get(s.morfemaId)?.forma ?? s.texto) : s.texto
-        // La vocal de unión va con la pieza siguiente.
-        if (out.length && p.segmentos[p.segmentos.indexOf(s) - 1]?.tipo === "union") out[out.length - 1] += t
-        else out.push(t)
-      }
-      return out
+  const out: string[] = []
+  for (const p of analisis) {
+    p.segmentos.forEach((s, i) => {
+      const t = s.tipo === "morfema" && s.morfemaId ? (porId.get(s.morfemaId)?.forma ?? s.texto) : s.texto
+      const pegada = i > 0 && (s.tipo === "union" || /^'+$/.test(t))
+      if (pegada && out.length) out[out.length - 1] += t
+      else out.push(t)
     })
-    .join(" ")
+  }
+  return out.join(" ")
 }
 
 /** De la separada a la hablada: cada morfema suelto se une a la palabra anterior (forma corta tras vocal). */

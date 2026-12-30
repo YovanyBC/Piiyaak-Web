@@ -66,12 +66,7 @@ function Tarjeta({ e, onCambio }: { e: Item; onCambio: () => void }) {
         <span className="rounded bg-muted px-1.5 py-px">{e.etiqueta}</span>
         {e.territorio && <span>{e.territorio}</span>}
       </div>
-      {e.rapida && (
-        <p lang="pbb" className="text-base font-semibold text-primary">
-          {e.rapida}
-        </p>
-      )}
-      <p lang="pbb" className="flex flex-wrap gap-1 text-sm">
+      <p lang="pbb" className="flex flex-wrap gap-1 text-base font-semibold text-primary">
         {e.piezas.map((p, i) => (
           <button
             key={i}
@@ -95,6 +90,11 @@ function Tarjeta({ e, onCambio }: { e: Item; onCambio: () => void }) {
               </Link>
             </>
           )}
+        </p>
+      )}
+      {e.rapida && e.rapida !== e.lenta && (
+        <p lang="pbb" className="mt-1 text-xs text-muted-foreground">
+          Palabra por palabra: {e.lenta}
         </p>
       )}
       <p className="mt-1 text-sm">{e.es}</p>

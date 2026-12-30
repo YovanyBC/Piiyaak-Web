@@ -50,7 +50,7 @@ describe("/revision/ejemplos", () => {
   it("muestra el ejemplo, sus piezas y deja votar y sugerir", async () => {
     vi.mocked(useSession).mockReturnValue({ status: "authenticated", data: { user: { id: "u" } } } as never)
     render(<Page />)
-    await waitFor(() => expect(screen.getByText("Yata' wula'")).toBeTruthy())
+    await waitFor(() => expect(screen.getByText(/Palabra por palabra: Yat a' wula a'/)).toBeTruthy())
     const u = userEvent.setup()
     await u.click(screen.getByRole("button", { name: "Yata'" }))
     expect(screen.getByText(/Yat \(casa\) \+ -a' \(tema\)/)).toBeTruthy()
