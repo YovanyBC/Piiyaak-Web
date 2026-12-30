@@ -235,7 +235,7 @@ async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: str
         })
       : [],
   ])
-  const sig = new Map(morfs.map((m) => [m.id, m]))
+  const sig = new Map<string, { significado: string }>((morfs as { id: string; significado: string }[]).map((m) => [m.id, m]))
   const esp = new Map<string, string>()
   for (const g of fichas) if (!esp.has(g.fichaId)) esp.set(g.fichaId, g.texto)
   const formaEn = new Map<string, string>()
