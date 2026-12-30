@@ -1,3 +1,5 @@
+import { IRREGULARES } from "@/lib/gramatica/verbos-kwe"
+
 /**
  * Parte las palabras de un ejemplo en piezas: raíz (una ficha) y sufijos
  * (morfemas). Sirve para la versión hablada («Yata' wula'») y para la
@@ -60,8 +62,10 @@ export type Diccionario = { raices: Raiz[]; morfemas: MorfemaSeg[] }
 function indiceMorfemas(morfemas: MorfemaSeg[]) {
   const m = new Map<string, MorfemaSeg[]>()
   for (const x of morfemas) {
-    for (const f of [x.forma, x.formaCorta]) {
-      if (!f || /[ …]/.test(f)) continue // «je … 'n», «uuk / iik» no se buscan así
+    // «ku / k» = dos formas cortas; «je … 'n» (dos partes) no se busca así.
+    const formas = [x.forma, x.formaCorta].flatMap((f) => (f ? f.split(" / ") : []))
+    for (const f of formas) {
+      if (!f || /[ …]/.test(f)) continue
       const k = norm(f)
       if (!k) continue
       // También la forma nasalizada: tras una raíz nasal, tha'w se dice thã'w.
@@ -74,35 +78,60 @@ function indiceMorfemas(morfemas: MorfemaSeg[]) {
 /** Cadena de sufijos que consume todo el resto, o null. */
 const GRUPOS_CON_UNION = new Set(["fase", "tiempo"])
 
+type Contexto = { ultimaPalabra: boolean; trasConsonante: boolean; prevGrupo?: string | null; raizVerbo?: boolean }
+
+/** Quita candidatos que no caben aquí (si queda alguno). */
+function filtrar(cands: MorfemaSeg[], ctx: Contexto): MorfemaSeg[] {
+  let c = cands
+  // Tras una persona no viene otra persona (dehe'th-tx = pues, no «ellos»).
+  if (ctx.prevGrupo === "persona" && c.some((m) => m.grupo !== "persona")) c = c.filter((m) => m.grupo !== "persona")
+  // Tras la raíz de un verbo no van los casos de los nombres (dehn ũsth: -n de posición, no «hacia»).
+  if (ctx.raizVerbo && c.some((m) => m.grupo !== "caso")) c = c.filter((m) => m.grupo !== "caso")
+  return c
+}
+
+const grupoDe = (id: string | null | undefined, idx: Map<string, MorfemaSeg[]>) =>
+  id ? [...idx.values()].flat().find((m) => m.id === id)?.grupo : undefined
+
+/** union + fase/tiempo + … + persona (piiy-a-'-th); no vale si la unión va directo a la persona (u'p-a' es a'). */
+const unionValida = (segs: Segmento[], idx: Map<string, MorfemaSeg[]>) =>
+  GRUPOS_CON_UNION.has(grupoDe(segs[1]?.morfemaId, idx) ?? "") && segs.slice(2).some((x) => grupoDe(x.morfemaId, idx) === "persona")
+
 function cadena(
   resto: string,
   idx: Map<string, MorfemaSeg[]>,
   territorioId: string | null,
   original: string,
   desde: number,
-  ultimaPalabra = true,
-  trasConsonante = false
+  ctx: Contexto
 ): Segmento[] | null {
   if (!resto) return []
+  // Vocal de unión primero cuando la siguen una pieza de fase o tiempo y una persona:
+  // piiy-a-'-th (lo hace), no piiy + a' (tema) + th.
+  const union = () => {
+    if (!ctx.trasConsonante || !/^[aeiu]/.test(resto)) return null
+    const siguiente = resto.slice(1)
+    const pieza = [...idx.keys()].some((k) => siguiente.startsWith(k) && idx.get(k)!.some((m) => GRUPOS_CON_UNION.has(m.grupo)))
+    if (!pieza) return null
+    const sigue = cadena(siguiente, idx, territorioId, original, desde + 1, { ...ctx, trasConsonante: false })
+    if (sigue && sigue[0]?.tipo === "morfema") return [{ texto: original.slice(desde, desde + 1), tipo: "union" as const }, ...sigue]
+    return null
+  }
+  const primero = union()
+  if (primero && unionValida(primero, idx)) return primero
   const formas = [...idx.keys()].filter((k) => resto.startsWith(k)).sort((a, b) => b.length - a.length)
   for (const f of formas) {
     const despues = resto.slice(f.length)
-    const sigue = cadena(despues, idx, territorioId, original, desde + f.length, ultimaPalabra, !VOCAL.test(f))
-    if (sigue) {
-      const m = elegirMorfema(idx.get(f)!, despues === "", territorioId, ultimaPalabra)
-      return [{ texto: original.slice(desde, desde + f.length), tipo: "morfema", morfemaId: m.id }, ...sigue]
-    }
+    const m = elegirMorfema(filtrar(idx.get(f)!, ctx), despues === "", territorioId, ctx.ultimaPalabra)
+    const sigue = cadena(despues, idx, territorioId, original, desde + f.length, {
+      ...ctx,
+      trasConsonante: !VOCAL.test(f),
+      prevGrupo: m.grupo,
+      raizVerbo: false,
+    })
+    if (sigue) return [{ texto: original.slice(desde, desde + f.length), tipo: "morfema", morfemaId: m.id }, ...sigue]
   }
-  // Vocal de unión tras consonante, antes de una pieza de fase o tiempo: Piiy-a-çth, U'p-u-ku'th.
-  if (trasConsonante && /^[aeiu]/.test(resto)) {
-    const siguiente = resto.slice(1)
-    const pieza = [...idx.keys()].some((k) => siguiente.startsWith(k) && idx.get(k)!.some((m) => GRUPOS_CON_UNION.has(m.grupo)))
-    if (pieza) {
-      const sigue = cadena(siguiente, idx, territorioId, original, desde + 1, ultimaPalabra, false)
-      if (sigue && sigue[0]?.tipo === "morfema") return [{ texto: original.slice(desde, desde + 1), tipo: "union" }, ...sigue]
-    }
-  }
-  return null
+  return primero
 }
 
 /**
@@ -112,6 +141,11 @@ function cadena(
 function variantes(forma: string): string[] {
   const f = norm(forma)
   const out = [f]
+  // Raíces que cambian con la vocal propia (sxihka → sxika'th, u'j → u'jwe'th, ũ' → ũ'wẽ'ku'th).
+  if (IRREGULARES[f]) out.push(IRREGULARES[f]!)
+  // La h tras vocal puede caer: sxihka → sxika.
+  const sinH = f.replace(/([aeiouãẽĩõũ])h(?=[^aeiouãẽĩõũ'y w])/g, "$1")
+  if (sinH !== f) out.push(sinH)
   const m1 = f.match(/^(.*?)([aeiouãẽĩõũ])h$/)
   if (m1) out.push(m1[1]! + m1[2]! + m1[2]!)
   const m2 = f.match(/^(.*?)([aeiouãẽĩõũ])h([yw])$/)
@@ -170,7 +204,8 @@ export function segmentarPalabra(
   const clase = new Map(dic.raices.map((r) => [r.fichaId, r.clase ?? null]))
   const inicios = [...porInicio.keys()].sort((a, b) => b.length - a.length)
   for (const f of inicios) {
-    const resto = cadena(p.slice(f.length), idx, territorioId, original, f.length, ultimaPalabra, !VOCAL.test(f))
+    const verbo = [...porInicio.get(f)!].some((x) => clase.get(x) === "V" || clase.get(x) === "VN")
+    const resto = cadena(p.slice(f.length), idx, territorioId, original, f.length, { ultimaPalabra, trasConsonante: !VOCAL.test(f), raizVerbo: verbo })
     if (!resto) continue
     const fichas = [...porInicio.get(f)!]
     let id = fichas.length === 1 ? fichas[0]! : null
@@ -190,7 +225,7 @@ export function segmentarPalabra(
     .filter((k) => p.startsWith(k) && k.length < p.length && (k.length >= 3 || idx.get(k)!.some((m) => m.tipo === "prefijo")))
     .sort((a, b) => b.length - a.length)
   for (const f of morfInicio) {
-    const resto = cadena(p.slice(f.length), idx, territorioId, original, f.length, ultimaPalabra, !VOCAL.test(f))
+    const resto = cadena(p.slice(f.length), idx, territorioId, original, f.length, { ultimaPalabra, trasConsonante: !VOCAL.test(f) })
     if (resto) return [{ texto: original.slice(0, f.length), tipo: "morfema", morfemaId: elegirMorfema(idx.get(f)!, false, territorioId).id }, ...resto]
   }
   return [{ texto: original, tipo: "desconocido" }]
