@@ -7,9 +7,24 @@
  * Funciones puras: reciben las raíces y los morfemas que hay en la base.
  */
 
-export type Raiz = { forma: string; fichaId: string; territorioId: string | null }
-export type MorfemaSeg = { id: string; forma: string; formaCorta: string | null; grupo: string; significado: string; territorioId: string | null }
-export type Segmento = { texto: string; tipo: "raiz" | "morfema" | "desconocido"; fichaId?: string | null; morfemaId?: string | null }
+/** clase: la de la ficha (V, VN, N, Q), para decidir entre homónimos (Isa = contar / verdad). */
+export type Raiz = { forma: string; fichaId: string; territorioId: string | null; clase?: string | null }
+
+const GRUPOS_VERBO = new Set(["persona", "fase", "tiempo", "voluntad", "negacion", "modo", "derivacion-verbo"])
+const GRUPOS_NOMBRE = new Set(["caso", "derivacion-nombre"])
+export type MorfemaSeg = {
+  id: string
+  forma: string
+  formaCorta: string | null
+  grupo: string
+  significado: string
+  territorioId: string | null
+  tipo?: string | null
+  /** Ficha del diccionario que corresponde a esta pieza (a', k…). */
+  fichaId?: string | null
+}
+/** union = vocal que se agrega entre la raíz y la pieza (Piiy + a + ç + th). */
+export type Segmento = { texto: string; tipo: "raiz" | "morfema" | "union" | "desconocido"; fichaId?: string | null; morfemaId?: string | null }
 
 const APOS = /[’´`ʼ‘]/g
 export const norm = (s: string) => s.normalize("NFC").replace(APOS, "'").toLocaleLowerCase("es").trim()
@@ -18,17 +33,26 @@ const VOCAL = /[aeiouãẽĩõũäëïöüáéíóú]$/i
 /** Preferencias cuando varios morfemas se escriben igual: al final, la persona/estado; si no, lo demás. */
 const PESO_GRUPO: Record<string, number> = { persona: 0, negacion: 1, voluntad: 2, tiempo: 3, fase: 4, modo: 5, "derivacion-verbo": 6, "derivacion-nombre": 7, caso: 8 }
 
-function elegirMorfema(cands: MorfemaSeg[], alFinal: boolean, territorioId: string | null): MorfemaSeg {
-  return [...cands].sort((a, b) => {
-    const t = (m: MorfemaSeg) => (m.territorioId && m.territorioId === territorioId ? 0 : m.territorioId ? 2 : 1)
-    if (t(a) !== t(b)) return t(a) - t(b)
-    const pa = PESO_GRUPO[a.grupo] ?? 9
-    const pb = PESO_GRUPO[b.grupo] ?? 9
-    // Al final de la palabra se prefiere persona/estado; antes, lo que no es persona.
-    if (alFinal) return pa - pb
-    return (pa === 0 ? 10 : pa) - (pb === 0 ? 10 : pb)
-  })[0]!
+/**
+ * Elige entre morfemas que se escriben igual.
+ * - Al final de la última palabra: persona (k = él/ella, a' = está).
+ * - Al final de otra palabra: caso (a' = tema de la oración).
+ * - En medio de la palabra: lo que no es persona.
+ * El territorio solo desempata.
+ */
+function elegirMorfema(cands: MorfemaSeg[], alFinal: boolean, territorioId: string | null, ultimaPalabra = true): MorfemaSeg {
+  const peso = (m: MorfemaSeg) => {
+    const p = PESO_GRUPO[m.grupo] ?? 9
+    if (alFinal && !ultimaPalabra) return m.grupo === "caso" ? -1 : p
+    if (alFinal) return p
+    return p === 0 ? 10 : p
+  }
+  const t = (m: MorfemaSeg) => (m.territorioId && m.territorioId === territorioId ? 0 : m.territorioId ? 2 : 1)
+  return [...cands].sort((a, b) => peso(a) - peso(b) || t(a) - t(b))[0]!
 }
+
+const NASAL: Record<string, string> = { a: "ã", e: "ẽ", i: "ĩ", o: "õ", u: "ũ" }
+const nasalizar = (f: string) => f.replace(/[aeiou]/g, (v) => NASAL[v]!)
 
 export type Diccionario = { raices: Raiz[]; morfemas: MorfemaSeg[] }
 
@@ -40,29 +64,69 @@ function indiceMorfemas(morfemas: MorfemaSeg[]) {
       if (!f || /[ …]/.test(f)) continue // «je … 'n», «uuk / iik» no se buscan así
       const k = norm(f)
       if (!k) continue
-      m.set(k, [...(m.get(k) ?? []), x])
+      // También la forma nasalizada: tras una raíz nasal, tha'w se dice thã'w.
+      for (const kk of new Set([k, nasalizar(k)])) m.set(kk, [...(m.get(kk) ?? []), x])
     }
   }
   return m
 }
 
 /** Cadena de sufijos que consume todo el resto, o null. */
-function cadena(resto: string, idx: Map<string, MorfemaSeg[]>, territorioId: string | null, original: string, desde: number): Segmento[] | null {
+const GRUPOS_CON_UNION = new Set(["fase", "tiempo"])
+
+function cadena(
+  resto: string,
+  idx: Map<string, MorfemaSeg[]>,
+  territorioId: string | null,
+  original: string,
+  desde: number,
+  ultimaPalabra = true,
+  trasConsonante = false
+): Segmento[] | null {
   if (!resto) return []
   const formas = [...idx.keys()].filter((k) => resto.startsWith(k)).sort((a, b) => b.length - a.length)
   for (const f of formas) {
     const despues = resto.slice(f.length)
-    const sigue = cadena(despues, idx, territorioId, original, desde + f.length)
+    const sigue = cadena(despues, idx, territorioId, original, desde + f.length, ultimaPalabra, !VOCAL.test(f))
     if (sigue) {
-      const m = elegirMorfema(idx.get(f)!, despues === "", territorioId)
+      const m = elegirMorfema(idx.get(f)!, despues === "", territorioId, ultimaPalabra)
       return [{ texto: original.slice(desde, desde + f.length), tipo: "morfema", morfemaId: m.id }, ...sigue]
+    }
+  }
+  // Vocal de unión tras consonante, antes de una pieza de fase o tiempo: Piiy-a-çth, U'p-u-ku'th.
+  if (trasConsonante && /^[aeiu]/.test(resto)) {
+    const siguiente = resto.slice(1)
+    const pieza = [...idx.keys()].some((k) => siguiente.startsWith(k) && idx.get(k)!.some((m) => GRUPOS_CON_UNION.has(m.grupo)))
+    if (pieza) {
+      const sigue = cadena(siguiente, idx, territorioId, original, desde + 1, ultimaPalabra, false)
+      if (sigue && sigue[0]?.tipo === "morfema") return [{ texto: original.slice(desde, desde + 1), tipo: "union" }, ...sigue]
     }
   }
   return null
 }
 
+/**
+ * Formas que toma una raíz al recibir piezas: la h final se vuelve vocal larga
+ * (Deh → Dee-wẽ, Yahy → Yaay-).
+ */
+function variantes(forma: string): string[] {
+  const f = norm(forma)
+  const out = [f]
+  const m1 = f.match(/^(.*?)([aeiouãẽĩõũ])h$/)
+  if (m1) out.push(m1[1]! + m1[2]! + m1[2]!)
+  const m2 = f.match(/^(.*?)([aeiouãẽĩõũ])h([yw])$/)
+  if (m2) out.push(m2[1]! + m2[2]! + m2[2]! + m2[3]!)
+  return out
+}
+
 /** Piezas de una palabra. */
-export function segmentarPalabra(palabra: string, dic: Diccionario, territorioId: string | null, _idx?: Map<string, MorfemaSeg[]>): Segmento[] {
+export function segmentarPalabra(
+  palabra: string,
+  dic: Diccionario,
+  territorioId: string | null,
+  _idx?: Map<string, MorfemaSeg[]>,
+  ultimaPalabra = true
+): Segmento[] {
   const original = palabra.normalize("NFC").replace(APOS, "'")
   const p = norm(palabra)
   if (!p) return []
@@ -76,22 +140,57 @@ export function segmentarPalabra(palabra: string, dic: Diccionario, territorioId
     return ids.length === 1 ? ids[0]! : null // homónimos: que decida una persona
   }
   const entera = raizDe(p)
-  // 1) La palabra entera es un morfema (versión separada: «a'»); si además tiene ficha, se enlaza también.
-  if (idx.has(p)) return [{ texto: original, tipo: "morfema", morfemaId: elegirMorfema(idx.get(p)!, true, territorioId).id, fichaId: entera }]
+  const comoRaiz = dic.raices.filter((x) => norm(x.forma) === p)
+  // 1) La palabra entera es un morfema suelto (versión separada: «a'»). Si también es una
+  //    palabra del diccionario (Uh = águila / sembrar), solo cuenta como morfema cuando esa
+  //    ficha es la de la pieza.
+  if (idx.has(p)) {
+    const m = elegirMorfema(idx.get(p)!, true, territorioId, ultimaPalabra)
+    const esLaPieza = !comoRaiz.length || comoRaiz.some((x) => idx.get(p)!.some((c) => c.fichaId && c.fichaId === x.fichaId))
+    if (esLaPieza) return [{ texto: original, tipo: "morfema", morfemaId: m.id, fichaId: entera }]
+  }
+  if (comoRaiz.length && !entera) return [{ texto: original, tipo: "raiz", fichaId: null }]
   // 2) La palabra entera es una raíz.
   if (entera) return [{ texto: original, tipo: "raiz", fichaId: entera }]
   // 3) Raíz (o un morfema como «mee») + sufijos, probando de la más larga a la más corta.
-  const inicios = [
-    ...new Set(dic.raices.map((r) => norm(r.forma)).filter((f) => f.length >= 2 && p.startsWith(f) && f.length < p.length)),
-  ].sort((a, b) => b.length - a.length)
-  for (const f of inicios) {
-    const id = raizDe(f)
-    const resto = cadena(p.slice(f.length), idx, territorioId, original, f.length)
-    if (resto) return [{ texto: original.slice(0, f.length), tipo: "raiz", fichaId: id }, ...resto]
+  // Raíces que pueden iniciar la palabra, con sus variantes (Dee- de Deh). Una variante
+  // que coincide con otra palabra del diccionario (Dee = dónde) queda sin enlazar.
+  const porInicio = new Map<string, Set<string>>()
+  for (const r of dic.raices) {
+    if (territorioId && r.territorioId && r.territorioId !== territorioId) continue
+    for (const v of variantes(r.forma)) {
+      if (v.length < 2 || !p.startsWith(v) || v.length >= p.length) continue
+      porInicio.set(v, new Set([...(porInicio.get(v) ?? []), r.fichaId]))
+    }
   }
-  const morfInicio = [...idx.keys()].filter((k) => k.length >= 2 && p.startsWith(k) && k.length < p.length).sort((a, b) => b.length - a.length)
+  if (!porInicio.size)
+    for (const r of dic.raices)
+      for (const v of variantes(r.forma))
+        if (v.length >= 2 && p.startsWith(v) && v.length < p.length) porInicio.set(v, new Set([...(porInicio.get(v) ?? []), r.fichaId]))
+  const clase = new Map(dic.raices.map((r) => [r.fichaId, r.clase ?? null]))
+  const inicios = [...porInicio.keys()].sort((a, b) => b.length - a.length)
+  for (const f of inicios) {
+    const resto = cadena(p.slice(f.length), idx, territorioId, original, f.length, ultimaPalabra, !VOCAL.test(f))
+    if (!resto) continue
+    const fichas = [...porInicio.get(f)!]
+    let id = fichas.length === 1 ? fichas[0]! : null
+    if (!id) {
+      // Homónimos: la primera pieza dice si la raíz funciona como verbo o como nombre.
+      const primera = resto.find((x) => x.tipo === "morfema" && x.morfemaId)
+      const grupo = primera ? dic.morfemas.find((m) => m.id === primera.morfemaId)?.grupo : null
+      const quiere = grupo && GRUPOS_VERBO.has(grupo) ? "verbo" : grupo && GRUPOS_NOMBRE.has(grupo) ? "nombre" : null
+      const esVerbo = (c: string | null | undefined) => c === "V" || c === "VN"
+      const elegidas = quiere ? fichas.filter((x) => (quiere === "verbo" ? esVerbo(clase.get(x)) : clase.get(x) && !esVerbo(clase.get(x)))) : []
+      if (elegidas.length === 1) id = elegidas[0]!
+    }
+    return [{ texto: original.slice(0, f.length), tipo: "raiz", fichaId: id }, ...resto]
+  }
+  // Al comienzo solo valen prefijos o piezas de 3 letras o más (mee-): «Pagu» no es Pa + gu.
+  const morfInicio = [...idx.keys()]
+    .filter((k) => p.startsWith(k) && k.length < p.length && (k.length >= 3 || idx.get(k)!.some((m) => m.tipo === "prefijo")))
+    .sort((a, b) => b.length - a.length)
   for (const f of morfInicio) {
-    const resto = cadena(p.slice(f.length), idx, territorioId, original, f.length)
+    const resto = cadena(p.slice(f.length), idx, territorioId, original, f.length, ultimaPalabra, !VOCAL.test(f))
     if (resto) return [{ texto: original.slice(0, f.length), tipo: "morfema", morfemaId: elegirMorfema(idx.get(f)!, false, territorioId).id }, ...resto]
   }
   return [{ texto: original, tipo: "desconocido" }]
@@ -116,14 +215,24 @@ export type PalabraAnalizada = { texto: string; segmentos: Segmento[] }
 
 export function analizarFrase(frase: string, dic: Diccionario, territorioId: string | null): PalabraAnalizada[] {
   const idx = indiceMorfemas(dic.morfemas)
-  return palabras(frase).map((t) => ({ texto: t, segmentos: segmentarPalabra(t, dic, territorioId, idx) }))
+  const ps = palabras(frase)
+  return ps.map((t, i) => ({ texto: t, segmentos: segmentarPalabra(t, dic, territorioId, idx, i === ps.length - 1) }))
 }
 
 /** De la versión hablada a la separada: cada pieza aparte, con la forma completa del morfema. */
 export function separadaDesde(analisis: PalabraAnalizada[], dic: Diccionario): string {
   const porId = new Map(dic.morfemas.map((m) => [m.id, m]))
   return analisis
-    .flatMap((p) => p.segmentos.map((s) => (s.tipo === "morfema" && s.morfemaId ? porId.get(s.morfemaId)?.forma ?? s.texto : s.texto)))
+    .flatMap((p) => {
+      const out: string[] = []
+      for (const s of p.segmentos) {
+        const t = s.tipo === "morfema" && s.morfemaId ? (porId.get(s.morfemaId)?.forma ?? s.texto) : s.texto
+        // La vocal de unión va con la pieza siguiente.
+        if (out.length && p.segmentos[p.segmentos.indexOf(s) - 1]?.tipo === "union") out[out.length - 1] += t
+        else out.push(t)
+      }
+      return out
+    })
     .join(" ")
 }
 

@@ -13,16 +13,16 @@ export async function cargarDiccionario(db: PrismaClient, fresco = false): Promi
   const [esc, morf] = await Promise.all([
     db.escritura.findMany({
       where: { eliminadoEn: null, estado: { notIn: ["RETIRADO", "RECHAZADO"] }, ficha: { eliminadoEn: null } },
-      select: { forma: true, fichaId: true, territorioId: true },
+      select: { forma: true, fichaId: true, territorioId: true, ficha: { select: { claseRaiz: true } } },
     }),
     db.morfema.findMany({
       where: { eliminadoEn: null, estado: { notIn: ["RETIRADO", "RECHAZADO"] } },
-      select: { id: true, forma: true, formaCorta: true, grupo: true, significado: true, territorioId: true },
+      select: { id: true, forma: true, formaCorta: true, grupo: true, significado: true, territorioId: true, tipo: true, fichaId: true },
     }),
   ])
   const dic: Diccionario = {
     // Las formas con espacios («Wẽe ũs») no sirven como raíz de una sola palabra.
-    raices: esc.filter((e) => e.forma && !/\s/.test(e.forma.trim())).map((e) => ({ forma: e.forma, fichaId: e.fichaId, territorioId: e.territorioId })),
+    raices: esc.filter((e) => e.forma && !/\s/.test(e.forma.trim())).map((e) => ({ forma: e.forma, fichaId: e.fichaId, territorioId: e.territorioId, clase: e.ficha?.claseRaiz ?? null })),
     morfemas: morf,
   }
   cache = { dic, hasta: Date.now() + 5 * 60_000 }
