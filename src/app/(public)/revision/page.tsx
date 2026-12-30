@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
-import { Plus, Users, Vote, AudioLines } from "lucide-react"
+import { Plus, Users, Vote, AudioLines, MessageSquareQuote } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -118,6 +118,9 @@ export default function RevisionPage() {
         <div className="flex gap-2">
           <Button asChild size="sm" variant="outline">
             <Link href="/revision/talleres"><Users className="mr-1 h-4 w-4" />Talleres</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/revision/ejemplos"><MessageSquareQuote className="mr-1 h-4 w-4" />Ejemplos</Link>
           </Button>
           {opciones?.puedoSugerir && (
             <Button asChild size="sm" variant="outline">

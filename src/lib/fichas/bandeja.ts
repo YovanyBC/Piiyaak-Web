@@ -23,6 +23,8 @@ export async function listarBandeja(db: Db, userId: string, f: FiltroBandeja = {
   const estado = f.estado && f.estado !== "TODAS" ? f.estado : f.estado === "TODAS" ? undefined : "ABIERTA"
   const sugerencias = await db.sugerencia.findMany({
     where: {
+      // Los ejemplos se revisan en su propia sección (/revision/ejemplos).
+      elemento: { not: "EJEMPLO" },
       ...(estado ? { estado: estado as "ABIERTA" } : {}),
       ...(f.territorioId ? { territorioId: f.territorioId } : {}),
       ...(f.mias ? { autorId: userId } : {}),

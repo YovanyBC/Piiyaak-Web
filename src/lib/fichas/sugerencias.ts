@@ -10,6 +10,7 @@
  * - RETIRAR: archivar una ficha; exige motivo.
  * Volver a una versión anterior = un CAMBIAR con el valor de esa versión.
  */
+import { aplicarSugerenciaEjemplo } from "@/lib/ejemplos/revision-aplicar"
 import type { Prisma, PrismaClient } from "@prisma/client"
 import { bumpContentVersion } from "@/lib/content-version"
 import { claveBusqueda, normalizaForma, slugify } from "@/lib/nasa-yuwe/normaliza"
@@ -306,6 +307,14 @@ export async function aplicarSugerencia(tx: Prisma.TransactionClient, sugerencia
   let fichaId = s.fichaId
   let tocaPublico = false
 
+  if (s.elemento === "EJEMPLO") {
+    // Ejemplos: se validan (o se cambian) sin tocar las fichas.
+    await aplicarSugerenciaEjemplo(tx, s.elementoId!, s.contenido as Record<string, unknown>)
+    await tx.sugerencia.update({ where: { id: s.id }, data: { estado: "APROBADA" } })
+    const otras = await tx.sugerencia.findMany({ where: { id: { not: s.id }, estado: "ABIERTA", elemento: "EJEMPLO", elementoId: s.elementoId }, select: { id: true } })
+    if (otras.length) await tx.sugerencia.updateMany({ where: { id: { in: otras.map((o) => o.id) } }, data: { estado: "SUPERADA" } })
+    return
+  }
   if (s.tipo === "CAMBIAR") {
     const campo = c.campo as Campo
     const valor = c.valor

@@ -356,6 +356,43 @@ export async function editarMorfema(db: PrismaClient, id: string, c: CambiosMorf
   return db.morfema.update({ where: { id }, data })
 }
 
+export type NuevoMorfema = {
+  forma: string
+  formaCorta?: string | null
+  tipo?: string
+  grupo: string
+  rasgo?: string
+  significado: string
+  territorioId?: string | null
+  ejemplo?: string | null
+}
+
+const GRUPOS_MORFEMA = ["persona", "negacion", "voluntad", "tiempo", "fase", "modo", "derivacion-verbo", "derivacion-nombre", "caso"]
+
+/** Agrega una pieza nueva (sufijo o prefijo). Queda «según la fuente» hasta que se valide. */
+export async function crearMorfema(db: PrismaClient, m: NuevoMorfema) {
+  const forma = normalizaForma(m.forma ?? "").slice(0, 60)
+  if (!forma) throw new ErrorGramatica("Escribe la forma de la pieza.")
+  if (!GRUPOS_MORFEMA.includes(m.grupo)) throw new ErrorGramatica("Grupo no válido.")
+  if (!m.significado?.trim()) throw new ErrorGramatica("Escribe el significado.")
+  const tipo = ["sufijo", "prefijo", "circunfijo"].includes(m.tipo ?? "") ? m.tipo! : "sufijo"
+  const orden = (await db.morfema.count({ where: { grupo: m.grupo } })) + 1
+  return db.morfema.create({
+    data: {
+      forma,
+      formaCorta: m.formaCorta ? normalizaForma(m.formaCorta).slice(0, 60) : null,
+      tipo,
+      grupo: m.grupo,
+      rasgo: (m.rasgo ?? "").trim().slice(0, 40) || m.grupo.toUpperCase().slice(0, 12),
+      significado: m.significado.trim().slice(0, 190),
+      territorioId: m.territorioId || null,
+      ejemplo: m.ejemplo ? normalizaForma(m.ejemplo).slice(0, 190) : null,
+      orden,
+    },
+    select: { id: true },
+  })
+}
+
 export type VerboPublico = { id: string; forma: string; spanish: string; claseVerbo: string | null; vocalImperfectivo: string | null; raizLarga: string | null }
 
 /** Verbos con clase registrada, para el constructor de formas (forma de Kwẽe Zi'j). */

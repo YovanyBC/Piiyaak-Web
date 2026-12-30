@@ -175,6 +175,7 @@ export type EjemploPublico = {
   es: string
   territorio: string | null
   etiqueta: string
+  estado?: string
   /** Texto mostrado en el territorio pedido, si se adaptó (solo cambian raíces). */
   adaptado: { lenta: string; rapida: string | null; territorio: string } | null
   piezas: { texto: string; fichaId: string | null; segmentos: SegmentoPublico[] | null }[]
@@ -187,6 +188,7 @@ const SELECT_PUBLICO = {
   es: true,
   estado: true,
   origen: true,
+  plantilla: true,
   territorioId: true,
   piezas: { orderBy: { orden: "asc" as const }, select: { texto: true, fichaId: true, segmentos: true } },
 }
@@ -198,6 +200,7 @@ type FilaPublica = {
   es: string
   estado: string
   origen: string
+  plantilla?: string | null
   territorioId: string | null
   piezas: { texto: string; fichaId: string | null; segmentos: unknown }[]
 }
@@ -274,10 +277,13 @@ async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: str
       rapida: f.rapida,
       es: f.es,
       territorio: f.territorioId ? (corto.get(f.territorioId) ?? null) : null,
+      estado: f.estado,
       etiqueta:
         f.estado === "VALIDADO"
-          ? "Validado"
-          : f.origen === "FUENTE"
+          ? "Validado por la comunidad"
+          : f.plantilla === "motor"
+            ? "Propuesta del motor de gramática (por revisar)"
+            : f.origen === "FUENTE"
             ? "Según la fuente"
             : f.territorioId && f.territorioId !== "wila"
               ? "Recopilación PIIYAAK (sin validar)"
@@ -305,6 +311,27 @@ export async function ejemplosDeMorfema(db: PrismaClient, morfemaId: string, lim
     where: { eliminadoEn: null, estado: { in: [...ESTADOS_VISIBLES] }, piezas: { some: { morfemas: { contains: morfemaId } } } },
     orderBy: [{ estado: "desc" }, { creadoEn: "asc" }],
     take: limite,
+    select: SELECT_PUBLICO,
+  })
+  return publicar(db, filas as FilaPublica[])
+}
+
+/** Ejemplos para la revisión comunitaria (incluye los que están por revisar). */
+export async function ejemplosParaRevision(
+  db: PrismaClient,
+  filtro: { estado?: string | null; q?: string | null; territorio?: string | null; id?: string | null }
+): Promise<EjemploPublico[]> {
+  const estados = filtro.estado === "VALIDADO" ? ["VALIDADO"] : filtro.estado === "todos" ? ["EN_REVISION", "SEGUN_FUENTE", "VALIDADO", "CAMBIOS_PEDIDOS"] : ["EN_REVISION", "SEGUN_FUENTE", "CAMBIOS_PEDIDOS"]
+  const q = filtro.q?.trim()
+  const filas = await db.ejemplo.findMany({
+    where: {
+      eliminadoEn: null,
+      ...(filtro.id ? { id: filtro.id } : { estado: { in: estados as EstadoEjemplo[] } }),
+      ...(filtro.territorio ? { territorioId: filtro.territorio } : {}),
+      ...(q ? { OR: [{ lenta: { contains: q } }, { rapida: { contains: q } }, { es: { contains: q } }] } : {}),
+    },
+    orderBy: [{ creadoEn: "desc" }],
+    take: 100,
     select: SELECT_PUBLICO,
   })
   return publicar(db, filas as FilaPublica[])

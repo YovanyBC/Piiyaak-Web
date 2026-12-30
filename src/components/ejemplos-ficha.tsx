@@ -136,6 +136,14 @@ export function EjemplosFicha({ fichaId, antiguos }: { fichaId: string; antiguos
             <p className="mt-1 text-2xs text-muted-foreground">
               {x.e.etiqueta}
               {x.e.territorio ? ` · ${x.e.territorio}` : ""}
+              {x.e.estado !== "VALIDADO" && (
+                <>
+                  {" · "}
+                  <Link href={`/revision/ejemplos?id=${x.e.id}`} className="underline underline-offset-2">
+                    Revisar
+                  </Link>
+                </>
+              )}
             </p>
           </Tarjeta>
         ) : (
