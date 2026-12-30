@@ -35,6 +35,7 @@ describe("piezas de un ejemplo", () => {
     expect(proponerVersiones("Yata' wula'", null, dic, "wila")).toEqual({ lenta: "Yat a' wula a'", rapida: "Yata' wula'", propuesta: true })
     expect(proponerVersiones("Yat a' wula a'", null, dic, "wila")).toEqual({ lenta: "Yat a' wula a'", rapida: "Yata' wula'", propuesta: true })
     expect(proponerVersiones("Yat", null, dic, "wila").propuesta).toBe(false)
+    expect(proponerVersiones("Yata'", null, dic, "wila")).toEqual({ lenta: "Yata'", rapida: null, propuesta: false })
     expect(proponerVersiones("x", "y", dic, "wila")).toEqual({ lenta: "x", rapida: "y", propuesta: false })
   })
   it("carga raíces sin espacios y morfemas", async () => {

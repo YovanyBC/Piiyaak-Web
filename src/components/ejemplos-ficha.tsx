@@ -127,9 +127,9 @@ export function EjemplosFicha({ fichaId, antiguos }: { fichaId: string; antiguos
               </>
             )}
             <Frase e={x.e} fichaId={fichaId} />
-            {x.e.rapida && (
+            {x.e.rapida && x.e.rapida !== x.e.lenta && (
               <p lang="pbb" className="text-xs text-muted-foreground">
-                Hablado: {x.e.rapida}
+                Palabra por palabra: {x.e.lenta}
               </p>
             )}
             <p className="mt-0.5 text-sm text-foreground">{x.e.es}</p>

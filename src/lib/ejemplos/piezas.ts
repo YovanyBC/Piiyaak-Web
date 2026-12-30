@@ -68,6 +68,8 @@ export function completarPiezas(
  */
 export function proponerVersiones(lenta: string, rapida: string | null, dic: Diccionario, territorioId: string | null) {
   if (rapida) return { lenta, rapida, propuesta: false }
+  // Una sola palabra no necesita versión «palabra por palabra»: sus piezas se ven al tocarla.
+  if (!/\s/.test(lenta.trim())) return { lenta, rapida: null, propuesta: false }
   const a = analizarFrase(lenta, dic, territorioId)
   const tieneSufijos = a.some((p) => p.segmentos.some((s) => s.tipo === "morfema"))
   if (!tieneSufijos) return { lenta, rapida: null, propuesta: false }

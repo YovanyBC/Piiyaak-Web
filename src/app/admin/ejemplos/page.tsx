@@ -311,9 +311,9 @@ function FilaEjemplo({ e, terrs, onCambiar }: { e: Ejemplo; terrs: Terr[]; onCam
               </button>
             ))}
           </p>
-          {e.rapida && (
+          {e.rapida && e.rapida !== e.lenta && (
             <p className="mt-1 text-xs text-muted-foreground" lang="pbb">
-              Hablado: {e.rapida}
+              Palabra por palabra: {e.lenta}
             </p>
           )}
           <p className="mt-1 text-sm">{e.es}</p>

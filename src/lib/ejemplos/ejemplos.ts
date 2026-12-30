@@ -138,7 +138,8 @@ export async function crearEjemplo(
   const territorioId = e.territorioId ?? "wila"
   const dic = await cargarDiccionario(db)
   const v = proponerVersiones(normalizaForma(e.lenta), e.rapida ? normalizaForma(e.rapida) : null, dic, territorioId)
-  let base = await enlazarPiezas(db, tokenizar(v.lenta), territorioId)
+  // Las piezas se sacan de la forma hablada (cada palabra con sus sufijos); si no hay, de la separada.
+  let base = await enlazarPiezas(db, tokenizar(v.rapida ?? v.lenta), territorioId)
   if (e.fichaId) base = await asegurarFicha(db, base, e.fichaId)
   let piezas = completarPiezas(base, dic, territorioId)
   if (e.fichaId && !piezas.some((p) => p.fichaId === e.fichaId)) piezas = completarPiezas(await asegurarFicha(db, piezas, e.fichaId), dic, territorioId)
@@ -378,6 +379,8 @@ export type CambiosEjemplo = {
   segmentos?: { orden: number; segmentos: Segmento[] | null }[]
   /** Volver a analizar todas las palabras (conserva los enlaces puestos a mano). */
   reanalizar?: boolean
+  /** Rehacer la versión separada a partir de la hablada. */
+  regenerarSeparada?: boolean
 }
 
 /**
@@ -387,9 +390,14 @@ export type CambiosEjemplo = {
 export async function editarEjemplo(db: PrismaClient, id: string, c: CambiosEjemplo) {
   const actual = await db.ejemplo.findFirst({
     where: { id, eliminadoEn: null },
-    select: { id: true, lenta: true, territorioId: true, piezas: { orderBy: { orden: "asc" } } },
+    select: { id: true, lenta: true, rapida: true, territorioId: true, piezas: { orderBy: { orden: "asc" } } },
   })
   if (!actual) throw new ErrorEjemplo("No se encontró el ejemplo.", 404)
+  if (c.regenerarSeparada && c.lenta === undefined && actual.rapida) {
+    const dic = await cargarDiccionario(db, true)
+    const v = proponerVersiones(actual.rapida, null, dic, c.territorioId ?? actual.territorioId)
+    if (v.propuesta && v.rapida === actual.rapida) c = { ...c, lenta: v.lenta }
+  }
   if (c.estado && !(ESTADOS_EJEMPLO as readonly string[]).includes(c.estado)) throw new ErrorEjemplo("Estado no válido.")
   const lenta = c.lenta !== undefined ? normalizaForma(c.lenta) : undefined
   if (lenta !== undefined && !lenta) throw new ErrorEjemplo("La frase no puede quedar vacía.")
@@ -406,8 +414,9 @@ export async function editarEjemplo(db: PrismaClient, id: string, c: CambiosEjem
         ...(c.estado ? { estado: c.estado } : {}),
       },
     })
-    if ((lenta !== undefined && lenta !== actual.lenta) || c.reanalizar) {
-      const frase = lenta ?? actual.lenta
+    const rapidaNueva = c.rapida !== undefined ? (c.rapida ? normalizaForma(c.rapida) : null) : actual.rapida
+    if ((lenta !== undefined && lenta !== actual.lenta) || rapidaNueva !== actual.rapida || c.reanalizar || c.regenerarSeparada) {
+      const frase = rapidaNueva ?? lenta ?? actual.lenta
       const terr = c.territorioId ?? actual.territorioId
       const dic = await cargarDiccionario(db, true)
       const nuevas = completarPiezas(await enlazarPiezas(tx as unknown as PrismaClient, tokenizar(frase), terr), dic, terr)
