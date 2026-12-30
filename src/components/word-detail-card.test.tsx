@@ -211,7 +211,7 @@ describe("WordDetailCard", () => {
       Response.json({ isFavorite: false })
     )
     renderCard()
-    expect(await screen.findByText("Guardar en favoritos")).toBeDefined()
+    expect(await screen.findByRole("button", { name: "Guardar en favoritas" })).toBeDefined()
   })
 
   it("toggles favorite when button clicked", async () => {
@@ -220,7 +220,7 @@ describe("WordDetailCard", () => {
       Response.json({ isFavorite: false })
     )
     renderCard()
-    const btn = await screen.findByText("Guardar en favoritos")
+    const btn = await screen.findByRole("button", { name: "Guardar en favoritas" })
     vi.mocked(fetch).mockResolvedValue(
       Response.json({ isFavorite: true })
     )
@@ -240,7 +240,7 @@ describe("WordDetailCard", () => {
     vi.mocked(fetch).mockResolvedValue(Response.json(mockWord))
     renderCard()
     expect(
-      await screen.findByText("Inicia sesión para guardar favoritos")
+      await screen.findByText("Inicia sesión para guardar favoritas o colaborar")
     ).toBeDefined()
   })
 
