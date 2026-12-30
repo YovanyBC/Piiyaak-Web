@@ -19,7 +19,7 @@ type Pieza = {
   texto: string
   fichaId: string | null
   segmentos?: Segmento[] | null
-  ficha: { id: string; codigo: string; spanish?: string } | null
+  ficha: { id: string; codigo: string; glosas?: { texto: string }[] } | null
 }
 type MorfemaLista = { id: string; forma: string; significado: string; territorioId: string | null }
 
@@ -79,7 +79,7 @@ function EditorPiezas({ pieza, onGuardar }: { pieza: Pieza; onGuardar: (s: Segme
               ))}
             </select>
           )}
-          {x.tipo === "raiz" && <span className="text-muted-foreground">{x.fichaId === pieza.fichaId && pieza.ficha ? `${pieza.ficha.codigo} ${pieza.ficha.spanish ?? ""}` : x.fichaId ? "enlazada" : "elige la ficha arriba"}</span>}
+          {x.tipo === "raiz" && <span className="text-muted-foreground">{x.fichaId === pieza.fichaId && pieza.ficha ? `${pieza.ficha.codigo} ${pieza.ficha.glosas?.[0]?.texto ?? ""}` : x.fichaId ? "enlazada" : "elige la ficha arriba"}</span>}
           <Button size="sm" variant="ghost" className="h-7 px-1" onClick={() => setSegs((l) => l.filter((_, j) => j !== i))} disabled={segs.length < 2}>
             Quitar
           </Button>

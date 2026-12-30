@@ -220,7 +220,13 @@ async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: str
     }
   const [morfs, fichas, formasTerr] = await Promise.all([
     morfIds.size ? db.morfema.findMany({ where: { id: { in: [...morfIds] } }, select: { id: true, significado: true, forma: true } }) : [],
-    fichaIds.size ? db.ficha.findMany({ where: { id: { in: [...fichaIds] } }, select: { id: true, spanish: true } }) : [],
+    fichaIds.size
+      ? db.glosa.findMany({
+          where: { fichaId: { in: [...fichaIds] }, eliminadoEn: null },
+          orderBy: [{ principal: "desc" }, { creadoEn: "asc" }],
+          select: { fichaId: true, texto: true },
+        })
+      : [],
     territorio && fichaIds.size
       ? db.escritura.findMany({
           where: { fichaId: { in: [...fichaIds] }, territorioId: territorio, eliminadoEn: null, estado: { notIn: ["RETIRADO", "RECHAZADO"] } },
@@ -230,7 +236,8 @@ async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: str
       : [],
   ])
   const sig = new Map(morfs.map((m) => [m.id, m]))
-  const esp = new Map(fichas.map((f) => [f.id, f.spanish]))
+  const esp = new Map<string, string>()
+  for (const g of fichas) if (!esp.has(g.fichaId)) esp.set(g.fichaId, g.texto)
   const formaEn = new Map<string, string>()
   for (const e of formasTerr) if (!formaEn.has(e.fichaId)) formaEn.set(e.fichaId, e.forma)
 
@@ -326,7 +333,7 @@ export async function listarEjemplos(db: PrismaClient, filtro: { estado?: string
       creadoEn: true,
       piezas: {
         orderBy: { orden: "asc" },
-        select: { orden: true, texto: true, fichaId: true, segmentos: true, ficha: { select: { id: true, codigo: true, spanish: true } } },
+        select: { orden: true, texto: true, fichaId: true, segmentos: true, ficha: { select: { id: true, codigo: true, glosas: { where: { principal: true, eliminadoEn: null }, take: 1, select: { texto: true } } } } },
       },
     },
   })
