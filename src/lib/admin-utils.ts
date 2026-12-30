@@ -123,11 +123,17 @@ export const WORD_CATEGORIES = [
   { value: "adjetivo", label: "Adjetivo" },
   { value: "adverbio", label: "Adverbio" },
   { value: "pronombre", label: "Pronombre" },
-  { value: "interjección", label: "Interjección" },
-  { value: "conjunción", label: "Conjunción" },
-  { value: "preposición", label: "Preposición" },
+  { value: "interrogativo", label: "Interrogativo" },
+  { value: "interjeccion", label: "Interjección" },
+  { value: "conjuncion", label: "Conjunción" },
+  { value: "conector", label: "Conector" },
+  { value: "preposicion", label: "Preposición" },
   { value: "numeral", label: "Numeral" },
-  { value: "frase", label: "Frase / Expresión" },
+  { value: "expresion", label: "Expresión" },
+  { value: "frase", label: "Frase" },
+  { value: "onomatopeya", label: "Onomatopeya" },
+  { value: "particula", label: "Partícula" },
+  { value: "sufijo", label: "Sufijo" },
 ]
 
 export const WORD_STATUSES = [

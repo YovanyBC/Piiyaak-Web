@@ -1,3 +1,4 @@
+import { normalizarCategoria } from "@/lib/categorias"
 import { db } from '@/lib/db'
 import { normalizaForma } from '@/lib/nasa-yuwe/normaliza'
 import { sincronizarSeguro } from '@/lib/fichas/sincronizar'
@@ -64,6 +65,11 @@ export async function PUT(
     // El apóstrofo depende del teclado (’ ´ ` ʼ…): se guarda siempre el mismo signo.
     if (typeof normalizedBody.nasaYuwe === 'string') {
       normalizedBody.nasaYuwe = normalizaForma(normalizedBody.nasaYuwe)
+    }
+
+    // La categoría se guarda siempre igual («Sustantivo» y «sustantivo» son la misma).
+    if ('category' in normalizedBody) {
+      normalizedBody.category = normalizarCategoria(normalizedBody.category)
     }
 
     // Validate required fields if provided (must not be empty strings)
