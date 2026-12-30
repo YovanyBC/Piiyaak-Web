@@ -19,6 +19,46 @@ type Morfema = {
 }
 type Grupo = { id: string; nombre: string; explicacion: string; morfemas: Morfema[] }
 
+type EjemploCorto = { id: string; lenta: string; rapida: string | null; es: string }
+
+/** Frases del sitio que usan esta pieza (se cargan al tocar). */
+function EjemplosDePieza({ id }: { id: string }) {
+  const [abierto, setAbierto] = useState(false)
+  const [lista, setLista] = useState<EjemploCorto[] | null>(null)
+  const abrir = () => {
+    setAbierto((a) => !a)
+    if (lista === null)
+      Promise.resolve()
+        .then(() => fetch(`/api/ejemplos?morfema=${encodeURIComponent(id)}`))
+        .then((r) => (r?.ok ? r.json() : { ejemplos: [] }))
+        .then((d: { ejemplos?: EjemploCorto[] }) => setLista(d.ejemplos ?? []))
+        .catch(() => setLista([]))
+  }
+  return (
+    <span className="basis-full text-xs">
+      <button type="button" onClick={abrir} aria-expanded={abierto} className="text-primary underline underline-offset-2">
+        {abierto ? "Ocultar frases" : "Frases con esta pieza"}
+      </button>
+      {abierto && (
+        <span className="mt-1 block">
+          {lista === null ? (
+            "Cargando…"
+          ) : lista.length === 0 ? (
+            <span className="text-muted-foreground">Aún no hay frases enlazadas a esta pieza.</span>
+          ) : (
+            lista.map((e) => (
+              <span key={e.id} className="block">
+                <span lang="pbb" className="font-medium">{e.rapida ?? e.lenta}</span>
+                {e.rapida && <span lang="pbb" className="text-muted-foreground"> ({e.lenta})</span>} — {e.es}
+              </span>
+            ))
+          )}
+        </span>
+      )}
+    </span>
+  )
+}
+
 const guion = (m: Morfema) => (m.tipo === "prefijo" ? `${m.forma}-` : m.tipo === "circunfijo" ? m.forma : `-${m.forma}`)
 
 /** /gramatica/piezas — Sufijos y prefijos: qué significa cada pieza y dónde aparece. */
@@ -114,6 +154,7 @@ export default function PiezasPage() {
                           )}
                         </span>
                       )}
+                      <EjemplosDePieza id={m.id} />
                     </li>
                   ))}
                 </ul>

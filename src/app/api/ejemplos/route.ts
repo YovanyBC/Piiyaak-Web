@@ -3,13 +3,20 @@ import { requireAuth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit"
 import { puedeSugerir } from "@/lib/fichas/sugerencias"
-import { crearEjemplo, ejemplosDeFicha, ErrorEjemplo, validarEntrada } from "@/lib/ejemplos/ejemplos"
+import { crearEjemplo, ejemplosDeFicha, ejemplosDeMorfema, ErrorEjemplo, validarEntrada } from "@/lib/ejemplos/ejemplos"
 
-/** GET /api/ejemplos?ficha=ID — ejemplos visibles que contienen esa ficha. */
+/**
+ * GET /api/ejemplos?ficha=ID[&territorio=toribio] — ejemplos visibles que contienen esa ficha
+ * (con `territorio`, se muestran adaptados a ese territorio cuando se puede).
+ * GET /api/ejemplos?morfema=ID — ejemplos que usan ese sufijo o prefijo.
+ */
 export async function GET(req: NextRequest) {
-  const ficha = req.nextUrl.searchParams.get("ficha")
-  if (!ficha) return NextResponse.json({ ejemplos: [] })
-  const ejemplos = await ejemplosDeFicha(db, ficha).catch(() => [])
+  const sp = req.nextUrl.searchParams
+  const ficha = sp.get("ficha")
+  const morfema = sp.get("morfema")
+  const territorio = sp.get("territorio")?.slice(0, 40) || null
+  if (!ficha && !morfema) return NextResponse.json({ ejemplos: [] })
+  const ejemplos = await (ficha ? ejemplosDeFicha(db, ficha, 20, territorio) : ejemplosDeMorfema(db, morfema!)).catch(() => [])
   return NextResponse.json({ ejemplos }, { headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" } })
 }
 

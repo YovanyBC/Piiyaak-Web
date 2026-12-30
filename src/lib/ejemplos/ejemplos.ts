@@ -8,8 +8,10 @@
  *   «Propuesta PIIYAAK (sin validar)» si es propio, o «Según la fuente».
  * - VALIDADO cuando la comunidad lo confirma. Nada se borra: se archiva (RETIRADO).
  */
-import type { PrismaClient } from "@prisma/client"
+import { Prisma, type PrismaClient } from "@prisma/client"
 import { claveBusqueda, normalizaForma } from "@/lib/nasa-yuwe/normaliza"
+import { cargarDiccionario, completarPiezas, proponerVersiones } from "./piezas"
+import { adaptarPalabra, type Segmento } from "./segmentar"
 
 export const ESTADOS_VISIBLES = ["SEGUN_FUENTE", "VALIDADO"] as const
 export const ESTADOS_EJEMPLO = ["EN_REVISION", "SEGUN_FUENTE", "VALIDADO", "CAMBIOS_PEDIDOS", "RETIRADO"] as const
@@ -134,24 +136,38 @@ export async function crearEjemplo(
   opciones: { creadoPor: string; equipo: boolean }
 ) {
   const territorioId = e.territorioId ?? "wila"
-  let piezas = await enlazarPiezas(db, tokenizar(e.lenta), territorioId)
-  if (e.fichaId) piezas = await asegurarFicha(db, piezas, e.fichaId)
+  const dic = await cargarDiccionario(db)
+  const v = proponerVersiones(normalizaForma(e.lenta), e.rapida ? normalizaForma(e.rapida) : null, dic, territorioId)
+  let base = await enlazarPiezas(db, tokenizar(v.lenta), territorioId)
+  if (e.fichaId) base = await asegurarFicha(db, base, e.fichaId)
+  let piezas = completarPiezas(base, dic, territorioId)
+  if (e.fichaId && !piezas.some((p) => p.fichaId === e.fichaId)) piezas = completarPiezas(await asegurarFicha(db, piezas, e.fichaId), dic, territorioId)
   return db.ejemplo.create({
     data: {
       territorioId,
-      lenta: normalizaForma(e.lenta),
-      rapida: e.rapida ? normalizaForma(e.rapida) : null,
+      lenta: v.lenta,
+      rapida: v.rapida,
       es: e.es,
       fuenteId: e.fuenteId ?? null,
       origen: e.fuenteId ? "FUENTE" : opciones.equipo ? "PROPIO" : "COMUNIDAD",
       estado: opciones.equipo ? "SEGUN_FUENTE" : "EN_REVISION",
       creadoPor: opciones.creadoPor,
-      piezas: { create: piezas.map((p, orden) => ({ orden, texto: p.texto, fichaId: p.fichaId, escrituraId: p.escrituraId })) },
+      piezas: {
+        create: piezas.map((p, orden) => ({
+          orden,
+          texto: p.texto,
+          fichaId: p.fichaId,
+          escrituraId: p.escrituraId,
+          segmentos: p.segmentos ?? undefined,
+          morfemas: p.morfemas,
+        })),
+      },
     },
-    select: { id: true, estado: true },
+    select: { id: true, estado: true, lenta: true, rapida: true },
   })
 }
 
+export type SegmentoPublico = Segmento & { significado?: string | null; nombre?: string | null }
 export type EjemploPublico = {
   id: string
   lenta: string
@@ -159,47 +175,139 @@ export type EjemploPublico = {
   es: string
   territorio: string | null
   etiqueta: string
-  piezas: { texto: string; fichaId: string | null }[]
+  /** Texto mostrado en el territorio pedido, si se adaptó (solo cambian raíces). */
+  adaptado: { lenta: string; rapida: string | null; territorio: string } | null
+  piezas: { texto: string; fichaId: string | null; segmentos: SegmentoPublico[] | null }[]
 }
 
-/** Ejemplos visibles que contienen la ficha (primero los validados). */
-export async function ejemplosDeFicha(db: PrismaClient, fichaId: string, limite = 20): Promise<EjemploPublico[]> {
+const SELECT_PUBLICO = {
+  id: true,
+  lenta: true,
+  rapida: true,
+  es: true,
+  estado: true,
+  origen: true,
+  territorioId: true,
+  piezas: { orderBy: { orden: "asc" as const }, select: { texto: true, fichaId: true, segmentos: true } },
+}
+
+type FilaPublica = {
+  id: string
+  lenta: string
+  rapida: string | null
+  es: string
+  estado: string
+  origen: string
+  territorioId: string | null
+  piezas: { texto: string; fichaId: string | null; segmentos: unknown }[]
+}
+
+/** Prepara los ejemplos para el sitio: etiqueta, significado de cada pieza y adaptación al territorio. */
+async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: string | null): Promise<EjemploPublico[]> {
+  const terrIds = [...new Set([...filas.map((f) => f.territorioId), territorio].filter((x): x is string => !!x))]
+  const terrs = terrIds.length ? await db.territorio.findMany({ where: { id: { in: terrIds } }, select: { id: true, corto: true } }) : []
+  const corto = new Map(terrs.map((t) => [t.id, t.corto]))
+  const segs = (x: unknown) => (Array.isArray(x) ? (x as Segmento[]) : null)
+  const morfIds = new Set<string>()
+  const fichaIds = new Set<string>()
+  for (const f of filas)
+    for (const p of f.piezas) {
+      if (p.fichaId) fichaIds.add(p.fichaId)
+      for (const s of segs(p.segmentos) ?? []) {
+        if (s.morfemaId) morfIds.add(s.morfemaId)
+        if (s.fichaId) fichaIds.add(s.fichaId)
+      }
+    }
+  const [morfs, fichas, formasTerr] = await Promise.all([
+    morfIds.size ? db.morfema.findMany({ where: { id: { in: [...morfIds] } }, select: { id: true, significado: true, forma: true } }) : [],
+    fichaIds.size
+      ? db.glosa.findMany({
+          where: { fichaId: { in: [...fichaIds] }, eliminadoEn: null },
+          orderBy: [{ principal: "desc" }, { creadoEn: "asc" }],
+          select: { fichaId: true, texto: true },
+        })
+      : [],
+    territorio && fichaIds.size
+      ? db.escritura.findMany({
+          where: { fichaId: { in: [...fichaIds] }, territorioId: territorio, eliminadoEn: null, estado: { notIn: ["RETIRADO", "RECHAZADO"] } },
+          orderBy: [{ principal: "desc" }, { creadoEn: "asc" }],
+          select: { fichaId: true, forma: true },
+        })
+      : [],
+  ])
+  const sig = new Map<string, { significado: string }>((morfs as { id: string; significado: string }[]).map((m) => [m.id, m]))
+  const esp = new Map<string, string>()
+  for (const g of fichas) if (!esp.has(g.fichaId)) esp.set(g.fichaId, g.texto)
+  const formaEn = new Map<string, string>()
+  for (const e of formasTerr) if (!formaEn.has(e.fichaId)) formaEn.set(e.fichaId, e.forma)
+
+  return filas.map((f) => {
+    const piezas = f.piezas.map((p) => {
+      const ss = segs(p.segmentos)
+      return {
+        texto: p.texto,
+        fichaId: p.fichaId,
+        segmentos: ss
+          ? ss.map((s) => ({
+              ...s,
+              significado: s.morfemaId ? (sig.get(s.morfemaId)?.significado ?? null) : null,
+              nombre: s.fichaId ? (esp.get(s.fichaId) ?? null) : null,
+            }))
+          : null,
+      }
+    })
+    // Adaptación: si se pide otro territorio, cambia la raíz de cada palabra por su forma allí.
+    let adaptado: EjemploPublico["adaptado"] = null
+    if (territorio && f.territorioId && territorio !== f.territorioId) {
+      let cambio = false
+      const palabras = f.piezas.map((p) => {
+        const ss = segs(p.segmentos) ?? (p.fichaId ? [{ texto: p.texto, tipo: "raiz" as const, fichaId: p.fichaId }] : [{ texto: p.texto, tipo: "desconocido" as const }])
+        const r = adaptarPalabra(ss, (id) => formaEn.get(id) ?? null)
+        if (r.adaptada) cambio = true
+        return r.texto
+      })
+      if (cambio) adaptado = { lenta: palabras.join(" "), rapida: null, territorio: corto.get(territorio) ?? territorio }
+    }
+    return {
+      id: f.id,
+      lenta: f.lenta,
+      rapida: f.rapida,
+      es: f.es,
+      territorio: f.territorioId ? (corto.get(f.territorioId) ?? null) : null,
+      etiqueta:
+        f.estado === "VALIDADO"
+          ? "Validado"
+          : f.origen === "FUENTE"
+            ? "Según la fuente"
+            : f.territorioId && f.territorioId !== "wila"
+              ? "Recopilación PIIYAAK (sin validar)"
+              : "Propuesta PIIYAAK (sin validar)",
+      adaptado,
+      piezas,
+    }
+  })
+}
+
+/** Ejemplos visibles que contienen la ficha (primero los validados). Con `territorio`, se adaptan. */
+export async function ejemplosDeFicha(db: PrismaClient, fichaId: string, limite = 20, territorio?: string | null): Promise<EjemploPublico[]> {
   const filas = await db.ejemplo.findMany({
     where: { eliminadoEn: null, estado: { in: [...ESTADOS_VISIBLES] }, piezas: { some: { fichaId } } },
     orderBy: [{ estado: "desc" }, { creadoEn: "asc" }],
     take: limite,
-    select: {
-      id: true,
-      lenta: true,
-      rapida: true,
-      es: true,
-      estado: true,
-      origen: true,
-      territorioId: true,
-      piezas: { orderBy: { orden: "asc" }, select: { texto: true, fichaId: true } },
-    },
+    select: SELECT_PUBLICO,
   })
-  const terrIds = [...new Set(filas.map((f) => f.territorioId).filter((x): x is string => !!x))]
-  const terrs = terrIds.length
-    ? await db.territorio.findMany({ where: { id: { in: terrIds } }, select: { id: true, corto: true } })
-    : []
-  const corto = new Map(terrs.map((t) => [t.id, t.corto]))
-  return filas.map((f) => ({
-    id: f.id,
-    lenta: f.lenta,
-    rapida: f.rapida,
-    es: f.es,
-    territorio: f.territorioId ? (corto.get(f.territorioId) ?? null) : null,
-    etiqueta:
-      f.estado === "VALIDADO"
-        ? "Validado"
-        : f.origen === "FUENTE"
-          ? "Según la fuente"
-          : f.territorioId && f.territorioId !== "wila"
-            ? "Recopilación PIIYAAK (sin validar)"
-            : "Propuesta PIIYAAK (sin validar)",
-    piezas: f.piezas,
-  }))
+  return publicar(db, filas as FilaPublica[], territorio)
+}
+
+/** Ejemplos visibles que usan un sufijo o prefijo. */
+export async function ejemplosDeMorfema(db: PrismaClient, morfemaId: string, limite = 10): Promise<EjemploPublico[]> {
+  const filas = await db.ejemplo.findMany({
+    where: { eliminadoEn: null, estado: { in: [...ESTADOS_VISIBLES] }, piezas: { some: { morfemas: { contains: morfemaId } } } },
+    orderBy: [{ estado: "desc" }, { creadoEn: "asc" }],
+    take: limite,
+    select: SELECT_PUBLICO,
+  })
+  return publicar(db, filas as FilaPublica[])
 }
 
 /** Bandeja del panel. */
@@ -225,7 +333,7 @@ export async function listarEjemplos(db: PrismaClient, filtro: { estado?: string
       creadoEn: true,
       piezas: {
         orderBy: { orden: "asc" },
-        select: { orden: true, texto: true, fichaId: true, ficha: { select: { id: true, codigo: true } } },
+        select: { orden: true, texto: true, fichaId: true, segmentos: true, ficha: { select: { id: true, codigo: true, glosas: { where: { principal: true, eliminadoEn: null }, take: 1, select: { texto: true } } } } },
       },
     },
   })
@@ -239,6 +347,10 @@ export type CambiosEjemplo = {
   estado?: EstadoEjemplo
   /** Enlaces manuales: orden de la pieza → ficha (null = sin enlace). */
   enlaces?: { orden: number; fichaId: string | null }[]
+  /** Piezas de una palabra corregidas a mano (raíz y sufijos). */
+  segmentos?: { orden: number; segmentos: Segmento[] | null }[]
+  /** Volver a analizar todas las palabras (conserva los enlaces puestos a mano). */
+  reanalizar?: boolean
 }
 
 /**
@@ -267,8 +379,11 @@ export async function editarEjemplo(db: PrismaClient, id: string, c: CambiosEjem
         ...(c.estado ? { estado: c.estado } : {}),
       },
     })
-    if (lenta !== undefined && lenta !== actual.lenta) {
-      const nuevas = await enlazarPiezas(tx as unknown as PrismaClient, tokenizar(lenta), c.territorioId ?? actual.territorioId)
+    if ((lenta !== undefined && lenta !== actual.lenta) || c.reanalizar) {
+      const frase = lenta ?? actual.lenta
+      const terr = c.territorioId ?? actual.territorioId
+      const dic = await cargarDiccionario(db, true)
+      const nuevas = completarPiezas(await enlazarPiezas(tx as unknown as PrismaClient, tokenizar(frase), terr), dic, terr)
       type Previa = { texto: string; fichaId: string | null; escrituraId: string | null }
       const previas = new Map<string, Previa>(
         (actual.piezas as Previa[]).map((p) => [normalizaForma(p.texto).toLocaleLowerCase("es"), p] as [string, Previa])
@@ -283,6 +398,8 @@ export async function editarEjemplo(db: PrismaClient, id: string, c: CambiosEjem
             texto: p.texto,
             fichaId: antes?.fichaId ?? p.fichaId,
             escrituraId: antes?.fichaId ? antes.escrituraId : p.escrituraId,
+            segmentos: p.segmentos ?? undefined,
+            morfemas: p.morfemas,
           }
         }),
       })
@@ -291,6 +408,25 @@ export async function editarEjemplo(db: PrismaClient, id: string, c: CambiosEjem
       await tx.piezaFrase.updateMany({
         where: { ejemploId: id, orden: e.orden },
         data: { fichaId: e.fichaId, escrituraId: null },
+      })
+    }
+    for (const e of c.segmentos ?? []) {
+      const lista = Array.isArray(e.segmentos) ? e.segmentos.slice(0, 12) : null
+      const limpios = lista?.map((x) => ({
+        texto: String(x.texto ?? "").slice(0, 60),
+        tipo: x.tipo === "raiz" || x.tipo === "morfema" ? x.tipo : "desconocido",
+        fichaId: x.fichaId ?? null,
+        morfemaId: x.morfemaId ?? null,
+      }))
+      const ids = [...new Set((limpios ?? []).filter((x) => x.morfemaId).map((x) => x.morfemaId!))]
+      const raiz = limpios?.find((x) => x.tipo === "raiz" && x.fichaId)
+      await tx.piezaFrase.updateMany({
+        where: { ejemploId: id, orden: e.orden },
+        data: {
+          segmentos: limpios ?? Prisma.DbNull,
+          morfemas: ids.length ? ids.join(" ") : null,
+          ...(raiz ? { fichaId: raiz.fichaId, escrituraId: null } : {}),
+        },
       })
     }
     return { id }
