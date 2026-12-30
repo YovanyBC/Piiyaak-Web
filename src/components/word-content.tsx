@@ -7,7 +7,7 @@ import { PreviewAudioButton } from "@/components/preview-audio-button";
 import {
   Heart,
   Loader2,
-  MessageCircle,
+  Info,
   Tag,
   LogIn,
   Download,
@@ -20,7 +20,6 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { WordDetailSkeleton } from "@/components/skeletons"
 import { WordIllustration } from "@/components/dictionary/word-illustration"
-import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { AudioPlayer } from "@/components/audio-player";
 import { getCategoryDisplay, type WordDetail } from "./word-detail";
@@ -113,6 +112,8 @@ export function WordContent({
   // Territorios que escriben igual que la forma principal (sin el principal).
   const igualEn = grupos.principal?.territorios.filter((t) => t.id !== escrituraPrincipal?.territorioId) ?? [];
   const totalOtros = igualEn.length + grupos.otras.reduce((n, g) => n + g.territorios.length, 0);
+  // Lo que suena: la forma del territorio escogido si tiene grabación; si no, la de la palabra.
+  const sonido = audioTerritorio ?? audioSrc ?? (word.audioUrl ? null : (ficha?.mismaEscritura?.find((m) => m.audioUrl)?.audioUrl ?? null)) ?? word.audioUrl ?? null;
 
   return (
     <div
@@ -137,259 +138,238 @@ export function WordContent({
       {/* Columna derecha: la ficha. Solo scrollea como red de seguridad
           (contexto largo, muchos ejemplos); la ficha típica entra sin scroll. */}
       <div className="md:min-h-0 md:overflow-y-auto md:p-8 md:pl-4">
-      {/* Categoría (sin badge de "desconocida": no se muestra al público). */}
-      {(catLabels.length > 0 || ficha) && (
-        <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-          {catLabels.map((label) => (
-            <Badge
-              key={label}
-              variant="secondary"
-              className="text-xs gap-1 bg-surface-container-highest text-foreground hover:bg-secondary-container transition-colors cursor-pointer"
-            >
-              <Tag className="h-3 w-3" />
-              {label}
-            </Badge>
-          ))}
-          {/* El sello es el de la forma que se está mostrando (la del territorio escogido o la principal). */}
-          {ficha && <SelloFicha sello={(miEscritura ?? principalTerr)?.sello ?? ficha.sello} />}
-        </div>
-      )}
+      {/* Arriba, solo lo esencial: categoría, favorito, la palabra con su audio y el español. */}
+      <div className="mb-1.5 flex items-center gap-1.5">
+        {catLabels.map((label) => (
+          <Badge key={label} variant="secondary" className="gap-1 bg-surface-container-highest text-xs text-foreground">
+            <Tag className="h-3 w-3" />
+            {label}
+          </Badge>
+        ))}
+        <button
+          type="button"
+          onClick={isAuthenticated ? onToggleFavorite : onLoginClick}
+          disabled={isTogglingFav || isDownloading}
+          aria-pressed={isFavorite}
+          aria-label={isFavorite ? "Quitar de favoritas" : isAuthenticated ? "Guardar en favoritas" : "Inicia sesión para guardar en favoritas"}
+          title={isFavorite ? "Quitar de favoritas" : isAuthenticated ? "Guardar en favoritas" : "Inicia sesión para guardar en favoritas"}
+          className="ml-auto rounded-full p-2 text-muted-foreground transition-colors hover:bg-surface-container hover:text-terracota disabled:opacity-50"
+        >
+          {isTogglingFav ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            <Heart className={cn("h-5 w-5", isFavorite && "fill-terracota text-terracota", isFavorite && "anim-match-pop")} />
+          )}
+        </button>
+      </div>
 
-      {/* Título en Nasa Yuwe (con copiar) y el español debajo. Sin
-          pronunciación fonética entre corchetes (Entrega 1). */}
       {word.nasaYuwe ? (
         <>
-          <div className="flex items-center gap-1.5">
-            <h2
-              lang="pbb"
-              className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-primary"
-            >
+          <div className="flex items-center gap-2">
+            <h2 lang="pbb" className="font-sans text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">
               {verForma(titulo)}
             </h2>
+            {sonido && <PreviewAudioButton src={sonido} label={audioTerritorio ? titulo : word.nasaYuwe} />}
             <CopyButton text={verForma(titulo)} />
           </div>
           <p className="mt-0.5 text-lg text-muted-foreground">{word.spanish}</p>
-          {ficha && ficha.glosas.length > 0 && (
-            <p className="text-sm text-muted-foreground">También: {ficha.glosas.join(", ")}</p>
-          )}
-          {ficha && (ficha.mismaEscritura?.length ?? 0) > 0 && (
-            <p className="text-sm text-muted-foreground">
-              Se escribe igual que:{" "}
-              {(ficha.mismaEscritura ?? []).map((m, i) => (
-                <span key={m.id}>
-                  {i > 0 && ", "}
-                  <a href={`/palabra/${m.id}`} className="underline underline-offset-2 hover:text-primary">
-                    {m.spanish}
-                  </a>
-                </span>
-              ))}
-            </p>
-          )}
+          {ficha && ficha.glosas.length > 0 && <p className="text-sm text-muted-foreground">También: {ficha.glosas.join(", ")}</p>}
           {sinFormaEnMiTerritorio && (
             <p className="text-xs text-amber-800 dark:text-amber-300">
               Aún no está la escritura de {nombreTerr(terrVisto) ?? "tu territorio"}; se muestra la de{" "}
               {principalTerr?.territorioCorto ?? nombreTerr(principalTerr?.territorioId) ?? "otro territorio"}.
             </p>
           )}
-          {escrituraPrincipal?.territorio && (
-            <p className="text-xs text-muted-foreground">
-              Escritura de{" "}
-              <a className="underline underline-offset-2 hover:text-primary" href={`/territorios/${escrituraPrincipal.territorioId}`}>
-                {escrituraPrincipal.territorio}
-              </a>
-            </p>
-          )}
-          {isAuthenticated && isOnline && word.id && (
-            <div className="-ml-2 mt-1">
-              <SugerirCambio wordId={word.id} />
-            </div>
-          )}
-          {isAuthenticated && isOnline && (miEscritura ?? principalTerr)?.id && (
-            <ValidarForma escrituraId={(miEscritura ?? principalTerr)!.id} />
-          )}
         </>
       ) : (
-        <h2 className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-primary">
-          {word.spanish}
-        </h2>
+        <h2 className="font-sans text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">{word.spanish}</h2>
       )}
 
-      <div className="mt-3 flex flex-col gap-3">
-        {/* Audio player (uses offline audio src if cached) */}
-        {/* «Mi territorio»: el audio de esa forma si existe; si no, el de la
-            principal, avisando de qué forma es para no confundir. */}
-        <AudioPlayer
-          src={audioTerritorio ?? audioSrc ?? (word.audioUrl ? null : (ficha?.mismaEscritura?.find((m) => m.audioUrl)?.audioUrl ?? null))}
-          wordLabel={audioTerritorio ? titulo : word.nasaYuwe}
-          isCached={audioTerritorio ? false : isCached}
-        />
-        {miEscritura && !audioTerritorio && word.audioUrl && titulo !== word.nasaYuwe && (
-          <p className="-mt-2 text-xs text-muted-foreground">
-            El audio es de la forma «{word.nasaYuwe}»
-            {principalTerr?.territorioCorto ? ` (${principalTerr.territorioCorto})` : ""}; aún no hay grabación de «{titulo}».
-          </p>
-        )}
-
-        {/* Offline audio cache status */}
-        {word.audioUrl && (
-          <div className="flex flex-col gap-2 p-3 rounded-lg bg-gradient-to-br from-surface-container-high to-surface-container-low border border-outline-variant/30">
-            {isDownloading ? (
-              <>
-                <div className="flex items-center gap-2">
-                  <Download className="h-4 w-4 text-primary animate-bounce" />
-                  <span className="text-xs text-muted-foreground">
-                    Descargando audio para uso sin conexión...
-                  </span>
-                </div>
-                <Progress value={downloadProgress} className="h-1.5" />
-              </>
-            ) : isCached ? (
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-secondary" />
-                <span className="text-xs text-muted-foreground">
-                  Audio disponible sin conexión
-                </span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <CloudOff className="h-4 w-4 text-muted-foreground" />
-                <span className="text-xs text-muted-foreground">
-                  {!isOnline
-                    ? "Audio disponible solo en línea o guardando como favorita cuando tengas conexión"
-                    : "Audio no almacenado — marca como favorito para descargar"}
-                </span>
-              </div>
-            )}
-
-            {/* Storage warning when > 50% used */}
-            {storageInfo && storageInfo.percentUsed > 50 && (
-              <div className="flex items-center gap-2 mt-1 pt-1 border-t border-border/30">
-                <HardDrive className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className={`text-2xs ${storageInfo.percentUsed > 80 ? "text-destructive" : "text-muted-foreground"}`}>
-                  Almacenamiento: {storageInfo.usedMB.toFixed(1)} MB / {storageInfo.quotaMB.toFixed(0)} MB ({storageInfo.percentUsed.toFixed(0)}%)
-                </span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Contexto cultural: solo si hay. */}
+      <div className="mt-4 flex flex-col gap-4">
         {word.culturalContext && (
-          <div className="flex flex-col gap-1.5">
-            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <MessageCircle className="h-4 w-4 text-tertiary" />
-              Contexto cultural
-            </h3>
-            <p className="text-sm text-muted-foreground leading-relaxed border-l-2 border-terracota pl-3">
-              {word.culturalContext}
-            </p>
-          </div>
+          <p className="border-l-2 border-terracota pl-3 text-sm leading-relaxed text-muted-foreground">{word.culturalContext}</p>
         )}
 
-        {/* Ejemplos: la sección se oculta si no hay. */}
-        {totalOtros > 0 && (
-          <details className="group rounded-lg border border-outline-variant/60 px-3 py-2">
-            <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground">
-              <MapPin className="h-4 w-4 text-primary" />
-              En otros territorios ({totalOtros})
-              <span className="ml-auto text-xs font-normal text-muted-foreground group-open:hidden">Ver</span>
-            </summary>
-            <div className="mt-2 flex flex-col gap-2 text-sm">
-              {igualEn.length > 0 && (
-                <p>
-                  <span className="text-muted-foreground">Se escribe igual en: </span>
-                  {igualEn.map((t, i) => (
-                    <span key={`${t.id}-${i}`}>
-                      {i > 0 && ", "}
-                      <a className="underline-offset-2 hover:underline" href={`/territorios/${t.id}`} title={t.nombre}>{t.corto}</a>
-                    </span>
-                  ))}
-                </p>
-              )}
-              {grupos.otras.map((g) => (
-                <div key={g.forma} className="flex flex-col gap-0.5">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span lang="pbb" className="font-semibold text-primary">{g.forma}</span>
-                  {g.audioUrl && <PreviewAudioButton src={g.audioUrl} label={g.forma} size="sm" />}
-                  <span className="text-muted-foreground">
-                    {g.territorios.map((t, i) => (
-                      <span key={`${t.id}-${i}`}>
-                        {i > 0 && ", "}
-                        <a className="underline-offset-2 hover:underline" href={`/territorios/${t.id}`} title={t.nombre}>{t.corto}</a>
-                      </span>
-                    ))}
-                  </span>
-                  <SelloFicha sello={g.sello} pequeno />
-                </div>
-                {g.referencias.length > 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    {g.referencias.map((r, i) => (
-                      <span key={r}>
-                        {i > 0 && " · "}
-                        {/^https?:\/\//.test(r) ? (
-                          <a className="underline" href={r} target="_blank" rel="noopener noreferrer">{new URL(r).hostname}</a>
-                        ) : (
-                          r
-                        )}
-                      </span>
-                    ))}
-                  </p>
-                )}
-                </div>
-              ))}
-            </div>
-          </details>
-        )}
-
-        {ficha && ficha.temas.length > 0 && (
-          <div className="flex flex-wrap gap-1.5" aria-label="Temas">
-            {ficha.temas.map((t) => (
-              <Badge key={t} variant="outline" className="text-xs font-normal">{t}</Badge>
-            ))}
-          </div>
-        )}
-
-        <FormasFicha fichaId={word.id} />
         <EjemplosFicha fichaId={word.id} antiguos={word.examples} />
+
         {esPalabraDeFamilia(word.nasaYuwe) && (
           <Link href="/juegos/familia" className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-2 hover:underline">
             Practicar en el juego de la familia →
           </Link>
         )}
 
-        {/* Favorite button */}
-        <div className="flex flex-col gap-2 pb-2">
-          <Button
-            key={isFavorite ? "favorito" : "no-favorito"}
-            variant={isFavorite ? "default" : "outline"}
-            className={`w-full gap-2 transition-colors ${isFavorite ? "bg-secondary hover:bg-secondary/90 anim-match-pop" : "hover:border-tertiary/50 hover:text-tertiary"}`}
-            onClick={onToggleFavorite}
-            disabled={isTogglingFav || isDownloading}
-          >
-            {isTogglingFav ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Heart
-                className={`h-4 w-4 ${isFavorite ? "fill-terracota text-terracota" : ""}`}
-              />
+        {/* Todo lo demás, para quien quiera saber más o colaborar. */}
+        <details className="group rounded-xl border border-outline-variant/60 px-3 py-2" data-testid="mas-detalles">
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground">
+            <Info className="h-4 w-4 text-primary" />
+            Más detalles
+            <span className="ml-auto text-xs font-normal text-muted-foreground">
+              {[totalOtros > 0 && `${totalOtros} territorio${totalOtros === 1 ? "" : "s"} más`, ficha?.temas.length && "temas", "fuente"]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </summary>
+          <div className="mt-3 flex flex-col gap-3 text-sm">
+            {ficha && (
+              <div className="flex flex-wrap items-center gap-2">
+                <SelloFicha sello={(miEscritura ?? principalTerr)?.sello ?? ficha.sello} />
+                {escrituraPrincipal?.territorio && (
+                  <span className="text-xs text-muted-foreground">
+                    Escritura de{" "}
+                    <a className="underline underline-offset-2 hover:text-primary" href={`/territorios/${escrituraPrincipal.territorioId}`}>
+                      {escrituraPrincipal.territorio}
+                    </a>
+                  </span>
+                )}
+              </div>
             )}
-            {isFavorite
-              ? "Quitar de favoritos"
-              : "Guardar en favoritos"}
-          </Button>
+            {ficha && (ficha.mismaEscritura?.length ?? 0) > 0 && (
+              <p className="text-muted-foreground">
+                Se escribe igual que:{" "}
+                {(ficha.mismaEscritura ?? []).map((m, i) => (
+                  <span key={m.id}>
+                    {i > 0 && ", "}
+                    <a href={`/palabra/${m.id}`} className="underline underline-offset-2 hover:text-primary">
+                      {m.spanish}
+                    </a>
+                  </span>
+                ))}
+              </p>
+            )}
 
-          {/* Show login hint for non-authenticated users */}
-          {!isAuthenticated && (
-            <button
-              type="button"
-              className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
-              onClick={onLoginClick}
-            >
-              <LogIn className="h-3 w-3" />
-              Inicia sesión para guardar favoritos
-            </button>
-          )}
-        </div>
+            {totalOtros > 0 && (
+              <div className="flex flex-col gap-2">
+                <h3 className="flex items-center gap-2 font-semibold">
+                  <MapPin className="h-4 w-4 text-primary" /> En otros territorios
+                </h3>
+                {igualEn.length > 0 && (
+                  <p>
+                    <span className="text-muted-foreground">Se escribe igual en: </span>
+                    {igualEn.map((t, i) => (
+                      <span key={`${t.id}-${i}`}>
+                        {i > 0 && ", "}
+                        <a className="underline-offset-2 hover:underline" href={`/territorios/${t.id}`} title={t.nombre}>
+                          {t.corto}
+                        </a>
+                      </span>
+                    ))}
+                  </p>
+                )}
+                {grupos.otras.map((g) => (
+                  <div key={g.forma} className="flex flex-col gap-0.5">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span lang="pbb" className="font-semibold text-primary">
+                        {g.forma}
+                      </span>
+                      {g.audioUrl && <PreviewAudioButton src={g.audioUrl} label={g.forma} size="sm" />}
+                      <span className="text-muted-foreground">
+                        {g.territorios.map((t, i) => (
+                          <span key={`${t.id}-${i}`}>
+                            {i > 0 && ", "}
+                            <a className="underline-offset-2 hover:underline" href={`/territorios/${t.id}`} title={t.nombre}>
+                              {t.corto}
+                            </a>
+                          </span>
+                        ))}
+                      </span>
+                      <SelloFicha sello={g.sello} pequeno />
+                    </div>
+                    {g.referencias.length > 0 && (
+                      <p className="text-xs text-muted-foreground">
+                        {g.referencias.map((r, i) => (
+                          <span key={r}>
+                            {i > 0 && " · "}
+                            {/^https?:\/\//.test(r) ? (
+                              <a className="underline" href={r} target="_blank" rel="noopener noreferrer">
+                                {new URL(r).hostname}
+                              </a>
+                            ) : (
+                              r
+                            )}
+                          </span>
+                        ))}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {ficha && ficha.temas.length > 0 && (
+              <div className="flex flex-wrap gap-1.5" aria-label="Temas">
+                {ficha.temas.map((t) => (
+                  <Badge key={t} variant="outline" className="text-xs font-normal">
+                    {t}
+                  </Badge>
+                ))}
+              </div>
+            )}
+
+            <FormasFicha fichaId={word.id} />
+
+            {/* Audio: reproductor completo y estado sin conexión. */}
+            {sonido && (
+              <div className="flex flex-col gap-2">
+                <AudioPlayer src={sonido} wordLabel={audioTerritorio ? titulo : word.nasaYuwe} isCached={audioTerritorio ? false : isCached} />
+                {miEscritura && !audioTerritorio && word.audioUrl && titulo !== word.nasaYuwe && (
+                  <p className="text-xs text-muted-foreground">
+                    El audio es de la forma «{word.nasaYuwe}»
+                    {principalTerr?.territorioCorto ? ` (${principalTerr.territorioCorto})` : ""}; aún no hay grabación de «{titulo}».
+                  </p>
+                )}
+                {word.audioUrl && (
+                  <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+                    {isDownloading ? (
+                      <>
+                        <span className="flex items-center gap-2">
+                          <Download className="h-4 w-4 animate-bounce text-primary" /> Descargando audio para uso sin conexión...
+                        </span>
+                        <Progress value={downloadProgress} className="h-1.5" />
+                      </>
+                    ) : isCached ? (
+                      <span className="flex items-center gap-2">
+                        <CheckCircle2 className="h-4 w-4 text-secondary" /> Audio disponible sin conexión
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        <CloudOff className="h-4 w-4" />
+                        {!isOnline
+                          ? "Audio disponible solo en línea o guardando como favorita cuando tengas conexión"
+                          : "Para escucharlo sin conexión, guárdala en favoritas"}
+                      </span>
+                    )}
+                    {storageInfo && storageInfo.percentUsed > 50 && (
+                      <span className={cn("flex items-center gap-2", storageInfo.percentUsed > 80 && "text-destructive")}>
+                        <HardDrive className="h-3.5 w-3.5" />
+                        Almacenamiento: {storageInfo.usedMB.toFixed(1)} MB / {storageInfo.quotaMB.toFixed(0)} MB ({storageInfo.percentUsed.toFixed(0)}%)
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {isAuthenticated && isOnline && word.id && (
+              <div className="flex flex-col gap-2 border-t pt-3">
+                <p className="text-xs text-muted-foreground">¿Sabes Nasa Yuwe? Ayuda a corregir o validar esta palabra.</p>
+                <div className="-ml-2">
+                  <SugerirCambio wordId={word.id} />
+                </div>
+                {(miEscritura ?? principalTerr)?.id && <ValidarForma escrituraId={(miEscritura ?? principalTerr)!.id} />}
+              </div>
+            )}
+            {!isAuthenticated && (
+              <button
+                type="button"
+                className="flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-primary"
+                onClick={onLoginClick}
+              >
+                <LogIn className="h-3 w-3" />
+                Inicia sesión para guardar favoritas o colaborar
+              </button>
+            )}
+          </div>
+        </details>
       </div>
       </div>
     </div>
