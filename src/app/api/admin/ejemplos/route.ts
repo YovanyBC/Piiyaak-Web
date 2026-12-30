@@ -17,7 +17,10 @@ export async function POST(req: NextRequest) {
   const { session, error } = await requireRole("editor")
   if (error) return error
   try {
-    const e = await crearEjemplo(db, validarEntrada(await req.json().catch(() => null)), { creadoPor: session!.user.id, equipo: true })
+    const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
+    const e = await crearEjemplo(db, validarEntrada(body), { creadoPor: session!.user.id, equipo: true })
+    // Propuestas del motor de gramática: quedan por revisar (no se ven en el sitio hasta validarlas).
+    if (body?.plantilla === "motor") await db.ejemplo.update({ where: { id: e.id }, data: { estado: "EN_REVISION", plantilla: "motor" } })
     return NextResponse.json(e, { status: 201 })
   } catch (e) {
     if (e instanceof ErrorEjemplo) return NextResponse.json({ message: e.message }, { status: e.status })
