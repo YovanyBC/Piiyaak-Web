@@ -64,7 +64,9 @@ describe("equivalencias entre territorios", () => {
     expect(r(false).imposible).toBe(true)
   })
   it("si no se conoce el equivalente, no se inventa", () => {
-    expect(en("tierradentro", "Deh", "Deh√ ku|tiempo|PAS 'w|persona|2P")).toBeNull()
+    expect(en("caldono", "Deh", "Deh√ ku|tiempo|PAS 'w|persona|2P")).toBeNull()
+    // Propuesta del equipo (31-12-2026), por confirmar.
+    expect(en("tierradentro", "Deh", "Deh√ ku|tiempo|PAS 'w|persona|2P")).toBe("Dehku'kwe")
     expect(en("tierradentro", "Deh", `Deh√ ii|fase|AUN ${YO}`)).toBeNull()
     expect(en("caldono", "Deh", `Deh√ e~ ${PRES} ${YO} tx|modo|PUES`)).toBeNull()
     expect(piezaEn("caso|NO-EXISTE", "caldono", "a", null)).toBeNull()
