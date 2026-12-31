@@ -2,14 +2,19 @@ import { NextRequest, NextResponse } from 'next/server'
 import { aplicarTerritorio, territorioDeLaUrl } from "@/lib/fichas/territorio-formas"
 import { db } from '@/lib/db'
 import { claveBusqueda } from '@/lib/nasa-yuwe/normaliza'
+import { buscarDentro, type CoincidenciaConPeso } from '@/lib/buscar/dentro'
+
+/** Cuántas coincidencias de adentro de la ficha se envían (el desplegable). */
+const MAX_COINCIDENCIAS = 8
 
 /**
  * Otras escrituras y traducciones visibles que coinciden con la búsqueda.
  * Devuelve fichaId → textos que coincidieron. Nunca falla: sin tablas de
  * fichas (o en tests sin ellas) devuelve vacío y la búsqueda sigue igual.
  */
-async function buscarAlternas(query: string): Promise<Map<string, string[]>> {
-  const out = new Map<string, string[]>()
+type Alterna = { tipo: 'escritura' | 'traduccion'; texto: string }
+async function buscarAlternas(query: string): Promise<Map<string, Alterna[]>> {
+  const out = new Map<string, Alterna[]>()
   const clave = claveBusqueda(query)
   if (clave.length < 2) return out
   try {
@@ -26,8 +31,8 @@ async function buscarAlternas(query: string): Promise<Map<string, string[]>> {
         take: 30,
       }),
     ])
-    for (const e of esc) out.set(e.fichaId, [...(out.get(e.fichaId) ?? []), e.forma])
-    for (const g of glo) out.set(g.fichaId, [...(out.get(g.fichaId) ?? []), g.texto])
+    for (const e of esc) out.set(e.fichaId, [...(out.get(e.fichaId) ?? []), { tipo: 'escritura', texto: e.forma }])
+    for (const g of glo) out.set(g.fichaId, [...(out.get(g.fichaId) ?? []), { tipo: 'traduccion', texto: g.texto }])
   } catch {
     // sin fichas: búsqueda clásica
   }
@@ -125,6 +130,8 @@ export async function GET(request: NextRequest) {
     // Fase 5: también encuentra la palabra por sus otras escrituras
     // (otros territorios) y otras traducciones al español.
     const altPromise = buscarAlternas(query)
+    // Lo que hay dentro de las fichas: conjugaciones, ejemplos y contexto cultural.
+    const dentroPromise = buscarDentro(db, query)
 
     const rawResults = await Promise.race([searchPromise, timeoutPromise])
 
@@ -137,9 +144,10 @@ export async function GET(request: NextRequest) {
       })
     }
 
-    const alternas = await Promise.race([altPromise, timeoutPromise.then(() => new Map<string, string[]>())])
+    const alternas = await Promise.race([altPromise, timeoutPromise.then(() => new Map<string, Alterna[]>())])
+    const dentro = await Promise.race([dentroPromise, timeoutPromise.then(() => new Map<string, CoincidenciaConPeso[]>())])
     const yaEsta = new Set(rawResults.map((w) => w.id))
-    const faltan = [...alternas.keys()].filter((id) => !yaEsta.has(id))
+    const faltan = [...new Set([...alternas.keys(), ...dentro.keys()])].filter((id) => !yaEsta.has(id))
     const extra = faltan.length
       ? await db.dictionaryWord
           .findMany({
@@ -156,9 +164,25 @@ export async function GET(request: NextRequest) {
         // other writings/translations of the same ficha.
         const relSpanish = getRelevance(word.spanish, query)
         const relNasa = getRelevance(word.nasaYuwe, query)
-        const relAlt = Math.min(3, ...(alternas.get(word.id) ?? []).map((t) => getRelevance(t, query)))
-        const bestRelevance = Math.min(relSpanish, relNasa, relAlt)
-        return { ...word, relevance: bestRelevance }
+        const relAlt = Math.min(3, ...(alternas.get(word.id) ?? []).map((t) => getRelevance(t.texto, query)))
+        const propia = Math.min(relSpanish, relNasa)
+        const coincidencias = [
+          ...(alternas.get(word.id) ?? [])
+            .filter((t) => claveBusqueda(t.texto) !== claveBusqueda(word.nasaYuwe) && claveBusqueda(t.texto) !== claveBusqueda(word.spanish))
+            .map((t) => ({ ...t, detalle: null, peso: Math.max(0.5, getRelevance(t.texto, query)) })),
+          ...(dentro.get(word.id) ?? []),
+        ]
+          .sort((a, b) => a.peso - b.peso)
+        const mejor = coincidencias[0]
+        return {
+          ...word,
+          relevance: Math.min(propia, relAlt, mejor?.peso ?? 3),
+          // La que se muestra sola: solo si explica por qué salió esta ficha.
+          ...(mejor && mejor.peso < propia ? { exacta: mejor.peso < 1 } : {}),
+          ...(coincidencias.length
+            ? { coincidencias: coincidencias.slice(0, MAX_COINCIDENCIAS).map(({ peso: _peso, ...c }) => c) }
+            : {}),
+        }
       })
       .sort((a, b) => {
         // Primary sort: relevance (0=exact, 1=prefix, 2=partial)

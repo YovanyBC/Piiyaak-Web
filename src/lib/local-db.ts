@@ -407,7 +407,10 @@ export async function searchLocalWords(
             ? nasaLower.startsWith(normalizedQuery)
             : nasaLower.includes(normalizedQuery)
 
-          if (matchesSpanish || matchesNasaYuwe) {
+          const matchesContext =
+            normalizedQuery.length > 3 && (word.culturalContext ?? "").replace(/PIIYAAK/g, "").toLowerCase().includes(normalizedQuery)
+
+          if (matchesSpanish || matchesNasaYuwe || matchesContext) {
             results.push(word)
           }
 

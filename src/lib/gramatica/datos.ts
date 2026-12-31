@@ -5,6 +5,7 @@
 import type { PrismaClient } from "@prisma/client"
 import { normalizaForma } from "@/lib/nasa-yuwe/normaliza"
 import { coincideConMotor, describirRasgos, propuestaMotor, type Rasgos } from "./rasgos"
+import { conjugar, type GrupoConjugacion } from "./conjugaciones"
 import { construirMorfemasBase, GRUPOS } from "./morfemas-base"
 import formasWila from "../../../prisma/data/gramatica/formas_confirmadas_wila.json"
 import verbosWila from "../../../prisma/data/gramatica/verbos_kwee_zij.json"
@@ -396,9 +397,9 @@ export async function crearMorfema(db: PrismaClient, m: NuevoMorfema) {
 export type VerboPublico = { id: string; forma: string; spanish: string; claseVerbo: string | null; vocalImperfectivo: string | null; raizLarga: string | null }
 
 /** Verbos con clase registrada, para el constructor de formas (forma de Kwẽe Zi'j). */
-export async function verbosConClase(db: PrismaClient): Promise<VerboPublico[]> {
+export async function verbosConClase(db: PrismaClient, fichaId?: string): Promise<VerboPublico[]> {
   const filas = await db.ficha.findMany({
-    where: { eliminadoEn: null, claseVerbo: { not: null } },
+    where: { eliminadoEn: null, claseVerbo: { not: null }, ...(fichaId ? { id: fichaId } : {}) },
     select: {
       id: true,
       claseVerbo: true,
@@ -419,4 +420,10 @@ export async function verbosConClase(db: PrismaClient): Promise<VerboPublico[]> 
     }))
     .filter((v) => v.forma)
     .sort((a, b) => a.spanish.localeCompare(b.spanish, "es"))
+}
+
+/** Conjugaciones de Kwẽe Zi'j que arman las reglas para el verbo de una ficha (propuesta). */
+export async function conjugacionesDeFicha(db: PrismaClient, fichaId: string): Promise<GrupoConjugacion[]> {
+  const [v] = await verbosConClase(db, fichaId)
+  return v ? conjugar(v) : []
 }
