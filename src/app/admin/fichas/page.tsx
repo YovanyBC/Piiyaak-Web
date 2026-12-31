@@ -17,7 +17,7 @@ type Estado = "" | "falta" | "tiene" | "sinAudio"
 
 const POR_PAGINA = 50
 const AUTO = "auto"
-const campo = "h-9 w-full rounded-md border bg-background px-2 text-sm"
+const campo = "h-9 w-full min-w-0 rounded-md border bg-background px-2 text-sm"
 const nombreDe = (t: Terr) => t.corto || t.nombre
 
 /** /admin/fichas — cada concepto con su forma en cada territorio: ver qué falta y completarlo. */
@@ -149,7 +149,7 @@ export default function FichasAdminPage() {
         }
       />
 
-      <div className="grid gap-2 rounded-lg border p-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2 rounded-lg border p-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className="text-xs sm:col-span-2">
           Buscar
           <Input className="mt-1" autoFocus placeholder="Español, Nasa Yuwe o código" value={q} onChange={(e) => filtrar(() => setQ(e.target.value))} />
@@ -184,10 +184,10 @@ export default function FichasAdminPage() {
       </div>
 
       <div className="mt-3 flex flex-wrap items-end gap-2">
-        <label className="min-w-56 flex-1 text-xs sm:max-w-sm">
+        <label className="w-full min-w-0 text-xs sm:w-96">
           Fuente de lo que agregas
           <select className={`mt-1 ${campo}`} value={fuente} onChange={(e) => setFuente(e.target.value)}>
-            <option value={AUTO}>Automática (Kwẽe Zi&apos;j: conocimiento propio; otros: PIIYAAK)</option>
+            <option value={AUTO}>Automática (propia o PIIYAAK)</option>
             {fuentes.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.codigo} · {f.nombre ?? f.corto}
