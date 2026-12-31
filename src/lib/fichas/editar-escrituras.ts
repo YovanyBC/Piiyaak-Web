@@ -4,6 +4,7 @@
  * validación sigue siendo comunitaria. La escritura principal se cambia
  * desde el formulario de la palabra (así no se separan las dos bases).
  */
+import { actualizarEjemplosSeguro } from "@/lib/ejemplos/actualizar-forma"
 import type { Prisma, PrismaClient } from "@prisma/client"
 import { bumpContentVersion } from "@/lib/content-version"
 import { claveBusqueda, normalizaForma } from "@/lib/nasa-yuwe/normaliza"
@@ -278,5 +279,7 @@ export async function editarEscritura(db: Db, escrituraId: string, input: unknow
     })
     await regenerarPublicada(tx, e.fichaId)
   })
+  // Los ejemplos de ese territorio siguen la escritura nueva.
+  if (forma !== e.forma) await actualizarEjemplosSeguro(db, { fichaId: e.fichaId, territorioId, antes: e.forma, despues: forma })
   return { ok: true }
 }

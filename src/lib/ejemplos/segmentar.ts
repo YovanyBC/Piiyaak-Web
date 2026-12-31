@@ -138,19 +138,40 @@ function cadena(
  * Formas que toma una raíz al recibir piezas: la h final se vuelve vocal larga
  * (Deh → Dee-wẽ, Yahy → Yaay-).
  */
-function variantes(forma: string): string[] {
+function variantesPorTipo(forma: string): Map<string, string> {
   const f = norm(forma)
-  const out = [f]
+  const out = new Map([["base", f]])
   // Raíces que cambian con la vocal propia (sxihka → sxika'th, u'j → u'jwe'th, ũ' → ũ'wẽ'ku'th).
-  if (IRREGULARES[f]) out.push(IRREGULARES[f]!)
+  if (IRREGULARES[f]) out.set("irregular", IRREGULARES[f]!)
   // La h tras vocal puede caer: sxihka → sxika.
   const sinH = f.replace(/([aeiouãẽĩõũ])h(?=[^aeiouãẽĩõũ'y w])/g, "$1")
-  if (sinH !== f) out.push(sinH)
+  if (sinH !== f) out.set("sinH", sinH)
   const m1 = f.match(/^(.*?)([aeiouãẽĩõũ])h$/)
-  if (m1) out.push(m1[1]! + m1[2]! + m1[2]!)
+  if (m1) out.set("larga", m1[1]! + m1[2]! + m1[2]!)
   const m2 = f.match(/^(.*?)([aeiouãẽĩõũ])h([yw])$/)
-  if (m2) out.push(m2[1]! + m2[2]! + m2[2]! + m2[3]!)
+  if (m2) out.set("larga", m2[1]! + m2[2]! + m2[2]! + m2[3]!)
   return out
+}
+const variantes = (forma: string) => [...new Set(variantesPorTipo(forma).values())]
+
+/** Pone la mayúscula inicial como en `modelo`. */
+const comoEn = (modelo: string, t: string) =>
+  /^\p{Lu}/u.test(modelo) ? t.charAt(0).toLocaleUpperCase("es") + t.slice(1) : t.charAt(0).toLocaleLowerCase("es") + t.slice(1)
+
+/**
+ * La raíz de un ejemplo, escrita con otra forma de la misma ficha: «Theg» → «Thẽg»;
+ * «Dee» (de Deh) → la misma variante de la forma nueva. Null si `texto` no es
+ * ninguna de las formas de origen.
+ */
+export function raizEquivalente(texto: string, origen: string[], destino: string): string | null {
+  const t = norm(texto)
+  for (const o of origen)
+    for (const [tipo, v] of variantesPorTipo(o))
+      if (v === t) {
+        const d = variantesPorTipo(destino)
+        return comoEn(texto, d.get(tipo) ?? d.get("base")!)
+      }
+  return null
 }
 
 /** Piezas de una palabra. */
@@ -289,22 +310,42 @@ export function habladaDesde(analisis: PalabraAnalizada[], dic: Diccionario): st
   return out.join(" ")
 }
 
+export type Adaptador = {
+  /** Forma de la ficha en el territorio pedido (o null). */
+  formaEn: (fichaId: string) => string | null
+  /** Formas de la ficha en el territorio del ejemplo. */
+  origen?: (fichaId: string) => string[]
+  /** El sufijo equivalente en el territorio pedido (yo: -th → -thu en Tierradentro). */
+  morfemaEn?: (morfemaId: string) => string | null
+}
+
+/** Formas que ya traen una terminación de verbo pegada (Toribío: Thegya, Kũhnxa'). */
+const TERMINACION_PEGADA = /(ya|xa)'?$/
+
 /**
- * Muestra una palabra en otro territorio: cambia solo la raíz por la forma
- * de esa ficha en el territorio (si la hay); los sufijos quedan igual.
+ * Muestra una palabra en otro territorio: la raíz con la forma de esa ficha y
+ * los sufijos con los de allá, si se conocen. `imposible` = no se puede armar
+ * sin inventar (la forma del territorio ya trae una terminación).
  */
-export function adaptarPalabra(segmentos: Segmento[], formaEn: (fichaId: string) => string | null): { texto: string; adaptada: boolean } {
-  let adaptada = false
+export function adaptarPalabra(segmentos: Segmento[], a: Adaptador): { texto: string; adaptada: boolean; imposible?: boolean } {
+  const original = segmentos.map((s) => s.texto).join("")
+  const raiz = segmentos.find((s) => s.tipo === "raiz" && s.fichaId)
+  const forma = raiz ? a.formaEn(raiz.fichaId!) : null
+  // Sin forma en ese territorio no se toca nada, ni los sufijos.
+  if (!raiz || !forma) return { texto: original, adaptada: false }
+  const conSufijos = segmentos.some((s) => s.tipo === "morfema")
+  if (conSufijos && TERMINACION_PEGADA.test(norm(forma)) && !TERMINACION_PEGADA.test(norm(raiz.texto)))
+    return { texto: original, adaptada: false, imposible: true }
   const texto = segmentos
     .map((s, i) => {
-      if (s.tipo !== "raiz" || !s.fichaId) return s.texto
-      const f = formaEn(s.fichaId)
-      if (!f || norm(f) === norm(s.texto)) return s.texto
-      adaptada = true
-      const base = f.normalize("NFC")
-      // Conserva la mayúscula inicial de la palabra original.
-      return i === 0 && /^\p{Lu}/u.test(s.texto) ? base.charAt(0).toLocaleUpperCase("es") + base.slice(1) : i === 0 ? base.toLocaleLowerCase("es") : base
+      if (s === raiz) {
+        if (norm(forma) === norm(s.texto)) return s.texto
+        const eq = raizEquivalente(s.texto, a.origen?.(s.fichaId!) ?? [], forma)
+        return eq ?? (i === 0 ? comoEn(s.texto, forma.normalize("NFC")) : forma.normalize("NFC"))
+      }
+      if (s.tipo === "morfema" && s.morfemaId) return a.morfemaEn?.(s.morfemaId) ?? s.texto
+      return s.texto
     })
     .join("")
-  return { texto, adaptada }
+  return { texto, adaptada: norm(texto) !== norm(original) }
 }

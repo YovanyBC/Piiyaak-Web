@@ -10,6 +10,7 @@
  * - RETIRAR: archivar una ficha; exige motivo.
  * Volver a una versión anterior = un CAMBIAR con el valor de esa versión.
  */
+import { actualizarEjemplosSeguro } from "@/lib/ejemplos/actualizar-forma"
 import { aplicarSugerenciaEjemplo } from "@/lib/ejemplos/revision-aplicar"
 import type { Prisma, PrismaClient } from "@prisma/client"
 import { bumpContentVersion } from "@/lib/content-version"
@@ -325,6 +326,7 @@ export async function aplicarSugerencia(tx: Prisma.TransactionClient, sugerencia
         where: { id: e.id },
         data: { forma: valor!, formaBusqueda: claveBusqueda(valor!), estado: "VALIDADO" },
       })
+      if (valor !== e.forma) await actualizarEjemplosSeguro(tx, { fichaId: e.fichaId, territorioId: e.territorioId, antes: e.forma, despues: valor! })
       if (e.principal && valor !== e.forma) {
         const w = await tx.dictionaryWord.findUnique({ where: { id: e.fichaId }, select: { nasaYuwe: true } })
         if (w) {
