@@ -59,7 +59,6 @@ export default async function PalabraPage({ params }: { params: Promise<{ id: st
       <Breadcrumbs items={[{ label: "Diccionario", href: "/diccionario" }, { label: w.spanish }]} />
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
         {w.illustrationUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={w.illustrationUrl} alt={w.spanish} className="h-48 w-48 shrink-0 rounded-2xl bg-surface-container-low object-contain" />
         )}
         <div className="min-w-0">

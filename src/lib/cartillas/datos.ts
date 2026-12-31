@@ -210,7 +210,7 @@ export const CARTILLAS: Cartilla[] = [
    {
     "codigo": "C4-U04",
     "titulo": "Tupa mama",
-    "paginas": {}
+    "paginas": { "23": ["C-00284", "C-00253", "C-00027", "C-00334", "C-00821", "C-00323", "C-00270", "C-00336", "C-00283", "C-00488"] }
    },
    {
     "codigo": "C4-U05",
@@ -226,7 +226,7 @@ export const CARTILLAS: Cartilla[] = [
    {
     "codigo": "C5-U01",
     "titulo": "Leer",
-    "paginas": {}
+    "paginas": { "11": ["C-00284", "C-00253", "C-00027", "C-00334", "C-00821", "C-00323", "C-00270", "C-00336", "C-00283", "C-00488"] }
    },
    {
     "codigo": "C5-U02",
