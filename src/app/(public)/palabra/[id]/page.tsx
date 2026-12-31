@@ -4,6 +4,8 @@ import type { Metadata } from "next"
 import { db } from "@/lib/db"
 import { fichaPublica } from "@/lib/fichas/ficha-publica"
 import { Breadcrumbs } from "@/components/breadcrumbs"
+import { CompartirPalabra } from "@/components/compartir-palabra"
+import { EscucharPalabra } from "@/components/escuchar-palabra"
 
 /**
  * /palabra/[id] — página propia de cada palabra (para buscadores y para
@@ -15,7 +17,7 @@ export const revalidate = 3600
 async function cargar(id: string) {
   const w = await db.dictionaryWord.findFirst({
     where: { id, status: "PUBLISHED" },
-    select: { id: true, spanish: true, nasaYuwe: true, illustrationUrl: true },
+    select: { id: true, spanish: true, nasaYuwe: true, illustrationUrl: true, audioUrl: true },
   })
   if (!w) return null
   const ficha = await fichaPublica(db, id).catch(() => null)
@@ -64,12 +66,12 @@ export default async function PalabraPage({ params }: { params: Promise<{ id: st
           <h1 lang="pbb" className="font-sans text-4xl font-extrabold tracking-tight text-primary">{w.nasaYuwe}</h1>
           <p className="mt-1 text-xl">{w.spanish}</p>
           {ficha?.categoria && <p className="mt-1 text-sm text-muted-foreground">{ficha.categoria}</p>}
-          <Link
-            href={`/diccionario?palabra=${w.id}`}
-            className="mt-4 inline-flex rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
-          >
-            Escuchar y ver la ficha completa
-          </Link>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <EscucharPalabra src={w.audioUrl} palabra={w.nasaYuwe} />
+            <Link href={`/diccionario?palabra=${w.id}`} className="inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-semibold">
+              Ver la ficha completa
+            </Link>
+          </div>
         </div>
       </div>
       {escrituras.length > 0 && (
@@ -82,6 +84,7 @@ export default async function PalabraPage({ params }: { params: Promise<{ id: st
                 <span>{e.territorioCorto ?? "Sin territorio"}</span>
                 <span className="text-muted-foreground">· {e.sello.texto}</span>
                 {e.referencia && <span className="text-muted-foreground">· {e.referencia}</span>}
+                {!e.principal && e.audios[0] && <EscucharPalabra src={e.audios[0].url} palabra={e.forma} />}
               </li>
             ))}
           </ul>
@@ -91,6 +94,7 @@ export default async function PalabraPage({ params }: { params: Promise<{ id: st
           </p>
         </section>
       )}
+      {ficha && <CompartirPalabra codigo={ficha.codigo} palabra={w.nasaYuwe} />}
     </main>
   )
 }
