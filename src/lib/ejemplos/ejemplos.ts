@@ -11,6 +11,7 @@
 import { Prisma, type PrismaClient } from "@prisma/client"
 import { claveBusqueda, normalizaForma } from "@/lib/nasa-yuwe/normaliza"
 import { cargarDiccionario, completarPiezas, proponerVersiones } from "./piezas"
+import { TEMA_TIERRADENTRO, piezaEn, tieneEquivalencias } from "@/lib/gramatica/equivalencias"
 import { adaptarPalabra, type Segmento } from "./segmentar"
 
 export const ESTADOS_VISIBLES = ["SEGUN_FUENTE", "VALIDADO"] as const
@@ -246,7 +247,7 @@ async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: str
     territorio && morfIds.size
       ? db.morfema.findMany({
           where: { territorioId: territorio, eliminadoEn: null, estado: { notIn: ["RETIRADO", "RECHAZADO"] } },
-          select: { forma: true, grupo: true, rasgo: true },
+          select: { forma: true, formaCorta: true, grupo: true, rasgo: true },
         })
       : [],
   ])
@@ -263,11 +264,23 @@ async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: str
       origenDe.set(k, [...(origenDe.get(k) ?? []), e.forma])
     }
   }
-  const sufijoTerr = new Map((morfsTerr as { forma: string; grupo: string; rasgo: string }[]).map((m) => [claveMorfema(m), m.forma]))
-  const sufijoEn = new Map<string, string>()
-  for (const m of morfs as { id: string; grupo: string; rasgo: string }[]) {
-    const f = sufijoTerr.get(claveMorfema(m))
-    if (f) sufijoEn.set(m.id, f)
+  // Primero lo que el equipo cargó para ese territorio; si no, la tabla de equivalencias.
+  const propios = new Map((morfsTerr as { forma: string; formaCorta: string | null; grupo: string; rasgo: string }[]).map((m) => [claveMorfema(m), m]))
+  const claveDe = new Map((morfs as { id: string; grupo: string; rasgo: string }[]).map((m) => [m.id, m]))
+  const morfemaEn = (id: string, ctx: { previo: string; antes: string | null }) => {
+    const m = claveDe.get(id)
+    if (!m || !territorio) return undefined
+    const propio = propios.get(claveMorfema(m))
+    if (propio) return propio.formaCorta && /[aeiouãẽĩõũ]$/i.test(ctx.previo) ? propio.formaCorta : propio.forma
+    if (!tieneEquivalencias(territorio)) return undefined
+    const antes = ctx.antes ? claveDe.get(ctx.antes) : null
+    return piezaEn(`${m.grupo}|${m.rasgo}`, territorio, ctx.previo, antes ? `${antes.grupo}|${antes.rasgo}` : null)
+  }
+  const temaEn = (raiz: string, siguiente: string) => {
+    if (territorio !== "tierradentro") return null
+    const m = claveDe.get(siguiente)
+    if (!m || !["PRES", "PROC", "INT"].includes(m.rasgo)) return null
+    return TEMA_TIERRADENTRO[raiz.normalize("NFC").replace(/[’´`ʼ]/g, "'").toLocaleLowerCase("es")] ?? null
   }
 
   return filas.map((f) => {
@@ -295,7 +308,8 @@ async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: str
         const r = adaptarPalabra(ss, {
           formaEn: (id) => formaEn.get(id) ?? null,
           origen: (id) => origenDe.get(`${id}|${f.territorioId}`) ?? [],
-          morfemaEn: (id) => sufijoEn.get(id) ?? null,
+          morfemaEn,
+          temaEn,
         })
         if (r.adaptada) cambio = true
         if (r.imposible) imposible = true

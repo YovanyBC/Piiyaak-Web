@@ -87,6 +87,10 @@ export default function PiezasPage() {
         </Link> ·{" "}
         <Link href="/gramatica/verbos" className="font-medium text-primary underline underline-offset-2">
           Cómo se forman los verbos
+        </Link>{" "}
+        ·{" "}
+        <Link href="/gramatica/territorios" className="font-medium text-primary underline underline-offset-2">
+          Los sufijos en cada territorio
         </Link>
       </p>
       <section aria-labelledby="genero" className="mt-5 rounded-xl border bg-muted/30 p-4 text-sm leading-relaxed">
