@@ -105,7 +105,7 @@ describe("segmentar", () => {
       { texto: "ç", tipo: "morfema" as const, morfemaId: "m-int" },
       { texto: "th", tipo: "morfema" as const, morfemaId: "m-th" },
     ]
-    const a = { formaEn: () => "Thẽg", origen: () => ["Theg"], morfemaEn: (id: string) => (id === "m-th" ? "thu" : null) }
+    const a = { formaEn: () => "Thẽg", origen: () => ["Theg"], morfemaEn: (id: string) => (id === "m-th" ? "thu" : undefined) }
     expect(adaptarPalabra(segs, a)).toEqual({ texto: "Thẽguçthu", adaptada: true })
     // Misma raíz allá: igual cambia el sufijo.
     expect(adaptarPalabra(segs, { ...a, formaEn: () => "Theg" }).texto).toBe("Theguçthu")

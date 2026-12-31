@@ -315,8 +315,14 @@ export type Adaptador = {
   formaEn: (fichaId: string) => string | null
   /** Formas de la ficha en el territorio del ejemplo. */
   origen?: (fichaId: string) => string[]
-  /** El sufijo equivalente en el territorio pedido (yo: -th → -thu en Tierradentro). */
-  morfemaEn?: (morfemaId: string) => string | null
+  /**
+   * El sufijo equivalente en el territorio pedido, pegado a `previo` (yo: -th →
+   * -thu en Tierradentro). `null` = no se conoce el equivalente: no se arma.
+   * `undefined` = queda como está. «» = allá no se marca.
+   */
+  morfemaEn?: (morfemaId: string, ctx: { previo: string; antes: string | null }) => string | null | undefined
+  /** Raíz con la vocal de «lo hace» allá (Aph → aphaa en Tierradentro), si se conoce. */
+  temaEn?: (raiz: string, siguienteMorfemaId: string) => string | null
 }
 
 /** Formas que ya traen una terminación de verbo pegada (Toribío: Thegya, Kũhnxa'). */
@@ -336,16 +342,24 @@ export function adaptarPalabra(segmentos: Segmento[], a: Adaptador): { texto: st
   const conSufijos = segmentos.some((s) => s.tipo === "morfema")
   if (conSufijos && TERMINACION_PEGADA.test(norm(forma)) && !TERMINACION_PEGADA.test(norm(raiz.texto)))
     return { texto: original, adaptada: false, imposible: true }
-  const texto = segmentos
-    .map((s, i) => {
-      if (s === raiz) {
-        if (norm(forma) === norm(s.texto)) return s.texto
-        const eq = raizEquivalente(s.texto, a.origen?.(s.fichaId!) ?? [], forma)
-        return eq ?? (i === 0 ? comoEn(s.texto, forma.normalize("NFC")) : forma.normalize("NFC"))
-      }
-      if (s.tipo === "morfema" && s.morfemaId) return a.morfemaEn?.(s.morfemaId) ?? s.texto
-      return s.texto
-    })
-    .join("")
+  let texto = ""
+  let antes: string | null = null
+  let saltarUnion = false
+  for (const [i, s] of segmentos.entries()) {
+    if (s === raiz) {
+      const eq = norm(forma) === norm(s.texto) ? s.texto : raizEquivalente(s.texto, a.origen?.(s.fichaId!) ?? [], forma)
+      const base = eq ?? (i === 0 ? comoEn(s.texto, forma.normalize("NFC")) : forma.normalize("NFC"))
+      const sig = segmentos[i + 1]?.tipo === "union" ? segmentos[i + 2] : segmentos[i + 1]
+      const tema = sig?.tipo === "morfema" && sig.morfemaId ? a.temaEn?.(forma, sig.morfemaId) : null
+      if (tema) saltarUnion = true
+      texto += tema ? comoEn(s.texto, tema) : base
+    } else if (s.tipo === "union" && saltarUnion) continue
+    else if (s.tipo === "morfema" && s.morfemaId) {
+      const m = a.morfemaEn?.(s.morfemaId, { previo: texto, antes })
+      if (m === null) return { texto: original, adaptada: false, imposible: true }
+      texto += m ?? s.texto
+      antes = s.morfemaId
+    } else texto += s.texto
+  }
   return { texto, adaptada: norm(texto) !== norm(original) }
 }
