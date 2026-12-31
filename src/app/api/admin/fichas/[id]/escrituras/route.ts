@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { requireRole } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { agregarEscritura } from "@/lib/fichas/editar-escrituras"
+import { agregarEscritura, preferirKweeZij } from "@/lib/fichas/editar-escrituras"
 import { ErrorSugerencia } from "@/lib/fichas/sugerencias"
 
 /** POST /api/admin/fichas/[id]/escrituras { forma, territorioId, fuenteId?, referencia? } */
@@ -12,7 +12,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     const u = session!.user
     const e = await agregarEscritura(db, id, await req.json().catch(() => null), u.name || u.email || u.id)
-    return NextResponse.json({ id: e.id }, { status: 201 })
+    const principal = await preferirKweeZij(db, e.id, u.name || u.email || u.id, u.id).catch((x) => {
+      // La forma ya quedó guardada: no se devuelve un error por esto.
+      console.error("[escrituras] principal", x)
+      return false
+    })
+    return NextResponse.json({ id: e.id, principal }, { status: 201 })
   } catch (e) {
     if (e instanceof ErrorSugerencia) return NextResponse.json({ message: e.message }, { status: e.status })
     console.error("[escrituras] agregar", e)
