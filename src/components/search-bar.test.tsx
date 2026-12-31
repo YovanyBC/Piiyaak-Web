@@ -71,6 +71,38 @@ describe("SearchBar", () => {
     expect(screen.getByText("— Sol")).toBeDefined()
   })
 
+  it("muestra lo que se encontró dentro de la ficha y despliega el resto", async () => {
+    vi.mocked(fetch).mockImplementation(() =>
+      Promise.resolve(
+        Response.json({
+          results: [
+            {
+              id: "p",
+              spanish: "Aprender",
+              nasaYuwe: "Piiy",
+              pronunciation: null,
+              category: "verbo",
+              exacta: true,
+              coincidencias: [
+                { tipo: "conjugacion", texto: "Piiyaak", detalle: "invitación: vamos a…" },
+                { tipo: "ejemplo", texto: "Ejemplo con piiyaak", detalle: "ejemplo" },
+              ],
+            },
+          ],
+        })
+      )
+    )
+    const user = userEvent.setup()
+    render(<SearchBar />)
+    await user.type(screen.getByRole("combobox"), "piiyaak")
+    expect(await screen.findByText("Piiyaak")).toBeDefined()
+    expect(screen.getByText("Coincidencia exacta")).toBeDefined()
+    expect(screen.queryByText("Ejemplo con piiyaak")).toBeNull()
+    await user.click(screen.getByRole("button", { name: /1 coincidencia más en la ficha/ }))
+    expect(screen.getByText("Ejemplo con piiyaak")).toBeDefined()
+    expect(screen.queryByTestId("word-detail-card")).toBeNull()
+  })
+
   it("does not show dropdown with 1 char", async () => {
     const user = userEvent.setup()
     render(<SearchBar />)
