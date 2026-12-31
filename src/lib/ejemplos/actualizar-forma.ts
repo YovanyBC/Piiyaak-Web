@@ -63,7 +63,7 @@ export async function actualizarEjemplosDeForma(
   if (!viejas.length || /,/.test(c.despues)) return 0
   const ejemplos = await db.ejemplo.findMany({
     where: { eliminadoEn: null, territorioId: c.territorioId, piezas: { some: { fichaId: c.fichaId } } },
-    select: { id: true, lenta: true, rapida: true, estado: true, piezas: { orderBy: { orden: "asc" }, select: { id: true, texto: true, fichaId: true, segmentos: true } } },
+    select: { id: true, lenta: true, rapida: true, estado: true, piezas: { orderBy: { orden: "asc" }, select: { orden: true, texto: true, fichaId: true, segmentos: true } } },
   })
   let n = 0
   for (const e of ejemplos) {
@@ -74,7 +74,7 @@ export async function actualizarEjemplosDeForma(
       if (!r) continue
       cambios.push({ antes: p.texto, despues: r.texto })
       raices.push({ antes: r.raizAntes, despues: r.raizDespues })
-      await db.piezaFrase.update({ where: { id: p.id }, data: { texto: r.texto, ...(r.segmentos ? { segmentos: r.segmentos as unknown as Prisma.InputJsonValue } : {}) } })
+      await db.piezaFrase.updateMany({ where: { ejemploId: e.id, orden: p.orden }, data: { texto: r.texto, ...(r.segmentos ? { segmentos: r.segmentos as unknown as Prisma.InputJsonValue } : {}) } })
     }
     if (!cambios.length) continue
     // Las piezas salen de la forma hablada si la hay; la separada lleva la raíz suelta.

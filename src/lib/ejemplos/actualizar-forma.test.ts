@@ -10,7 +10,7 @@ function base(ejemplos: unknown[], formas = ["Thẽg"]) {
   return {
     escritura: { findMany: vi.fn(async () => formas.map((forma) => ({ forma, fichaId: "mirar", territorioId: "wila" }))) },
     ejemplo: { findMany: vi.fn(async () => ejemplos), update: vi.fn(async () => ({})) },
-    piezaFrase: { update: vi.fn(async () => ({})) },
+    piezaFrase: { updateMany: vi.fn(async () => ({})) },
   }
 }
 const cambio = { fichaId: "mirar", territorioId: "wila", antes: "Theg", despues: "Thẽg" }
@@ -18,13 +18,14 @@ const cambio = { fichaId: "mirar", territorioId: "wila", antes: "Theg", despues:
 describe("los ejemplos siguen la escritura de su ficha", () => {
   it("cambia la raíz en la frase hablada, en la separada y en la pieza", async () => {
     const db = base([
-      { id: "e1", lenta: "Yat a's theg wẽe thu", rapida: "Yata's thegwẽeth.", estado: "VALIDADO", piezas: [{ id: "p0", texto: "Yata's", fichaId: "casa", segmentos: null }, { id: "p1", texto: "thegwẽeth", fichaId: "mirar", segmentos: segs("theg") }] },
-      { id: "e2", lenta: "Theg", rapida: null, estado: "SEGUN_FUENTE", piezas: [{ id: "p2", texto: "Theg", fichaId: "mirar", segmentos: null }] },
+      { id: "e1", lenta: "Yat a's theg wẽe thu", rapida: "Yata's thegwẽeth.", estado: "VALIDADO", piezas: [{ orden: 0, texto: "Yata's", fichaId: "casa", segmentos: null }, { orden: 1, texto: "thegwẽeth", fichaId: "mirar", segmentos: segs("theg") }] },
+      { id: "e2", lenta: "Theg", rapida: null, estado: "SEGUN_FUENTE", piezas: [{ orden: 0, texto: "Theg", fichaId: "mirar", segmentos: null }] },
     ])
     expect(await actualizarEjemplosDeForma(db as never, cambio)).toBe(2)
     expect(db.ejemplo.update).toHaveBeenCalledWith({ where: { id: "e1" }, data: { lenta: "Yat a's thẽg wẽe thu", rapida: "Yata's thẽgwẽeth.", estado: "SEGUN_FUENTE" } })
     expect(db.ejemplo.update).toHaveBeenCalledWith({ where: { id: "e2" }, data: { lenta: "Thẽg" } })
-    expect(db.piezaFrase.update).toHaveBeenCalledTimes(2)
+    expect(db.piezaFrase.updateMany).toHaveBeenCalledTimes(2)
+    expect(db.piezaFrase.updateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { ejemploId: "e1", orden: 1 } }))
   })
   it("no toca nada si la forma anterior sigue vigente (formas separadas) o si es la misma", async () => {
     const db = base([], ["Pa'j", "Kũh"])
