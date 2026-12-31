@@ -28,6 +28,11 @@ export const CATEGORY_LABELS: Record<string, string> = {
   interjeccion: "Interjección",
   expresion: "Expresión",
   frase: "Frase",
+  interrogativo: "Interrogativo",
+  conector: "Conector",
+  onomatopeya: "Onomatopeya",
+  particula: "Partícula",
+  sufijo: "Sufijo",
 };
 
 /**

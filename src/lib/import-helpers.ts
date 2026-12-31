@@ -6,6 +6,8 @@
  * es BORRADOR (CA-32) y los duplicados se detectan por «español» (CA-31/33).
  */
 
+import { normalizarCategoria } from "@/lib/categorias"
+
 export interface RawRow {
   row: number
   values: Record<string, unknown>
@@ -86,7 +88,7 @@ export function validateRow(values: Record<string, unknown>): RowResult {
       culturalContext: str(
         pick(values, "culturalContext", "cultural_context", "contexto", "contexto cultural")
       ),
-      category: str(pick(values, "category", "categoria", "categoría")),
+      category: normalizarCategoria(str(pick(values, "category", "categoria", "categoría"))),
       status: normalizeStatus(pick(values, "status", "estado")),
     },
   };

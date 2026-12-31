@@ -1,3 +1,4 @@
+import { normalizarCategoria } from "@/lib/categorias"
 import { normalizaForma } from "@/lib/nasa-yuwe/normaliza"
 import { NextResponse } from "next/server"
 import { sincronizarSeguro } from "@/lib/fichas/sincronizar"
@@ -141,7 +142,7 @@ export async function POST(request: Request) {
           audioUrl: audioUrl?.trim() || null,
           illustrationUrl: illustrationUrl?.trim() || null,
           culturalContext: culturalContext?.trim() || null,
-          category: category?.trim() || null,
+          category: normalizarCategoria(category),
           examples: examples ? JSON.stringify(examples) : null,
           status: normalizedStatus,
         },

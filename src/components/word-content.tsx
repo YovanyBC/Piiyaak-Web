@@ -115,6 +115,25 @@ export function WordContent({
   // Lo que suena: la forma del territorio escogido si tiene grabación; si no, la de la palabra.
   const sonido = audioTerritorio ?? audioSrc ?? (word.audioUrl ? null : (ficha?.mismaEscritura?.find((m) => m.audioUrl)?.audioUrl ?? null)) ?? word.audioUrl ?? null;
 
+  // Junto a la palabra (arriba a la derecha lo tapa la X de cerrar la ventana).
+  const corazon = (
+    <button
+      type="button"
+      onClick={isAuthenticated ? onToggleFavorite : onLoginClick}
+      disabled={isTogglingFav || isDownloading}
+      aria-pressed={isFavorite}
+      aria-label={isFavorite ? "Quitar de favoritas" : isAuthenticated ? "Guardar en favoritas" : "Inicia sesión para guardar en favoritas"}
+      title={isFavorite ? "Quitar de favoritas" : isAuthenticated ? "Guardar en favoritas" : "Inicia sesión para guardar en favoritas"}
+      className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-surface-container hover:text-terracota disabled:opacity-50"
+    >
+      {isTogglingFav ? (
+        <Loader2 className="h-5 w-5 animate-spin" />
+      ) : (
+        <Heart className={cn("h-5 w-5", isFavorite && "fill-terracota text-terracota", isFavorite && "anim-match-pop")} />
+      )}
+    </button>
+  );
+
   return (
     <div
       className={cn(
@@ -146,21 +165,6 @@ export function WordContent({
             {label}
           </Badge>
         ))}
-        <button
-          type="button"
-          onClick={isAuthenticated ? onToggleFavorite : onLoginClick}
-          disabled={isTogglingFav || isDownloading}
-          aria-pressed={isFavorite}
-          aria-label={isFavorite ? "Quitar de favoritas" : isAuthenticated ? "Guardar en favoritas" : "Inicia sesión para guardar en favoritas"}
-          title={isFavorite ? "Quitar de favoritas" : isAuthenticated ? "Guardar en favoritas" : "Inicia sesión para guardar en favoritas"}
-          className="ml-auto rounded-full p-2 text-muted-foreground transition-colors hover:bg-surface-container hover:text-terracota disabled:opacity-50"
-        >
-          {isTogglingFav ? (
-            <Loader2 className="h-5 w-5 animate-spin" />
-          ) : (
-            <Heart className={cn("h-5 w-5", isFavorite && "fill-terracota text-terracota", isFavorite && "anim-match-pop")} />
-          )}
-        </button>
       </div>
 
       {word.nasaYuwe ? (
@@ -171,6 +175,7 @@ export function WordContent({
             </h2>
             {sonido && <PreviewAudioButton src={sonido} label={audioTerritorio ? titulo : word.nasaYuwe} />}
             <CopyButton text={verForma(titulo)} />
+            {corazon}
           </div>
           <p className="mt-0.5 text-lg text-muted-foreground">{word.spanish}</p>
           {ficha && ficha.glosas.length > 0 && <p className="text-sm text-muted-foreground">También: {ficha.glosas.join(", ")}</p>}
@@ -182,7 +187,10 @@ export function WordContent({
           )}
         </>
       ) : (
-        <h2 className="font-sans text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">{word.spanish}</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="font-sans text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">{word.spanish}</h2>
+          {corazon}
+        </div>
       )}
 
       <div className="mt-4 flex flex-col gap-4">
