@@ -138,6 +138,8 @@ export function piezaEn(clave: string, territorio: string, previo: string, clave
     if (e.id === "ellos") return celdaDe(EQUIVALENCIAS.find((x) => x.id === "ellos-estado")!, territorio)!.celda.forma
   }
   const { forma, corta } = r.celda
+  // No hay ejemplo de -i'kwe tras vocal (¿Dehkui'kwe?): se deja sin armar.
+  if (e.id === "ustedes" && VOCAL_O_SALTILLO.test(previo)) return null
   // Prefijos, piezas partidas y filas con varias formas no se arman solas.
   if (/[-… /,]/.test(forma)) return null
   return corta !== undefined && (e.grupo === "persona" ? VOCAL_O_SALTILLO : VOCAL).test(previo) ? corta : forma
