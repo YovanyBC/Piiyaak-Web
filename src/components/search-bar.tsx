@@ -2,7 +2,7 @@
 
 import { conTerritorio } from "@/lib/mi-territorio";
 import { useState, useEffect, useRef, useCallback, useMemo, Fragment } from "react";
-import { Search, Loader2, Pause, Play, CloudOff, Cloud, Database, WifiOff, Lightbulb } from "lucide-react";
+import { Search, Loader2, Pause, Play, ChevronDown, CloudOff, Cloud, Database, WifiOff, Lightbulb } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,8 @@ import { searchLocalWords, isLocalDBReady } from "@/lib/local-db";
 import { saveSearchHistory } from "@/lib/save-search-history";
 import { AvisoOtroTerritorio } from "@/components/aviso-otro-territorio";
 import { useVerForma } from "@/lib/preferencias-caja";
+import { NOMBRE_COINCIDENCIA, recordarCoincidencia } from "@/lib/buscar/ultima";
+import type { Coincidencia } from "@/lib/buscar/dentro";
 
 const SINGLE_CHAR_DEBOUNCE_MS = 1000;
 interface SearchResult {
@@ -28,6 +30,10 @@ interface SearchResult {
   audioUrl?: string | null;
   /** La forma que se ve es de otro territorio (no hay en el escogido). */
   territorioMostrado?: string;
+  /** Dónde más aparece lo buscado: conjugaciones, ejemplos, contexto cultural… */
+  coincidencias?: Coincidencia[];
+  /** Está solo si la primera coincidencia explica por qué salió; true = es justo lo buscado. */
+  exacta?: boolean;
 }
 
 /** Accent-insensitive compare so grouping matches the API ranking (LIKE collation). */
@@ -39,7 +45,7 @@ function normalizeForGroup(str: string): string {
 }
 
 interface SearchGroup {
-  key: "exact" | "nasa" | "spanish";
+  key: "exact" | "nasa" | "spanish" | "dentro";
   label: string;
   start: number;
   items: SearchResult[];
@@ -55,10 +61,12 @@ function groupSearchResults(results: SearchResult[], query: string): SearchGroup
   const exact: SearchResult[] = [];
   const nasa: SearchResult[] = [];
   const spanish: SearchResult[] = [];
+  const dentro: SearchResult[] = [];
   for (const r of results) {
     const nYu = normalizeForGroup(r.nasaYuwe);
     const es = normalizeForGroup(r.spanish);
-    if (nYu === q || es === q) exact.push(r);
+    if (nYu === q || es === q || r.exacta) exact.push(r);
+    else if (r.exacta === false) dentro.push(r);
     else if (nYu.includes(q)) nasa.push(r);
     else spanish.push(r);
   }
@@ -72,6 +80,7 @@ function groupSearchResults(results: SearchResult[], query: string): SearchGroup
   push("exact", "Coincidencia exacta", exact);
   push("nasa", "En Nasa Yuwe", nasa);
   push("spanish", "En español", spanish);
+  push("dentro", "Dentro de las fichas", dentro);
   return groups;
 }
 
@@ -103,6 +112,10 @@ function SearchResultRow({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const hasAudio = Boolean(result.audioUrl);
+  const [abierto, setAbierto] = useState(false);
+  const todas = result.coincidencias ?? [];
+  const principal = result.exacta !== undefined ? todas[0] : undefined;
+  const resto = principal ? todas.slice(1) : todas;
 
   // Stop playback if the row unmounts while sounding (dropdown closes).
   useEffect(() => {
@@ -195,7 +208,34 @@ function SearchResultRow({
               {result.category}
             </Badge>
           )}
+          {resto.length > 0 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setAbierto((v) => !v);
+              }}
+              aria-expanded={abierto}
+              className="inline-flex min-h-7 items-center gap-1 rounded px-1 text-xs font-medium text-secondary underline-offset-2 hover:underline"
+            >
+              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${abierto ? "rotate-180" : ""}`} aria-hidden="true" />
+              {abierto ? "Ocultar" : `${resto.length} ${resto.length === 1 ? "coincidencia" : "coincidencias"} más en la ficha`}
+            </button>
+          )}
         </div>
+        {(principal || abierto) && (
+          <ul className="mt-1 flex flex-col gap-1">
+            {[...(principal ? [principal] : []), ...(abierto ? resto : [])].map((c, i) => (
+              <li key={i} className="border-l-2 border-terracota pl-2 text-sm">
+                <span lang={c.tipo === "contexto" || c.tipo === "traduccion" ? undefined : "pbb"} className={c.tipo === "contexto" ? "text-foreground" : "font-semibold text-primary"}>
+                  {c.tipo === "contexto" || c.tipo === "traduccion" ? c.texto : verForma(c.texto)}
+                </span>
+                {c.detalle && <span className="text-foreground"> — {c.detalle}</span>}
+                <span className="block text-2xs text-muted-foreground">{NOMBRE_COINCIDENCIA[c.tipo]}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       {hasAudio && (
         <audio
@@ -437,6 +477,7 @@ export function SearchBar({
   const handleSelect = useCallback(
     (result: SearchResult) => {
       stopAll();
+      recordarCoincidencia(result.id, result.exacta !== undefined ? result.coincidencias?.[0] : null);
       // Guardar la búsqueda (fire-and-forget, nunca bloquea la apertura).
       // Si no hay texto (p. ej. navegación por flechas tras limpiar),
       // se guarda la palabra abierta para no perder la señal.

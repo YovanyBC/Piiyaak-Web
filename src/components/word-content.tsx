@@ -33,6 +33,7 @@ import { useTerritorios } from "@/lib/territorios-cliente";
 import { useVerForma } from "@/lib/preferencias-caja";
 import { EjemplosFicha } from "@/components/ejemplos-ficha";
 import { FormasFicha } from "@/components/formas-ficha";
+import { coincidenciaDe, NOMBRE_COINCIDENCIA } from "@/lib/buscar/ultima";
 import { esPalabraDeFamilia } from "@/lib/parentesco";
 
 interface WordContentProps {
@@ -115,6 +116,9 @@ export function WordContent({
   // Lo que suena: la forma del territorio escogido si tiene grabación; si no, la de la palabra.
   const sonido = audioTerritorio ?? audioSrc ?? (word.audioUrl ? null : (ficha?.mismaEscritura?.find((m) => m.audioUrl)?.audioUrl ?? null)) ?? word.audioUrl ?? null;
 
+  // Si llegó aquí por algo que está dentro de la ficha (Piiyaak → Piiy), se le muestra primero.
+  const buscado = coincidenciaDe(word.id);
+
   // Junto a la palabra (arriba a la derecha lo tapa la X de cerrar la ventana).
   const corazon = (
     <button
@@ -194,6 +198,14 @@ export function WordContent({
       )}
 
       <div className="mt-4 flex flex-col gap-4">
+        {buscado && (
+          <p className="rounded-lg bg-surface-container-high px-3 py-2 text-sm" data-testid="buscado">
+            <span className="block text-2xs text-muted-foreground">Lo que buscaste · {NOMBRE_COINCIDENCIA[buscado.tipo]}</span>
+            <span className="font-semibold text-primary">{buscado.texto}</span>
+            {buscado.detalle && <span> — {buscado.detalle}</span>}
+          </p>
+        )}
+
         {word.culturalContext && (
           <p className="border-l-2 border-terracota pl-3 text-sm leading-relaxed text-muted-foreground">{word.culturalContext}</p>
         )}
@@ -207,7 +219,7 @@ export function WordContent({
         )}
 
         {/* Todo lo demás, para quien quiera saber más o colaborar. */}
-        <details className="group rounded-xl border border-outline-variant/60 px-3 py-2" data-testid="mas-detalles">
+        <details className="group rounded-xl border border-outline-variant/60 px-3 py-2" data-testid="mas-detalles" open={buscado?.tipo === "forma" || buscado?.tipo === "conjugacion" || undefined}>
           <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground">
             <Info className="h-4 w-4 text-primary" />
             Más detalles
