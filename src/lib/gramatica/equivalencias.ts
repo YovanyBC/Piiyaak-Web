@@ -39,7 +39,7 @@ export const EQUIVALENCIAS: Equivalencia[] = [
   { id: "el", grupo: "persona", significado: "él / ella (acción)", claves: ["persona|3S.PD.ASER"], wila: c("k", undefined, "Dehk — acaba de dormir"), caldono: c("ku", "k", "kitek — floreció", "87"), tierradentro: c("ku", "k", "alkukwe pebeek — chilló el perrito", "16") },
   { id: "el-estado", grupo: "persona", significado: "él / ella (cómo es, dónde está)", claves: ["persona|3S.PE.ASER"], wila: c("a'", "'", "U'pa' — está"), caldono: c("a'", "'", "ũsa' — está", "88"), tierradentro: c("a'", "'", "kakwe aka' — duele el cuerpo", "31") },
   { id: "nosotros", grupo: "persona", significado: "nosotros", claves: ["persona|1P.ASER"], wila: c("tha'w", undefined, "U'ptha'w — estamos"), caldono: c("tha'w", undefined, undefined, "81"), tierradentro: null },
-  { id: "ustedes", grupo: "persona", significado: "ustedes", claves: ["persona|2P", "persona|2P.ASER"], wila: c("i'w", "'w", "Dehku'w — ustedes durmieron"), caldono: c("i'kwe", undefined, undefined, "81"), tierradentro: null },
+  { id: "ustedes", grupo: "persona", significado: "ustedes", claves: ["persona|2P", "persona|2P.ASER"], wila: c("i'w", "'w", "Dehku'w — ustedes durmieron"), caldono: c("i'kwe", undefined, undefined, "81"), tierradentro: c("i'kwe", "'kwe"), nota: "Tierradentro: propuesta del equipo por confirmar (Dehku'kwe — ustedes durmieron). El diccionario no trae un ejemplo." },
   { id: "ellos", grupo: "persona", significado: "ellos / ellas (acción)", claves: ["persona|3P", "persona|3P.PD.ASER"], wila: c("ç", undefined, "Dehe'ç — duermen"), caldono: c("txi", "tx", "açxakitx — se calentaron", "96"), tierradentro: c("tx", undefined, "pwesa'jxa' kiite'tx — comienzan a jugar", "51") },
   { id: "ellos-estado", grupo: "persona", significado: "ellos / ellas (cómo son, dónde están)", claves: ["persona|3P-DESC", "persona|3P.PE.ASER"], wila: c("ta'", undefined, "U'pta' — están"), caldono: c("ta", undefined, undefined, "81"), tierradentro: c("ta'", undefined, "kũh abta' — son varios surcos", "16") },
   { id: "pregunta-ustedes", grupo: "persona", significado: "ustedes (pregunta)", claves: ["persona|2P.INTE"], wila: null, caldono: c("kwe'", undefined, undefined, "81"), tierradentro: c("kwe'", undefined, "¿uuçmekwe'? — ¿cómo están?", "180") },
@@ -138,8 +138,8 @@ export function piezaEn(clave: string, territorio: string, previo: string, clave
     if (e.id === "ellos") return celdaDe(EQUIVALENCIAS.find((x) => x.id === "ellos-estado")!, territorio)!.celda.forma
   }
   const { forma, corta } = r.celda
-  // No hay ejemplo de -i'kwe tras vocal (¿Dehkui'kwe?): se deja sin armar.
-  if (e.id === "ustedes" && VOCAL_O_SALTILLO.test(previo)) return null
+  // El libro no dice cómo queda -i'kwe tras vocal: en Caldono se deja sin armar.
+  if (e.id === "ustedes" && corta === undefined && VOCAL_O_SALTILLO.test(previo)) return null
   // Prefijos, piezas partidas y filas con varias formas no se arman solas.
   if (/[-… /,]/.test(forma)) return null
   return corta !== undefined && (e.grupo === "persona" ? VOCAL_O_SALTILLO : VOCAL).test(previo) ? corta : forma
