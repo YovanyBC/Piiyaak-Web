@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Compass, BookOpen, Gamepad2, GraduationCap } from "lucide-react"
+import { BookOpen, Gamepad2, GraduationCap } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { NavBar } from "@/components/navbar"
 import { SiteFooter } from "@/components/site-footer"
@@ -14,11 +14,10 @@ export default function NotFound() {
       <NavBar />
 
       <main id="contenido" className="flex-1 flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
-        <div className="flex items-center justify-center w-16 h-16 rounded-full bg-muted/60">
-          <Compass className="h-8 w-8 text-primary" />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/media/sxita/sxita_mapa.webp" alt="" width={160} height={164} className="h-40 w-auto" />
         <p className="text-sm font-medium text-muted-foreground">Error 404</p>
-        <h1 className="text-2xl font-serif font-bold">Recurso no encontrado</h1>
+        <h1 className="text-2xl font-serif font-bold">Esta página no aparece en el mapa</h1>
         <p className="text-muted-foreground max-w-md">
           El enlace pudo vencer o la página se movió. Prueba con las secciones
           de la plataforma.

@@ -14,7 +14,7 @@ describe("not-found [404]", () => {
   it("muestra título, explicación y rutas de salida", () => {
     render(<NotFound />)
     expect(screen.getByText("Error 404")).toBeDefined()
-    expect(screen.getByRole("heading", { name: "Recurso no encontrado" })).toBeDefined()
+    expect(screen.getByRole("heading", { name: "Esta página no aparece en el mapa" })).toBeDefined()
     expect(screen.getByRole("link", { name: /Volver al diccionario/ })).toHaveProperty("href", expect.stringContaining("/diccionario"))
     expect(screen.getByRole("link", { name: "Juegos" })).toHaveProperty("href", expect.stringContaining("/juegos"))
     expect(screen.getByRole("link", { name: "Cursos" })).toHaveProperty("href", expect.stringContaining("/cursos"))

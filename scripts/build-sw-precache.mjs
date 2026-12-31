@@ -80,6 +80,9 @@ function main() {
     "/icon-512.png",
     "/apple-touch-icon-180.png",
     "/favicon.ico",
+    // Sxita en las pantallas sin conexión y sin resultados.
+    "/media/sxita/sxita_mapa.webp",
+    "/media/sxita/sxita_pensando.webp",
     // Rutas estaticas clave (su HTML queda bajo su propia URL).
     "/",
     "/diccionario",
