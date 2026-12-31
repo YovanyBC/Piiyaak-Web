@@ -616,6 +616,8 @@ export function SearchBar({
                         : "px-4 py-6 text-center"
                     }
                   >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/media/sxita/sxita_pensando.webp" alt="" loading="lazy" className="mx-auto mb-2 h-24 w-auto" />
                     <p className="text-sm text-muted-foreground mb-1">
                       No encontramos
                     </p>
@@ -748,6 +750,8 @@ export function SearchBar({
                         : "px-4 py-6 text-center"
                     }
                   >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/media/sxita/sxita_pensando.webp" alt="" loading="lazy" className="mx-auto mb-2 h-24 w-auto" />
                     <p className="text-sm text-muted-foreground mb-1">
                       No encontramos
                     </p>

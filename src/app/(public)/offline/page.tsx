@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { WifiOff, BookOpen, Heart, Gamepad2, RotateCcw } from "lucide-react"
+import { BookOpen, Heart, Gamepad2, RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 /**
@@ -33,9 +33,8 @@ const DISPONIBLE = [
 export default function OfflinePage() {
   return (
       <main id="contenido" className="flex-1 flex flex-col items-center px-6 py-16 text-center">
-        <div className="flex items-center justify-center w-16 h-16 rounded-full bg-muted/60">
-          <WifiOff className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/media/sxita/sxita_mapa.webp" alt="" width={160} height={164} className="h-40 w-auto" />
         <h1 className="mt-4 text-2xl font-serif font-bold">Sin conexión</h1>
         <p className="mt-2 text-muted-foreground max-w-md">
           Esto sí puedes usar sin internet:
