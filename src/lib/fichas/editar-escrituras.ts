@@ -179,6 +179,44 @@ export async function agregarEscritura(db: Db, fichaId: string, input: unknown, 
 }
 
 /**
+ * Kwẽe Zi'j es la forma principal del diccionario. Si la ficha solo tenía la de
+ * otro territorio y se le agrega la de Kwẽe Zi'j, esa pasa a ser la principal;
+ * la otra se conserva en su territorio, con su audio.
+ */
+export async function preferirKweeZij(db: Db, escrituraId: string, responsable: string, userId: string): Promise<boolean> {
+  const e = await db.escritura.findUnique({ where: { id: escrituraId }, select: { id: true, fichaId: true, forma: true, territorioId: true, principal: true } })
+  if (!e || e.territorioId !== "wila" || e.principal) return false
+  const [anterior, w] = await Promise.all([
+    db.escritura.findFirst({ where: { fichaId: e.fichaId, principal: true, eliminadoEn: null }, select: { id: true, forma: true, territorioId: true, audios: { where: { eliminadoEn: null }, select: { mediaAssetId: true } } } }),
+    db.dictionaryWord.findUnique({ where: { id: e.fichaId }, select: { nasaYuwe: true, audioUrl: true } }),
+  ])
+  if (!w || !anterior || anterior.territorioId === "wila") return false
+  const base = (process.env.R2_PUBLIC_BASE_URL ?? "").replace(/\/$/, "")
+  let audioAnterior: string | null = null
+  if (w.audioUrl) {
+    const key = base && w.audioUrl.startsWith(`${base}/`) ? w.audioUrl.slice(base.length + 1) : null
+    const asset = key ? await db.mediaAsset.findUnique({ where: { objectKey: key }, select: { id: true } }) : null
+    // Sin saber qué audio es, no se toca nada: mejor que perderlo.
+    if (!asset) return false
+    if (!anterior.audios.some((a) => a.mediaAssetId === asset.id)) audioAnterior = asset.id
+  }
+  await db.$transaction(async (tx) => {
+    if (audioAnterior)
+      await tx.audio.create({ data: { escrituraId: anterior.id, mediaAssetId: audioAnterior, estado: "SEGUN_FUENTE", creadoPor: userId } })
+    await tx.escritura.updateMany({ where: { fichaId: e.fichaId, principal: true }, data: { principal: false } })
+    await tx.escritura.update({ where: { id: e.id }, data: { principal: true } })
+    await tx.dictionaryWord.update({ where: { id: e.fichaId }, data: { nasaYuwe: e.forma, audioUrl: null } })
+    await tx.auditLog.create({
+      data: { action: "UPDATE", entity: "DictionaryWord", entityId: e.fichaId, changes: JSON.stringify({ nasaYuwe: { before: w.nasaYuwe, after: e.forma }, responsable }), userId, wordId: e.fichaId },
+    })
+    await bumpContentVersion(tx)
+    await registrarVersion(tx, e.fichaId, { cambio: "panel", campo: "escritura principal", antes: `${anterior.forma} (${anterior.territorioId})`, despues: `${e.forma} (wila)`, responsable })
+    await regenerarPublicada(tx, e.fichaId)
+  })
+  return true
+}
+
+/**
  * Acciones sobre una escritura: editar (forma, territorio, fuente,
  * referencia), retirar (no la principal), agregar o quitar un audio.
  */
