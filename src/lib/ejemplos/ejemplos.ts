@@ -310,6 +310,7 @@ async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: str
           origen: (id) => origenDe.get(`${id}|${f.territorioId}`) ?? [],
           morfemaEn,
           temaEn,
+          raicesSolas: tieneEquivalencias(territorio),
         })
         if (r.adaptada) cambio = true
         if (r.imposible) imposible = true

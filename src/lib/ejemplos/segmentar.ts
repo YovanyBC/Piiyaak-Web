@@ -323,6 +323,8 @@ export type Adaptador = {
   morfemaEn?: (morfemaId: string, ctx: { previo: string; antes: string | null }) => string | null | undefined
   /** Raíz con la vocal de «lo hace» allá (Aph → aphaa en Tierradentro), si se conoce. */
   temaEn?: (raiz: string, siguienteMorfemaId: string) => string | null
+  /** El territorio registra raíces solas (Tierradentro: Piya es la raíz, no Pi + ya). */
+  raicesSolas?: boolean
 }
 
 /** Formas que ya traen una terminación de verbo pegada (Toribío: Thegya, Kũhnxa'). */
@@ -340,7 +342,7 @@ export function adaptarPalabra(segmentos: Segmento[], a: Adaptador): { texto: st
   // Sin forma en ese territorio no se toca nada, ni los sufijos.
   if (!raiz || !forma) return { texto: original, adaptada: false }
   const conSufijos = segmentos.some((s) => s.tipo === "morfema")
-  if (conSufijos && TERMINACION_PEGADA.test(norm(forma)) && !TERMINACION_PEGADA.test(norm(raiz.texto)))
+  if (conSufijos && !a.raicesSolas && TERMINACION_PEGADA.test(norm(forma)) && !TERMINACION_PEGADA.test(norm(raiz.texto)))
     return { texto: original, adaptada: false, imposible: true }
   let texto = ""
   let antes: string | null = null

@@ -52,7 +52,19 @@ describe("equivalencias entre territorios", () => {
     expect(en("tierradentro", "Aph", `Aph√ a~ ${PRES} ${EL}`)).toBe("Aphaa'k")
     expect(en("tierradentro", "Ũ'", `Ũ'wẽ√ ${PRES} ${EL}`)).toBe("Ũ'wa'k")
   })
+  it("Piya es una raíz en Tierradentro: también se conjuga", () => {
+    const r = (raicesSolas: boolean) =>
+      adaptarPalabra(segs(`Piiy√ a~ ${PROC} ${YO}`), {
+        formaEn: () => "Piya",
+        morfemaEn: (id, ctx) => piezaEn(id, "tierradentro", ctx.previo, ctx.antes),
+        temaEn: (x) => TEMA_TIERRADENTRO[x.toLowerCase()] ?? null,
+        raicesSolas,
+      })
+    expect(r(true).texto).toBe("Piyaaçthu")
+    expect(r(false).imposible).toBe(true)
+  })
   it("si no se conoce el equivalente, no se inventa", () => {
+    expect(en("tierradentro", "Deh", "Deh√ ku|tiempo|PAS 'w|persona|2P")).toBeNull()
     expect(en("tierradentro", "Deh", `Deh√ ii|fase|AUN ${YO}`)).toBeNull()
     expect(en("caldono", "Deh", `Deh√ e~ ${PRES} ${YO} tx|modo|PUES`)).toBeNull()
     expect(piezaEn("caso|NO-EXISTE", "caldono", "a", null)).toBeNull()
