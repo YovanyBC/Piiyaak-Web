@@ -10,6 +10,7 @@
  *  - Archivada en el panel → ficha retirada; publicada otra vez → visible.
  * Cada cambio deja una versión en el historial de la ficha.
  */
+import { actualizarEjemplosSeguro } from "@/lib/ejemplos/actualizar-forma"
 import type { Prisma, PrismaClient } from "@prisma/client"
 import { claveBusqueda, normalizaForma, slugify } from "@/lib/nasa-yuwe/normaliza"
 import { alfabetoDe } from "./clasificacion"
@@ -138,6 +139,7 @@ export async function sincronizarPalabra(db: Db, wordId: string, aplicar = true,
     await registrarVersion(tx, w.id, { cambio: "panel", detalle: cambios.join("; "), responsable })
     await regenerarPublicada(tx, w.id)
   })
+  if (esc && esc.forma !== forma) await actualizarEjemplosSeguro(db, { fichaId: w.id, territorioId: esc.territorioId, antes: esc.forma, despues: forma })
   return { wordId, accion, cambios }
 }
 

@@ -99,7 +99,7 @@ export default function VerbosPage() {
         <p>
           <strong>En proceso, con principio y final:</strong> vocal + <F n="ç" /> + persona.
         </p>
-        <Lista items={[["deheçth", "me estoy durmiendo: me acuesto, se me cierran los ojos"], ["piiyaçth"], ["theguçth"], ["uweçth"]]} />
+        <Lista items={[["deheçth", "me estoy durmiendo: me acuesto, se me cierran los ojos"], ["piiyaçth"], ["thẽguçth"], ["uweçth"]]} />
         <p>
           <strong>Ya está en la posición:</strong> <F n="-n" /> + <F n="ũs" />: <F n="dehn ũsth" es="ya estoy acostado durmiendo" />.
         </p>
@@ -112,7 +112,7 @@ export default function VerbosPage() {
         </p>
         <Lista items={[["u'puku'th", "estuve"], ["ji'puku'th", "tuve"], ["u'pukuk", "él estuvo"]]} />
         <p className="text-muted-foreground">
-          Vocal propia de cada verbo: deh e · theg u · ku&apos;j u · piiy a · isa a · uh a · aph a · sxihka a (<F n="sxika'th" />) · yahy i (
+          Vocal propia de cada verbo: deh e · thẽg u · ku&apos;j u · piiy a · isa a · uh a · aph a · sxihka a (<F n="sxika'th" />) · yahy i (
           <F n="yaayi'k" />) · fxi&apos;z e · we&apos;w e · u&apos;j e (<F n="u'jwe'th" />) · pweese&apos;j e · uwe e · ũ&apos; wẽ · u&apos;p u · ũs u ·
           ji&apos;p u · jii u (<F n="jiyu-" />).
         </p>
@@ -157,7 +157,7 @@ export default function VerbosPage() {
 
       <Seccion titulo="7. Querer">
         <p>
-          Raíz + <F n="wẽe" /> + persona: <F n="deewẽeth" es="quiero dormir" />, <F n="yaaywẽeth" />, <F n="piiywẽeth" />, <F n="thegwẽeth" />. Con él / ella,
+          Raíz + <F n="wẽe" /> + persona: <F n="deewẽeth" es="quiero dormir" />, <F n="yaaywẽeth" />, <F n="piiywẽeth" />, <F n="thẽgwẽeth" />. Con él / ella,
           wẽe + a&apos; se dice <F n="wẽ'" />: <F n="deewẽ'" />, <F n="ũ'wẽ'" es="quiere comer" />. <F n="Ũ'wẽea'" es="quiere comer comida" />. Al
           separar o leer despacio: dee · wẽe · a&apos;.
         </p>

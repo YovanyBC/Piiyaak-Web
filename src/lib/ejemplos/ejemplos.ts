@@ -206,6 +206,10 @@ type FilaPublica = {
   piezas: { texto: string; fichaId: string | null; segmentos: unknown }[]
 }
 
+/** Mismo sufijo en dos territorios: mismo grupo y rasgo (las etiquetas cortas de Kwẽe Zi'j equivalen a las generales). */
+const RASGOS: Record<string, string> = { "2P": "2P.ASER", "3P": "3P.PD.ASER", "3P-DESC": "3P.PE.ASER" }
+const claveMorfema = (m: { grupo: string; rasgo: string }) => `${m.grupo}|${RASGOS[m.rasgo] ?? m.rasgo}`
+
 /** Prepara los ejemplos para el sitio: etiqueta, significado de cada pieza y adaptación al territorio. */
 async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: string | null): Promise<EjemploPublico[]> {
   const terrIds = [...new Set([...filas.map((f) => f.territorioId), territorio].filter((x): x is string => !!x))]
@@ -222,8 +226,8 @@ async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: str
         if (s.fichaId) fichaIds.add(s.fichaId)
       }
     }
-  const [morfs, fichas, formasTerr] = await Promise.all([
-    morfIds.size ? db.morfema.findMany({ where: { id: { in: [...morfIds] } }, select: { id: true, significado: true, forma: true } }) : [],
+  const [morfs, fichas, formasTerr, morfsTerr] = await Promise.all([
+    morfIds.size ? db.morfema.findMany({ where: { id: { in: [...morfIds] } }, select: { id: true, significado: true, forma: true, grupo: true, rasgo: true } }) : [],
     fichaIds.size
       ? db.glosa.findMany({
           where: { fichaId: { in: [...fichaIds] }, eliminadoEn: null },
@@ -233,9 +237,16 @@ async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: str
       : [],
     territorio && fichaIds.size
       ? db.escritura.findMany({
-          where: { fichaId: { in: [...fichaIds] }, territorioId: territorio, eliminadoEn: null, estado: { notIn: ["RETIRADO", "RECHAZADO"] } },
+          where: { fichaId: { in: [...fichaIds] }, territorioId: { in: terrIds }, eliminadoEn: null, estado: { notIn: ["RETIRADO", "RECHAZADO"] } },
           orderBy: [{ principal: "desc" }, { creadoEn: "asc" }],
-          select: { fichaId: true, forma: true },
+          select: { fichaId: true, forma: true, territorioId: true },
+        })
+      : [],
+    // Sufijos propios del territorio pedido (Tierradentro: yo = -thu).
+    territorio && morfIds.size
+      ? db.morfema.findMany({
+          where: { territorioId: territorio, eliminadoEn: null, estado: { notIn: ["RETIRADO", "RECHAZADO"] } },
+          select: { forma: true, grupo: true, rasgo: true },
         })
       : [],
   ])
@@ -243,7 +254,21 @@ async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: str
   const esp = new Map<string, string>()
   for (const g of fichas) if (!esp.has(g.fichaId)) esp.set(g.fichaId, g.texto)
   const formaEn = new Map<string, string>()
-  for (const e of formasTerr) if (!formaEn.has(e.fichaId)) formaEn.set(e.fichaId, e.forma)
+  const origenDe = new Map<string, string[]>()
+  for (const e of formasTerr) {
+    if (e.territorioId === territorio) {
+      if (!formaEn.has(e.fichaId)) formaEn.set(e.fichaId, e.forma)
+    } else {
+      const k = `${e.fichaId}|${e.territorioId}`
+      origenDe.set(k, [...(origenDe.get(k) ?? []), e.forma])
+    }
+  }
+  const sufijoTerr = new Map((morfsTerr as { forma: string; grupo: string; rasgo: string }[]).map((m) => [claveMorfema(m), m.forma]))
+  const sufijoEn = new Map<string, string>()
+  for (const m of morfs as { id: string; grupo: string; rasgo: string }[]) {
+    const f = sufijoTerr.get(claveMorfema(m))
+    if (f) sufijoEn.set(m.id, f)
+  }
 
   return filas.map((f) => {
     const piezas = f.piezas.map((p) => {
@@ -264,13 +289,19 @@ async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: str
     let adaptado: EjemploPublico["adaptado"] = null
     if (territorio && f.territorioId && territorio !== f.territorioId) {
       let cambio = false
+      let imposible = false
       const palabras = f.piezas.map((p) => {
         const ss = segs(p.segmentos) ?? (p.fichaId ? [{ texto: p.texto, tipo: "raiz" as const, fichaId: p.fichaId }] : [{ texto: p.texto, tipo: "desconocido" as const }])
-        const r = adaptarPalabra(ss, (id) => formaEn.get(id) ?? null)
+        const r = adaptarPalabra(ss, {
+          formaEn: (id) => formaEn.get(id) ?? null,
+          origen: (id) => origenDe.get(`${id}|${f.territorioId}`) ?? [],
+          morfemaEn: (id) => sufijoEn.get(id) ?? null,
+        })
         if (r.adaptada) cambio = true
+        if (r.imposible) imposible = true
         return r.texto
       })
-      if (cambio) adaptado = { lenta: palabras.join(" "), rapida: null, territorio: corto.get(territorio) ?? territorio }
+      if (cambio && !imposible) adaptado = { lenta: palabras.join(" "), rapida: null, territorio: corto.get(territorio) ?? territorio }
     }
     return {
       id: f.id,

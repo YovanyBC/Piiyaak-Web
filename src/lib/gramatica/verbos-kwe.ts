@@ -77,7 +77,7 @@ export const IRREGULARES: Record<string, string> = {
   "ũ'": "ũ'wẽ", // ũ'wẽ'ku'th
   jii: "jiyu", // jiyu- (entender)
 }
-const CONFIRMADAS = new Set(["deh", "theg", "ku'j", "piiy", "isa", "uh", "sxihka", "yahy", "fxi'z", "we'w", "u'j", "pweese'j", "uwe", "ũ'", "u'p", "ũs", "ji'p", "jii", "aph", "wẽe", "wẽz"])
+const CONFIRMADAS = new Set(["deh", "theg", "thẽg", "ku'j", "piiy", "isa", "uh", "sxihka", "yahy", "fxi'z", "we'w", "u'j", "pweese'j", "uwe", "ũ'", "u'p", "ũs", "ji'p", "jii", "aph", "wẽe", "wẽz"])
 
 export function raizConVocal(raiz: string, vocal: string | null | undefined): string | null {
   const r = norm(raiz)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { adaptarPalabra, analizarFrase, esSeparada, habladaDesde, segmentarPalabra, separadaDesde, type Diccionario } from "./segmentar"
+import { adaptarPalabra, analizarFrase, raizEquivalente, esSeparada, habladaDesde, segmentarPalabra, separadaDesde, type Diccionario } from "./segmentar"
 
 const dic: Diccionario = {
   raices: [
@@ -95,7 +95,28 @@ describe("segmentar", () => {
   })
   it("en Toribío se muestra con la forma del territorio", () => {
     const s = segmentarPalabra("wula'", dic, "wila")
-    expect(adaptarPalabra(s, (id) => (id === "grande" ? "Wala" : null))).toEqual({ texto: "wala'", adaptada: true })
-    expect(adaptarPalabra(s, () => null).adaptada).toBe(false)
+    expect(adaptarPalabra(s, { formaEn: (id) => (id === "grande" ? "Wala" : null) })).toEqual({ texto: "wala'", adaptada: true })
+    expect(adaptarPalabra(s, { formaEn: () => null }).adaptada).toBe(false)
+  })
+  it("Tierradentro: cambia la raíz y también el sufijo de persona", () => {
+    const segs = [
+      { texto: "Theg", tipo: "raiz" as const, fichaId: "mirar" },
+      { texto: "u", tipo: "union" as const },
+      { texto: "ç", tipo: "morfema" as const, morfemaId: "m-int" },
+      { texto: "th", tipo: "morfema" as const, morfemaId: "m-th" },
+    ]
+    const a = { formaEn: () => "Thẽg", origen: () => ["Theg"], morfemaEn: (id: string) => (id === "m-th" ? "thu" : null) }
+    expect(adaptarPalabra(segs, a)).toEqual({ texto: "Thẽguçthu", adaptada: true })
+    // Misma raíz allá: igual cambia el sufijo.
+    expect(adaptarPalabra(segs, { ...a, formaEn: () => "Theg" }).texto).toBe("Theguçthu")
+    // Sin forma en ese territorio no se inventa nada.
+    expect(adaptarPalabra(segs, { ...a, formaEn: () => null })).toEqual({ texto: "Theguçth", adaptada: false })
+    // Toribío registra «Thegya», con terminación: no se arma «Thegyauçth».
+    expect(adaptarPalabra(segs, { ...a, formaEn: () => "Thegya" })).toEqual({ texto: "Theguçth", adaptada: false, imposible: true })
+  })
+  it("la raíz conserva su variante y su mayúscula", () => {
+    expect(raizEquivalente("theg", ["Theg"], "Thẽg")).toBe("thẽg")
+    expect(raizEquivalente("Dee", ["Deh"], "Dẽh")).toBe("Dẽẽ")
+    expect(raizEquivalente("Yat", ["Theg"], "Thẽg")).toBeNull()
   })
 })
