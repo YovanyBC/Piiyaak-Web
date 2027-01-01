@@ -96,7 +96,7 @@ function CamposVerbo({ datos, onCambio }: { datos: DatosVerbo; onCambio: (d: Dat
   const [ex, setEx] = useState(aTexto(datos.excepciones))
   const pon = (c: Partial<DatosVerbo>) => onCambio({ ...datos, ...c })
   return (
-    <div className="grid gap-2 sm:grid-cols-4">
+    <div className="grid gap-2 sm:grid-cols-5">
       <label className="text-xs">
         Clase
         <select className={sel} value={datos.clase} onChange={(e) => pon({ clase: e.target.value as DatosVerbo["clase"] })}>
@@ -113,10 +113,14 @@ function CamposVerbo({ datos, onCambio }: { datos: DatosVerbo; onCambio: (d: Dat
         <Input className="mt-1 h-9" lang="pbb" value={datos.raiz ?? ""} onChange={(e) => pon({ raiz: e.target.value || null })} placeholder="Piiy" />
       </label>
       <label className="text-xs">
+        Otra raíz que también se usa
+        <Input className="mt-1 h-9" lang="pbb" value={datos.otraRaiz ?? ""} onChange={(e) => pon({ otraRaiz: e.target.value || null })} placeholder="Fxi'j" />
+      </label>
+      <label className="text-xs">
         Raíz con su vocal, si cambia
         <Input className="mt-1 h-9" lang="pbb" value={datos.tema ?? ""} onChange={(e) => pon({ tema: e.target.value || null })} placeholder="yuwe" />
       </label>
-      <details className="text-xs sm:col-span-4">
+      <details className="text-xs sm:col-span-5">
         <summary className="cursor-pointer">Formas que no siguen la regla</summary>
         <p className="mt-1 text-muted-foreground">
           Una por línea: <code>presente.3s = Jiia&apos;</code>. Vacía (<code>proceso =</code>) = no se publica. Tiempos: {Object.keys(TIEMPOS_VERBO).join(", ")}.
@@ -371,7 +375,7 @@ const CAMPOS_SEIS: [keyof PerfilVerbal & ("personas" | "pasado" | "negacion" | "
   ["quiere", "Quiere"],
   ["futuro", "Futuro"],
 ]
-const CAMPOS_UNO: [keyof PerfilVerbal & ("saltillo" | "seEsta" | "seEstaEllos" | "reciente" | "negacionDescriptivoEl" | "vaAYo" | "invitacion" | "prohibitivo" | "agente" | "orden" | "ordenPlural"), string][] = [
+const CAMPOS_UNO: [keyof PerfilVerbal & ("saltillo" | "seEsta" | "seEstaEllos" | "reciente" | "negacionDescriptivoEl" | "vaAYo" | "invitacion" | "prohibitivo" | "agente" | "aVerbo" | "orden" | "ordenPlural"), string][] = [
   ["saltillo", "Lo hace ahora"],
   ["seEsta", "Se está …-ando"],
   ["seEstaEllos", "Se está: ellos"],
@@ -381,6 +385,7 @@ const CAMPOS_UNO: [keyof PerfilVerbal & ("saltillo" | "seEsta" | "seEstaEllos" |
   ["invitacion", "Invitación"],
   ["prohibitivo", "No lo hagas"],
   ["agente", "El que lo hace"],
+  ["aVerbo", "A… (a hacerlo)"],
   ["orden", "Orden (antes)"],
   ["ordenPlural", "Orden: ustedes"],
 ]

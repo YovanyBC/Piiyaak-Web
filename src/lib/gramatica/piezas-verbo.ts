@@ -20,6 +20,7 @@ export const INFO_PIEZA: Record<Exclude<ClavePieza, "raiz" | "vocal" | "persona"
   prohibitivo: { nombre: "no lo hagas", grupo: "modo", rasgos: ["PROH"] },
   orden: { nombre: "orden", grupo: "modo", rasgos: ["IMP"] },
   ordenPlural: { nombre: "ustedes (en las órdenes)", grupo: "modo", rasgos: ["IMP-PL"] },
+  aVerbo: { nombre: "a hacerlo", grupo: "derivacion-verbo", rasgos: ["FIN"] },
   agente: { nombre: "el que lo hace", grupo: "derivacion-nombre", rasgos: ["NOM"] },
 }
 
@@ -82,6 +83,7 @@ export function piezasDelPerfil(p: PerfilVerbal): Pieza[] {
     [p.prohibitivo, "prohibitivo"],
     [p.orden, "orden"],
     [p.ordenPlural, "ordenPlural"],
+    [p.aVerbo, "aVerbo"],
     [p.agente, "agente"],
   ]
   out.push(...claves.map(([texto, clave]) => ({ texto, clave })))

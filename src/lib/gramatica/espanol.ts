@@ -138,6 +138,8 @@ export function traducir(traduccion: string, grupo: string, clase: "ACCION" | "D
       return futuro(v)[i]!
     case "negacion":
       return clase === "DESCRIPTIVO" ? `no ${v.presente[i]}` : `no ${v.preterito[i]}`
+    case "a":
+      return `a ${v.inf}`
     case "agente":
       return `el que ${v.presente[2]}`
     case "invitacion":

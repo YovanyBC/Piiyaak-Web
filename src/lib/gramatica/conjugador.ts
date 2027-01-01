@@ -30,6 +30,7 @@ export const TIEMPOS_VERBO = {
   invitacion: "Invitación (vamos a…)",
   orden: "Orden",
   prohibicion: "No lo hagas",
+  a: "A… (a hacerlo)",
   agente: "El que lo hace",
 } as const
 export type TiempoVerbo = keyof typeof TIEMPOS_VERBO
@@ -43,13 +44,15 @@ export type DatosVerbo = {
   tema?: string | null
   /** Raíz, si en ese territorio la ficha muestra otra forma (Piiyya «a aprender» → piiy). */
   raiz?: string | null
+  /** La otra raíz, cuando se usan las dos (Fxi' y Fxi'j): sus formas salen al lado, como otra manera de decirlo. */
+  otraRaiz?: string | null
   /** Tiempos en que un descriptivo va con la raíz sola (U'p quiere: U'pwẽeth). */
   sinVocal?: TiempoVerbo[]
   /** Formas dichas por el equipo que no siguen la regla: {"presente.3s": "Jiia'"}; "" = no se dice o falta. */
   excepciones?: Record<string, string>
 }
 /** Cada trozo de una palabra, con la clave que dice qué es (ver piezas-verbo.ts). */
-export type ClavePieza = "raiz" | "vocal" | "persona" | "saltillo" | "seEsta" | "pasado" | "reciente" | "negacion" | "quiere" | "futuro" | "invitacion" | "prohibitivo" | "agente" | "orden" | "ordenPlural"
+export type ClavePieza = "raiz" | "vocal" | "persona" | "saltillo" | "seEsta" | "pasado" | "reciente" | "negacion" | "quiere" | "futuro" | "invitacion" | "prohibitivo" | "agente" | "orden" | "ordenPlural" | "aVerbo"
 export type Pieza = { texto: string; clave: ClavePieza; persona?: PersonaVerbo }
 /** formas: la primera es la principal; piezas: las de la principal (vacío si es una excepción). */
 export type FormaVerbo = { tiempo: TiempoVerbo; persona: PersonaVerbo | null; formas: string[]; piezas: Pieza[]; excepcion?: boolean }
@@ -166,6 +169,17 @@ const sinDoble = (ps: Pieza[]): Pieza[] => {
 
 /** Todas las formas de un verbo con las terminaciones de un territorio. */
 export function conjugarVerbo(raiz: string, v: DatosVerbo, p: PerfilVerbal = PERFIL_KWEE_ZIJ): ResultadoVerbo {
+  const r = conjugarRaiz(raiz, v, p)
+  if (!v.otraRaiz) return r
+  const otra = conjugarRaiz(v.otraRaiz, { ...v, raiz: null, otraRaiz: null, tema: null, excepciones: undefined }, p)
+  const formas = r.formas.map((f) => {
+    const o = otra.formas.find((x) => x.tiempo === f.tiempo && x.persona === f.persona)
+    return o && !f.excepcion ? { ...f, formas: [...new Set([...f.formas, ...o.formas])] } : f
+  })
+  return { ...r, formas, avisos: [...new Set([...r.avisos, ...otra.avisos])] }
+}
+
+function conjugarRaiz(raiz: string, v: DatosVerbo, p: PerfilVerbal): ResultadoVerbo {
   const r = limpia(v.raiz || raiz)
   const avisos: string[] = []
   if (!r) return { raizAnteVocal: "", tema: null, temaLargo: null, formas: [], avisos: ["Falta la raíz."] }
@@ -236,6 +250,8 @@ export function conjugarVerbo(raiz: string, v: DatosVerbo, p: PerfilVerbal = PER
   pon("orden", "2s", ...ordenes)
   pon("orden", "2p", ...ordenes.map((o) => [...o, { texto: p.ordenPlural, clave: "ordenPlural" as const }]))
   pon("prohibicion", null, conVocal("prohibicion") ? tema && [...T(tema), { texto: p.prohibitivo, clave: "prohibitivo" }] : [...R(anteC), { texto: p.prohibitivo, clave: "prohibitivo" }])
+  // A dormir, a pintar: raíz sin cambios + ya'.
+  pon("a", null, p.aVerbo && [...R(r), { texto: p.aVerbo, clave: "aVerbo" }])
   pon("agente", null, [...R(anteC), { texto: p.agente, clave: "agente" }])
 
   if (sospechosas.length) avisos.push(`Quedan tres vocales iguales seguidas y no se publican: ${[...new Set(sospechosas)].slice(0, 4).join(", ")}${sospechosas.length > 4 ? "…" : ""}. Falta confirmar cómo se dicen.`)

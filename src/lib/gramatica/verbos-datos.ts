@@ -51,6 +51,8 @@ export function leerDatosVerbo(x: unknown): DatosVerbo | null {
   if (tema) out.tema = tema.toLocaleLowerCase("es")
   const raiz = corto(e.raiz, 60)
   if (raiz) out.raiz = raiz
+  const otra = corto(e.otraRaiz, 60)
+  if (otra) out.otraRaiz = otra
   if (Array.isArray(e.sinVocal)) {
     const s = e.sinVocal.filter((t): t is TiempoVerbo => typeof t === "string" && TIEMPOS.has(t))
     if (s.length) out.sinVocal = s

@@ -46,7 +46,7 @@ const TIEMPO_ES: Record<string, string> = { reciente: "pasado reciente", lejano:
 function decir(spanish: string | null | undefined, clase: "ACCION" | "DESCRIPTIVO", grupo: TiempoVerbo, nombreGrupo: string, p: PersonaVerbo | null): Pick<Conjugacion, "significado" | "traducida"> {
   const persona = PERSONAS_VERBO.find(([k]) => k === p)?.[1] ?? null
   const es = spanish ? traducir(spanish, grupo, clase, p) : null
-  if (!es) return { significado: [persona, nombreGrupo.toLocaleLowerCase("es").replace(/…( \(yo\))?$/, "")].filter(Boolean).join(" · ") }
+  if (!es) return { significado: [persona, nombreGrupo.toLocaleLowerCase("es").replace(/…( \(.*\))?$/, "")].filter(Boolean).join(" · ") }
   const notas = [p && AMBIGUAS.has(p) ? persona : null, TIEMPO_ES[grupo]].filter(Boolean)
   return { significado: notas.length ? `${es} (${notas.join(", ")})` : es, traducida: true }
 }

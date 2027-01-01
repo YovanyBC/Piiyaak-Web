@@ -17,7 +17,7 @@ describe("hoja «Prueba de reglas» (2-1-2027)", () => {
   for (const v of prueba as { raiz: string; vocal: string | null; clase: "ACCION"; formas: Record<string, string> }[])
     it(`arma ${v.raiz} igual que el equipo`, () => {
       const r = conjugarVerbo(v.raiz, { clase: v.clase, vocal: v.vocal })
-      const sale = Object.fromEntries(r.formas.map((x) => [x.persona && !["invitacion", "prohibicion", "agente"].includes(x.tiempo) ? `${x.tiempo}.${x.persona}` : x.tiempo, x.formas.join(" / ")]))
+      const sale = Object.fromEntries(r.formas.filter((x) => x.tiempo !== "a").map((x) => [x.persona && !["invitacion", "prohibicion", "agente"].includes(x.tiempo) ? `${x.tiempo}.${x.persona}` : x.tiempo, x.formas.join(" / ")]))
       expect(sale).toEqual(v.formas)
     })
 })
@@ -42,13 +42,30 @@ describe("correcciones del equipo", () => {
     expect(f("Uu", "invitacion")).toBeUndefined()
     expect(f("Uu", "negacion", "1s")).toBe("Uumeeth")
   })
+  it("Morir: solo se publica lo confirmado (Uuça')", () => {
+    expect(f("Uu", "proceso", "3s")).toBe("Uuça'")
+  })
+  it("Fxi' y Fxi'j salen las dos, y Fxi'nas sigue de primera", () => {
+    expect(f("Fxi'", "invitacion")).toBe("Fxi'aak / Fxi'jaak")
+    expect(f("Fxi'", "presente", "1s")).toBe("Fxi'a'th / Fxi'ja'th")
+    expect(f("Fxi'", "cumplida", "1s")).toBe("Fxi'th / Fxi'jth")
+    expect(f("Fxi'", "agente")).toBe("Fxi'nas / Fxi'jnas")
+  })
+  it("Respirar va sin saltillo; Pintar y Dibujar, con la raíz de Kwẽe Zi'j", () => {
+    expect([f("Ũuse'", "invitacion"), f("Ũuse'", "presente", "1s")]).toEqual(["Ũuseek", "Ũuse'th"])
+    expect([f("Kbiite'j", "agente"), f("Kbiite'j", "invitacion")]).toEqual(["Kbiite'jnas", "Kbiite'jeek"])
+    expect(f("Kpeedu'j", "invitacion")).toBe("Kpeedu'juuk")
+  })
+  it("A + verbo: Kbiite'jya', Pweese'jya', Dehya', Piiyya'", () => {
+    expect(["Kbiite'j", "Pweese'j", "Deh", "Piiy"].map((r) => f(r, "a"))).toEqual(["Kbiite'jya'", "Pweese'jya'", "Dehya'", "Piiyya'"])
+  })
   it("órdenes", () => {
     expect(ordenDe("Piiy")).toEqual(["mpiiy", "biiy"])
     expect(ordenDe("Theth")).toEqual(["mtheth"])
     expect(ordenDe("Psxa'd")).toEqual(["mapsxa'd"])
   })
   it("sin vocal propia no inventa los tiempos que la necesitan", () => {
-    const r = conjugarVerbo("Uphu'j", { clase: "ACCION" })
+    const r = conjugarVerbo("Kaç", { clase: "ACCION" })
     expect(r.formas.some((x) => x.tiempo === "presente" || x.tiempo === "invitacion")).toBe(false)
     expect(r.avisos.join()).toMatch(/vocal propia/)
   })
