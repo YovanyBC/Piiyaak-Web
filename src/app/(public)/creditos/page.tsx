@@ -49,7 +49,7 @@ export default function CreditosPage() {
         <h2 className="text-xl font-semibold">Palabras y fuentes</h2>
         <p className="mt-2 text-muted-foreground">
           Cada forma escrita indica su territorio y su fuente: el conocimiento propio de hablantes del equipo o las
-          cartillas, libros y sitios consultados. Las que aún no han revisado los hablantes se marcan como «sin validar».{" "}
+          cartillas, libros y sitios consultados. Las que aún no han revisado los hablantes llevan el ícono de recopilación.{" "}
           <Link href="/fuentes" className={enlace}>Ver las fuentes</Link>.
         </p>
       </section>

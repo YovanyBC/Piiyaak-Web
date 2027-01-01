@@ -333,8 +333,8 @@ async function publicar(db: PrismaClient, filas: FilaPublica[], territorio?: str
             : f.origen === "FUENTE"
             ? "Según la fuente"
             : f.territorioId && f.territorioId !== "wila"
-              ? "Recopilación PIIYAAK (sin validar)"
-              : "Propuesta PIIYAAK (sin validar)",
+              ? "Recopilación PIIYAAK"
+              : "Propuesta PIIYAAK",
       adaptado,
       piezas,
     }

@@ -5,12 +5,14 @@
  * está confirmado para una persona o un tiempo no se arma.
  */
 import { normalizaForma } from "@/lib/nasa-yuwe/normaliza"
+import { traducir } from "./espanol"
 import { propuestaMotor } from "./rasgos"
-import { formarVerboKwe, IRREGULARES, PERSONAS_KWE, type OpcionesKwe } from "./verbos-kwe"
+import { formarVerboKwe, IRREGULARES, PERSONAS_KWE, type OpcionesKwe, type Persona } from "./verbos-kwe"
 
-export type Conjugacion = { forma: string; persona: string | null; significado: string }
+/** significado: en español si se sabe (aprendamos, vamos a aprender); si no, persona y nombre del grupo. */
+export type Conjugacion = { forma: string; persona: string | null; significado: string; traducida?: boolean }
 export type GrupoConjugacion = { id: string; nombre: string; formas: Conjugacion[] }
-export type VerboParaConjugar = { forma: string; claseVerbo: string | null; vocalImperfectivo: string | null }
+export type VerboParaConjugar = { forma: string; claseVerbo: string | null; vocalImperfectivo: string | null; spanish?: string | null }
 
 type Fila = { id: string; nombre: string; o: Omit<OpcionesKwe, "persona"> }
 const ACCION: Fila[] = [
@@ -45,13 +47,24 @@ export function conjugar(v: VerboParaConjugar): GrupoConjugacion[] {
       if (!r.forma || r.avisos.some((a) => !AVISO_DEL_VERBO.test(a))) return []
       // Tres vocales iguales seguidas (Jii + i'w): la unión no está confirmada.
       if (/([aeiou])\1\1/i.test(r.forma)) return []
-      return [{ forma: r.forma.charAt(0).toLocaleUpperCase("es") + r.forma.slice(1), persona: nombre, significado: `${nombre} · ${f.nombre.toLocaleLowerCase("es").replace(/…$/, "")}` }]
+      return [{ forma: r.forma.charAt(0).toLocaleUpperCase("es") + r.forma.slice(1), persona: nombre, ...decir(v, f.id, f.nombre, p, nombre) }]
     })
     if (formas.length) grupos.push({ id: f.id, nombre: f.nombre, formas })
   }
   const invita = invitacion(raiz, v)
-  if (invita) grupos.push({ id: "invitacion", nombre: "Invitación (vamos a…)", formas: [{ forma: invita, persona: null, significado: "invitación: vamos a…" }] })
+  if (invita) grupos.push({ id: "invitacion", nombre: "Invitación (vamos a…)", formas: [{ forma: invita, persona: null, ...decir(v, "invitacion", "Invitación", null, null) }] })
   return grupos
+}
+
+/** «duermen» solo dice ustedes o ellos con la persona al lado. */
+const AMBIGUAS = new Set<Persona>(["3s", "2p", "3p"])
+const TIEMPO_ES: Record<string, string> = { reciente: "pasado reciente", lejano: "pasado lejano", costumbre: "costumbre" }
+
+function decir(v: VerboParaConjugar, grupo: string, nombreGrupo: string, p: Persona | null, persona: string | null): Pick<Conjugacion, "significado" | "traducida"> {
+  const es = v.spanish ? traducir(v.spanish, grupo, v.claseVerbo as "ACCION" | "DESCRIPTIVO", p) : null
+  if (!es) return { significado: [persona, nombreGrupo.toLocaleLowerCase("es").replace(/…$/, "")].filter(Boolean).join(" · ") }
+  const notas = [p && AMBIGUAS.has(p) ? persona : null, TIEMPO_ES[grupo]].filter(Boolean)
+  return { significado: notas.length ? `${es} (${notas.join(", ")})` : es, traducida: true }
 }
 
 /** Vocal propia larga + k: Piiy → Piiyaak, Yahy → Yaayiik. Solo si la raíz termina en consonante. */

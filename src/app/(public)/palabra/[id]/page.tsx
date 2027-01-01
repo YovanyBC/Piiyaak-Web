@@ -5,6 +5,7 @@ import { db } from "@/lib/db"
 import { fichaPublica } from "@/lib/fichas/ficha-publica"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { CompartirPalabra } from "@/components/compartir-palabra"
+import { SelloFicha } from "@/components/revision/sello-ficha"
 import { EscucharPalabra } from "@/components/escuchar-palabra"
 
 /**
@@ -81,15 +82,13 @@ export default async function PalabraPage({ params }: { params: Promise<{ id: st
               <li key={i} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 p-3 text-sm">
                 <span lang="pbb" className="text-base font-semibold text-primary">{e.forma}</span>
                 <span>{e.territorioCorto ?? "Sin territorio"}</span>
-                <span className="text-muted-foreground">· {e.sello.texto}</span>
-                {e.referencia && <span className="text-muted-foreground">· {e.referencia}</span>}
+                <SelloFicha sello={e.sello} territorio={e.territorioCorto} referencia={e.referencia} className="self-center" />
                 {!e.principal && e.audios[0] && <EscucharPalabra src={e.audios[0].url} palabra={e.forma} />}
               </li>
             ))}
           </ul>
           <p className="mt-3 text-xs text-muted-foreground">
-            Las formas marcadas «sin validar» aún no las han revisado los hablantes del territorio.{" "}
-            <Link href="/fuentes" className="underline">Ver las fuentes</Link>.
+            <Link href="/fuentes" className="underline">Fuentes</Link>
           </p>
         </section>
       )}

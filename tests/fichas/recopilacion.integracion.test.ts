@@ -15,6 +15,7 @@ const W = [`${P}-w1`, `${P}-w2`, `${P}-w3`]
 async function limpiar() {
   await db.version.deleteMany({ where: { elementoId: { in: W } } })
   await db.ficha.deleteMany({ where: { id: { in: W } } })
+  await db.mediaAsset.deleteMany({ where: { id: `${P}-m` } })
   await db.dictionaryWord.deleteMany({ where: { id: { in: W } } })
   await db.territorio.deleteMany({ where: { id: { in: [A, B] } } })
 }
@@ -44,8 +45,8 @@ describe("recopilación por territorio contra MariaDB", () => {
   it("las fuentes de PIIYAAK quedan con su texto", async () => {
     const s1 = await db.fuente.findUnique({ where: { id: "fuente-s01" } })
     const s2 = await db.fuente.findUnique({ where: { id: "fuente-s02" } })
-    expect(s1?.corto).toBe("Propuesta PIIYAAK (sin validar)")
-    expect(s2?.corto).toBe("Recopilación PIIYAAK (sin validar)")
+    expect(s1?.corto).toBe("Propuesta PIIYAAK")
+    expect(s2?.corto).toBe("Recopilación PIIYAAK")
     expect(s2?.autor).toContain("Kwe'w yuwe piiynxi yat")
   })
 
@@ -61,8 +62,8 @@ describe("recopilación por territorio contra MariaDB", () => {
     expect((await db.dictionaryWord.findUnique({ where: { id: W[0]! } }))!.nasaYuwe).toBe("Rc0")
 
     const pub = await fichaPublica(db, W[0]!)
-    expect(pub?.sello).toMatchObject({ texto: "Propuesta PIIYAAK (sin validar)", codigo: "S01" })
-    expect(pub?.escrituras[1]).toMatchObject({ referencia: "Cartilla 1, pág. 12", sello: { texto: "Recopilación PIIYAAK (sin validar)" } })
+    expect(pub?.sello).toMatchObject({ texto: "Propuesta PIIYAAK", codigo: "S01" })
+    expect(pub?.escrituras[1]).toMatchObject({ referencia: "Cartilla 1, pág. 12", sello: { texto: "Recopilación PIIYAAK" } })
 
     // En la línea ambigua, la persona escoge la ficha en el desplegable.
     const amb = plan[1]!
@@ -70,6 +71,22 @@ describe("recopilación por territorio contra MariaDB", () => {
     const r2 = await aplicarRecopilacion(db, { territorioId: B, fuenteId: "fuente-s02", texto, asignaciones: { [amb.linea]: W[2]! }, userId: "x", responsable: "prueba" })
     expect(r2.agregadas).toBe(1)
     expect((await db.escritura.findFirst({ where: { fichaId: W[2]!, territorioId: B } }))?.forma).toBe("Yät")
+
+    // La app recibe la forma de cada territorio para buscar sin conexión.
+    await db.mediaAsset.create({
+      data: { id: `${P}-m`, objectKey: `audio/${P}.mp3`, filename: "a.mp3", mimeType: "audio/mpeg", size: 1 },
+    })
+    const esc = await db.escritura.findFirst({ where: { fichaId: W[2]!, territorioId: B } })
+    await db.audio.create({ data: { escrituraId: esc!.id, mediaAssetId: `${P}-m`, estado: "SEGUN_FUENTE" } })
+    const { GET } = await import("@/app/api/buscar/indice/route")
+    const res = await GET()
+    expect(res.status).toBe(200)
+    const d = await res.json()
+    expect(d.territorios[B]).toBe("B")
+    expect(d.formas[W[2]!][B][0]).toBe("Yät")
+    expect(d.formas[W[2]!][B][1]).toContain(`audio/${P}.mp3`)
+    expect(d.formas[W[2]!][A]).toEqual(["Rc2", null, 0])
+    expect(Array.isArray(d.indice)).toBe(true)
 
     // Una parte del español basta: «jigra» encuentra «Jigra, morral, mochila».
     await db.glosa.updateMany({ where: { fichaId: W[0]! }, data: { texto: "ItRecop perro, can", textoBusqueda: "itrecop perro, can" } })
