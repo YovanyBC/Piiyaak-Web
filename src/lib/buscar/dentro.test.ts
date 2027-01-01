@@ -58,7 +58,7 @@ describe("conjugar", () => {
     const inv = (forma: string, v: string) => conjugar({ forma, claseVerbo: "ACCION", vocalImperfectivo: v }).find((g) => g.id === "invitacion")?.formas[0]!.forma
     expect(inv("Yahy", "i")).toBe("Yaayiik")
     expect(inv("Uh", "a")).toBe("Uhaak")
-    expect(inv("Isa", "a")).toBeUndefined()
+    expect(inv("Isa", "a")).toBe("Isaak")
     expect(inv("Piiy", "a")).toBe("Piiyaak")
   })
   it("sin clase o sin vocal no inventa", () => {

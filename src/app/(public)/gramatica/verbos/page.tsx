@@ -59,7 +59,7 @@ export default function VerbosPage() {
         <p>Al final del verbo va una pieza que dice quién lo hace.</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            Yo <F n="-th" /> · tú <F n="-g" /> · nosotros <F n="-tha'w" /> · ustedes <F n="-i'w" />
+            Yo <F n="-th" /> · tú <F n="-g" /> · nosotros <F n="-tha'w" /> · ustedes <F n="-w" /> (también <F n="-i'w" />)
           </li>
           <li>
             Él / ella: <F n="-k" /> en los verbos de acción, <F n="-a'" /> en los descriptivos.
@@ -69,8 +69,7 @@ export default function VerbosPage() {
           </li>
         </ul>
         <p>
-          Si la raíz termina en vocal nasal, la nasal pasa también a la terminación: <F n="wẽethã'w" />, <F n="wẽetã'" />. Si no, se queda igual:{" "}
-          <F n="u'ptha'w" />, <F n="u'pta'" />, <F n="wẽzi'tha'w" />.
+          La nasal de la raíz se queda en la raíz: <F n="wẽetha'w" />, <F n="wẽeta'" />, igual que <F n="u'ptha'w" />, <F n="u'pta'" />.
         </p>
       </Seccion>
 
@@ -99,7 +98,7 @@ export default function VerbosPage() {
         <p>
           <strong>En proceso, con principio y final:</strong> vocal + <F n="ç" /> + persona.
         </p>
-        <Lista items={[["deheçth", "me estoy durmiendo: me acuesto, se me cierran los ojos"], ["piiyaçth"], ["thẽguçth"], ["uweçth"]]} />
+        <Lista items={[["deheeçth", "me estoy durmiendo: me acuesto, se me cierran los ojos"], ["piiyaaçth"], ["thẽguuçth"], ["uweeçth"]]} />
         <p>
           <strong>Ya está en la posición:</strong> <F n="-n" /> + <F n="ũs" />: <F n="dehn ũsth" es="ya estoy acostado durmiendo" />.
         </p>

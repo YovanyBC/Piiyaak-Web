@@ -3,29 +3,24 @@
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { Breadcrumbs } from "@/components/breadcrumbs"
-import { formarVerbo } from "@/lib/gramatica/motor"
+import { raizDe } from "@/lib/gramatica/conjugaciones"
+import { conjugarVerbo } from "@/lib/gramatica/conjugador"
+import { nombrePieza } from "@/lib/gramatica/piezas-verbo"
 import { ASPECTOS_KWE, NOMBRE_PIEZA_KWE, PERSONAS_KWE, TIEMPOS_KWE, formarVerboKwe, type Aspecto, type Persona, type Tiempo } from "@/lib/gramatica/verbos-kwe"
 
 type Resultado = { forma: string; piezas: { f: string; g: string }[]; reglas: string[]; avisos: string[] }
 import type { VerboPublico } from "@/lib/gramatica/datos"
 
-const PIEZA_MOTOR: Record<string, string> = {
-  RAÍZ: "raíz",
-  "IMP+RAÍZ": "orden + raíz",
-  IMP: "orden",
-  PROH: "prohibición",
-  EXH: "invitación",
-}
 const MODOS = [
   ["", "decir algo"],
-  ["IMP", "dar una orden"],
-  ["PROH", "prohibir (que no …)"],
-  ["EXH", "invitar (vamos a …)"],
+  ["orden", "dar una orden"],
+  ["prohibicion", "prohibir (no lo hagas)"],
+  ["invitacion", "invitar (vamos a …)"],
 ] as const
 
 const sel = "mt-1 block h-10 w-full rounded-md border bg-background px-2 text-sm"
 
-/** /gramatica/formar — constructor de formas verbales (motor de gramática, Kwẽe Zi'j). */
+/** /gramatica/formar — constructor de formas verbales (Kwẽe Zi'j). */
 export default function FormarPage() {
   const [verbos, setVerbos] = useState<VerboPublico[] | null>(null)
   const [verboId, setVerboId] = useState("")
@@ -53,21 +48,14 @@ export default function FormarPage() {
   const res = useMemo<Resultado | null>(() => {
     if (!verbo) return null
     if (modo) {
-      // Órdenes, prohibición e invitación: aún con el motor anterior (por revisar).
-      try {
-        const r = formarVerbo({ raiz: verbo.forma, modo, ...(verbo.raizLarga ? { larga: verbo.raizLarga } : {}) }, "wila") as {
-          forma: string
-          morfemas: { f: string; g: string }[]
-          reglas: string[]
-          avisos: string[]
-        }
-        return { forma: r.forma, piezas: r.morfemas.map((m) => ({ f: m.f, g: PIEZA_MOTOR[m.g] ?? m.g })), reglas: r.reglas, avisos: [...r.avisos, "Esta forma aún no está en las reglas confirmadas."] }
-      } catch {
-        return null
-      }
+      const v = { clase: desc ? ("DESCRIPTIVO" as const) : ("ACCION" as const), ...verbo.verbo, vocal: verbo.verbo?.vocal ?? verbo.vocalImperfectivo }
+      const r = conjugarVerbo(raizDe(verbo), v)
+      const x = r.formas.find((y) => y.tiempo === modo)
+      if (!x) return { forma: "", piezas: [], reglas: [], avisos: r.avisos.length ? r.avisos : ["Falta confirmar cómo se dice."] }
+      return { forma: x.formas.join(" / "), piezas: x.piezas.map((p) => ({ f: p.texto, g: nombrePieza(p) })), reglas: [], avisos: [] }
     }
     const r = formarVerboKwe(
-      { raiz: verbo.forma, clase: desc ? "DESCRIPTIVO" : "ACCION", vocal: verbo.vocalImperfectivo },
+      { raiz: raizDe(verbo), clase: desc ? "DESCRIPTIVO" : "ACCION", vocal: verbo.vocalImperfectivo },
       { persona, aspecto, tiempo: conTiempo ? tiempo : "", neg, querer, pues }
     )
     return { ...r, piezas: r.piezas.map((p) => ({ f: p.f, g: NOMBRE_PIEZA_KWE[p.g] ?? p.g })) }

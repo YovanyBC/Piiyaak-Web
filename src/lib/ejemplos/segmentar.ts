@@ -56,7 +56,11 @@ function elegirMorfema(cands: MorfemaSeg[], alFinal: boolean, territorioId: stri
 const NASAL: Record<string, string> = { a: "ã", e: "ẽ", i: "ĩ", o: "õ", u: "ũ" }
 const nasalizar = (f: string) => f.replace(/[aeiou]/g, (v) => NASAL[v]!)
 
-export type Diccionario = { raices: Raiz[]; morfemas: MorfemaSeg[] }
+/**
+ * formas: palabras que arma el conjugador (sin tilde de más: en minúscula) con
+ * sus piezas ya enlazadas. Se usa cuando la palabra no se pudo partir sola.
+ */
+export type Diccionario = { raices: Raiz[]; morfemas: MorfemaSeg[]; formas?: Map<string, Segmento[]> }
 
 /** Formas de morfema (completa y corta) → candidatos. */
 function indiceMorfemas(morfemas: MorfemaSeg[]) {
@@ -248,6 +252,11 @@ export function segmentarPalabra(
   for (const f of morfInicio) {
     const resto = cadena(p.slice(f.length), idx, territorioId, original, f.length, { ultimaPalabra, trasConsonante: !VOCAL.test(f) })
     if (resto) return [{ texto: original.slice(0, f.length), tipo: "morfema", morfemaId: elegirMorfema(idx.get(f)!, false, territorioId).id }, ...resto]
+  }
+  const conjugada = dic.formas?.get(p)
+  if (conjugada && (!territorioId || territorioId === "wila")) {
+    let i = 0
+    return conjugada.map((s) => ({ ...s, texto: original.slice(i, (i += s.texto.length)) }))
   }
   return [{ texto: original, tipo: "desconocido" }]
 }

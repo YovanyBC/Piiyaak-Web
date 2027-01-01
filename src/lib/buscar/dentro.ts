@@ -5,6 +5,7 @@
  */
 import type { PrismaClient } from "@prisma/client"
 import { conjugar } from "@/lib/gramatica/conjugaciones"
+import { perfilDe } from "@/lib/gramatica/verbos-datos"
 import { verbosConClase } from "@/lib/gramatica/datos"
 import { describirRasgos, type Rasgos } from "@/lib/gramatica/rasgos"
 import { claveBusqueda } from "@/lib/nasa-yuwe/normaliza"
@@ -64,6 +65,7 @@ export async function armarIndice(db: PrismaClient): Promise<EntradaIndice[]> {
       select: { id: true, culturalContext: true },
     }),
   ])
+  const perfil = (await perfilDe(db, "wila"))?.perfil
   const out: EntradaIndice[] = []
   const ya = new Set<string>()
   for (const f of formas) {
@@ -78,12 +80,15 @@ export async function armarIndice(db: PrismaClient): Promise<EntradaIndice[]> {
     })
   }
   for (const v of verbos)
-    for (const g of conjugar(v))
-      for (const c of g.formas) {
-        const k = claveBusqueda(c.forma)
-        if (ya.has(`${v.id}|${k}`)) continue
-        out.push({ fichaId: v.id, tipo: "conjugacion", texto: c.forma, detalle: c.significado, claves: [k, ...(c.traducida ? enEspanol(c.significado) : [])] })
-      }
+    for (const g of conjugar(v, perfil))
+      for (const c of g.formas)
+        for (const [i, forma] of [c.forma, ...(c.tambien ?? [])].entries()) {
+          const k = claveBusqueda(forma)
+          // Una forma se dice una vez por ficha: la primera en el orden de los tiempos.
+          if (ya.has(`${v.id}|${k}`)) continue
+          ya.add(`${v.id}|${k}`)
+          out.push({ fichaId: v.id, tipo: "conjugacion", texto: forma, detalle: c.significado, claves: [k, ...(c.traducida && i === 0 ? enEspanol(c.significado) : [])] })
+        }
   for (const e of ejemplos) out.push(...entradasDeEjemplo(e))
   for (const w of palabras) {
     const t = sinSello(w.culturalContext ?? "")

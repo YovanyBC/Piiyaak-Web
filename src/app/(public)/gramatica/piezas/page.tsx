@@ -72,6 +72,11 @@ export default function PiezasPage() {
       .catch(() => setGrupos([]))
   }, [])
 
+  // Al llegar desde una palabra (#p-…), la pieza ya está cargada cuando se busca.
+  useEffect(() => {
+    if (grupos && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "center" })
+  }, [grupos])
+
   return (
     <main id="contenido" className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">
       <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Sufijos y prefijos" }]} />
@@ -135,7 +140,7 @@ export default function PiezasPage() {
                 <p className="text-sm text-muted-foreground">{g.explicacion}</p>
                 <ul className="mt-2 divide-y rounded-xl border">
                   {lista.map((m) => (
-                    <li key={m.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3 py-2">
+                    <li key={m.id} id={`p-${m.id}`} className="scroll-mt-24 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3 py-2">
                       <span lang="pbb" className="min-w-20 font-mono text-base font-semibold text-primary">
                         {guion(m)}
                         {m.formaCorta ? <span className="text-sm font-normal text-muted-foreground"> / -{m.formaCorta}</span> : null}

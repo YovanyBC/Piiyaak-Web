@@ -11,6 +11,13 @@ type Tx = Prisma.TransactionClient | PrismaClient
 const VISIBLE = ["VALIDADO", "SEGUN_FUENTE"] as const
 const esVisible = (e: string) => (VISIBLE as readonly string[]).includes(e)
 
+/** Cómo se conjuga el verbo va por /api/gramatica/formas; aquí solo los rasgos de la variante. */
+function sinVerbo(r: Record<string, unknown> | null): Record<string, string> | null {
+  if (!r) return null
+  const { verbo: _verbo, ...resto } = r
+  return Object.keys(resto).length ? (resto as Record<string, string>) : null
+}
+
 export async function regenerarPublicada(tx: Tx, fichaId: string) {
   const ficha = await tx.ficha.findUnique({
     where: { id: fichaId },
@@ -40,7 +47,7 @@ export async function regenerarPublicada(tx: Tx, fichaId: string) {
       forma: e.forma,
       territorioId: e.territorioId,
       alfabeto: e.alfabeto,
-      rasgos: (e.rasgos as Record<string, string> | null) ?? null,
+      rasgos: sinVerbo(e.rasgos as Record<string, unknown> | null),
       estado: e.estado,
       fuente: e.fuente ? { codigo: e.fuente.codigo, corto: e.fuente.corto } : null,
       audios: e.audios.some((a) => esVisible(a.estado) && !a.eliminadoEn) && e.principal && w?.audioUrl ? [w.audioUrl] : [],

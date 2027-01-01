@@ -3,9 +3,13 @@
  * (FormaGramatical, por escritura) y sufijos y prefijos (Morfema).
  */
 import type { PrismaClient } from "@prisma/client"
-import { normalizaForma } from "@/lib/nasa-yuwe/normaliza"
+import { claveBusqueda, normalizaForma } from "@/lib/nasa-yuwe/normaliza"
 import { coincideConMotor, describirRasgos, propuestaMotor, type Rasgos } from "./rasgos"
-import { conjugar, type GrupoConjugacion } from "./conjugaciones"
+import { conjugar, raizDe, type GrupoConjugacion } from "./conjugaciones"
+import type { DatosVerbo, Pieza } from "./conjugador"
+import type { PerfilVerbal } from "./perfiles"
+import { clavePieza, morfemaDe, nombrePieza, piezasDelPerfil } from "./piezas-verbo"
+import { perfilDe, verboDeRasgos } from "./verbos-datos"
 import { construirMorfemasBase, GRUPOS } from "./morfemas-base"
 import formasWila from "../../../prisma/data/gramatica/formas_confirmadas_wila.json"
 import verbosWila from "../../../prisma/data/gramatica/verbos_kwee_zij.json"
@@ -216,6 +220,7 @@ export async function gramaticaDeFicha(db: PrismaClient, fichaId: string) {
           forma: true,
           territorioId: true,
           principal: true,
+          rasgos: true,
           formas: { orderBy: [{ orden: "asc" }, { creadoEn: "asc" }] },
         },
       },
@@ -225,8 +230,9 @@ export async function gramaticaDeFicha(db: PrismaClient, fichaId: string) {
   return {
     ...f,
     spanish: f.glosas[0]?.texto ?? "",
-    escrituras: f.escrituras.map((e) => ({
+    escrituras: f.escrituras.map(({ rasgos, ...e }) => ({
       ...e,
+      verbo: verboDeRasgos(rasgos),
       formas: e.formas.map((x) => ({ ...x, rasgosTexto: describirRasgos(x.rasgos as Rasgos) })),
     })),
   }
@@ -332,7 +338,7 @@ export async function morfemasAdmin(db: PrismaClient) {
   return db.morfema.findMany({ where: { eliminadoEn: null }, orderBy: [{ grupo: "asc" }, { orden: "asc" }] })
 }
 
-export type CambiosMorfema = { forma?: string; formaCorta?: string | null; significado?: string; ejemplo?: string | null; estado?: string }
+export type CambiosMorfema = { forma?: string; formaCorta?: string | null; significado?: string; ejemplo?: string | null; estado?: string; /** Ficha del diccionario de esta pieza: ahí van su explicación y su audio. */ fichaId?: string | null }
 
 /** Corregir un sufijo o prefijo: forma, significado, ejemplo o estado (RETIRADO = archivado). */
 export async function editarMorfema(db: PrismaClient, id: string, c: CambiosMorfema) {
@@ -351,6 +357,10 @@ export async function editarMorfema(db: PrismaClient, id: string, c: CambiosMorf
   if (c.estado !== undefined) {
     if (!["SEGUN_FUENTE", "VALIDADO", "CAMBIOS_PEDIDOS", "RETIRADO"].includes(c.estado)) throw new ErrorGramatica("Estado no válido.")
     data.estado = c.estado
+  }
+  if (c.fichaId !== undefined) {
+    if (c.fichaId && !(await db.ficha.findFirst({ where: { id: c.fichaId, eliminadoEn: null }, select: { id: true } }))) throw new ErrorGramatica("No se encontró la ficha.", 404)
+    data.fichaId = c.fichaId || null
   }
   const existe = await db.morfema.findUnique({ where: { id }, select: { id: true } })
   if (!existe) throw new ErrorGramatica("No se encontró la pieza.", 404)
@@ -394,10 +404,10 @@ export async function crearMorfema(db: PrismaClient, m: NuevoMorfema) {
   })
 }
 
-export type VerboPublico = { id: string; forma: string; spanish: string; claseVerbo: string | null; vocalImperfectivo: string | null; raizLarga: string | null }
+export type VerboPublico = { id: string; forma: string; spanish: string; claseVerbo: string | null; vocalImperfectivo: string | null; raizLarga: string | null; verbo?: DatosVerbo }
 
-/** Verbos con clase registrada, para el constructor de formas (forma de Kwẽe Zi'j). */
-export async function verbosConClase(db: PrismaClient, fichaId?: string): Promise<VerboPublico[]> {
+/** Verbos con clase registrada, con la forma y los datos de un territorio. */
+export async function verbosConClase(db: PrismaClient, fichaId?: string, territorioId = "wila"): Promise<VerboPublico[]> {
   const filas = await db.ficha.findMany({
     where: { eliminadoEn: null, claseVerbo: { not: null }, ...(fichaId ? { id: fichaId } : {}) },
     select: {
@@ -406,24 +416,113 @@ export async function verbosConClase(db: PrismaClient, fichaId?: string): Promis
       vocalImperfectivo: true,
       raizLarga: true,
       glosas: { where: { principal: true }, select: { texto: true }, take: 1 },
-      escrituras: { where: { territorioId: "wila", eliminadoEn: null, estado: { notIn: ["RETIRADO", "RECHAZADO"] } }, select: { forma: true, principal: true } },
+      escrituras: { where: { territorioId, eliminadoEn: null, estado: { notIn: ["RETIRADO", "RECHAZADO"] } }, select: { forma: true, principal: true, rasgos: true } },
     },
   })
   return filas
-    .map((f) => ({
-      id: f.id,
-      forma: (f.escrituras.find((e) => e.principal) ?? f.escrituras[0])?.forma ?? "",
-      spanish: f.glosas[0]?.texto ?? "",
-      claseVerbo: f.claseVerbo,
-      vocalImperfectivo: f.vocalImperfectivo,
-      raizLarga: f.raizLarga,
-    }))
-    .filter((v) => v.forma)
+    .map((f) => {
+      const e = f.escrituras.find((x) => verboDeRasgos(x.rasgos)) ?? f.escrituras.find((x) => x.principal) ?? f.escrituras[0]
+      const verbo = verboDeRasgos(e?.rasgos)
+      return {
+        id: f.id,
+        forma: e?.forma ?? "",
+        spanish: f.glosas[0]?.texto ?? "",
+        claseVerbo: f.claseVerbo,
+        // La vocal de la ficha es la de Kwẽe Zi'j: no vale para otro territorio.
+        vocalImperfectivo: verbo ? (verbo.vocal ?? null) : territorioId === "wila" ? f.vocalImperfectivo : null,
+        raizLarga: f.raizLarga,
+        ...(verbo ? { verbo } : {}),
+      }
+    })
+    // Fuera de Kwẽe Zi'j solo se conjuga lo que ese territorio haya registrado.
+    .filter((v) => v.forma && (territorioId === "wila" || v.verbo))
     .sort((a, b) => a.spanish.localeCompare(b.spanish, "es"))
 }
 
-/** Conjugaciones de Kwẽe Zi'j que arman las reglas para el verbo de una ficha (propuesta). */
-export async function conjugacionesDeFicha(db: PrismaClient, fichaId: string): Promise<GrupoConjugacion[]> {
-  const [v] = await verbosConClase(db, fichaId)
-  return v ? conjugar(v) : []
+/** Lo que se sabe de una pieza: qué es, su entrada en «Sufijos y prefijos», su ficha y su audio. */
+export type PiezaExplicada = { nombre: string; morfemaId: string | null; fichaId: string | null; audio: string | null }
+export type FichaCercana = { id: string; forma: string; spanish: string }
+export type ConjugacionesFicha = {
+  territorioId: string
+  grupos: GrupoConjugacion[]
+  /** clavePieza(…) → explicación. */
+  piezas: Record<string, PiezaExplicada>
+  /** Piiy → Piiynas (estudiante), si tiene ficha propia. */
+  agente: FichaCercana | null
+  /** Piiynas → Piiy (aprender). */
+  vieneDe: FichaCercana | null
+}
+
+const MORFEMA_BREVE = { id: true, forma: true, formaCorta: true, grupo: true, rasgo: true, territorioId: true, fichaId: true } as const
+
+/** Conjugaciones que arman las reglas para el verbo de una ficha, con la explicación de cada pieza. */
+export async function conjugacionesDeFicha(db: PrismaClient, fichaId: string, territorioId = "wila"): Promise<ConjugacionesFicha> {
+  const guardado = await perfilDe(db, territorioId)
+  // Una plantilla no se publica: serían formas de otro territorio.
+  const enUso = guardado?.estado === "EN_USO" ? guardado : null
+  const t = enUso ? territorioId : "wila"
+  const perfil = (enUso ?? (await perfilDe(db, "wila")))!.perfil
+  const [v] = await verbosConClase(db, fichaId, t)
+  if (!v) return { territorioId: t, grupos: [], piezas: {}, agente: null, vieneDe: await verboDeAgente(db, fichaId, t, perfil) }
+  const grupos = conjugar(v, perfil)
+  const [morfemas, propia] = await Promise.all([
+    db.morfema.findMany({ where: { eliminadoEn: null, estado: { in: [...VISIBLE] } }, select: MORFEMA_BREVE }),
+    db.dictionaryWord.findUnique({ where: { id: fichaId }, select: { audioUrl: true } }),
+  ])
+  const vistas = new Map<string, { pieza: Pieza; m: ReturnType<typeof morfemaDe> }>()
+  for (const p of grupos.flatMap((g) => g.formas.flatMap((f) => f.piezas ?? []))) {
+    const k = clavePieza(p)
+    if (!vistas.has(k)) vistas.set(k, { pieza: p, m: morfemaDe(p, morfemas, t) })
+  }
+  const ids = [...new Set([...vistas.values()].map((x) => x.m?.fichaId).filter((x): x is string => Boolean(x)))]
+  const audios = new Map((ids.length ? await db.dictionaryWord.findMany({ where: { id: { in: ids } }, select: { id: true, audioUrl: true } }) : []).map((w) => [w.id, w.audioUrl]))
+  const raiz = raizDe(v)
+  const piezas = Object.fromEntries(
+    [...vistas].map(([k, { pieza, m }]): [string, PiezaExplicada] => [
+      k,
+      {
+        nombre: nombrePieza(pieza),
+        morfemaId: m?.id ?? null,
+        fichaId: m?.fichaId ?? null,
+        audio: pieza.clave === "raiz" ? (igual(pieza.texto, raiz) && igual(raiz, v.forma) && t === "wila" ? (propia?.audioUrl ?? null) : null) : ((m?.fichaId && audios.get(m.fichaId)) || null),
+      },
+    ])
+  )
+  const forma = grupos.find((g) => g.id === "agente")?.formas[0]?.forma
+  return { territorioId: t, grupos, piezas, agente: forma ? await fichaConForma(db, forma, t, fichaId) : null, vieneDe: null }
+}
+
+async function fichaConForma(db: PrismaClient, forma: string, territorioId: string, menos: string): Promise<FichaCercana | null> {
+  const filas = await db.escritura.findMany({
+    where: { formaBusqueda: claveBusqueda(forma), territorioId, fichaId: { not: menos }, eliminadoEn: null, estado: { in: [...VISIBLE] }, ficha: { eliminadoEn: null } },
+    select: { fichaId: true, forma: true },
+  })
+  const e = filas.find((x) => igual(x.forma, forma))
+  const w = e && (await db.dictionaryWord.findFirst({ where: { id: e.fichaId, status: "PUBLISHED" }, select: { spanish: true } }))
+  return e && w ? { id: e.fichaId, forma: e.forma, spanish: w.spanish } : null
+}
+
+/** El verbo del que sale «el que lo hace» (Piiynas → Piiy). */
+async function verboDeAgente(db: PrismaClient, fichaId: string, territorioId: string, perfil: PerfilVerbal): Promise<FichaCercana | null> {
+  const e = await db.escritura.findFirst({
+    where: { fichaId, territorioId, formaBusqueda: { endsWith: claveBusqueda(perfil.agente) }, eliminadoEn: null, estado: { in: [...VISIBLE] } },
+    select: { forma: true },
+  })
+  if (!e) return null
+  for (const v of await verbosConClase(db, undefined, territorioId)) {
+    const a = conjugar(v, perfil).find((g) => g.id === "agente")?.formas[0]?.forma
+    if (a && igual(a, e.forma)) return { id: v.id, forma: v.forma, spanish: v.spanish }
+  }
+  return null
+}
+
+/** Las terminaciones de un territorio y cuáles ya tienen explicación, ficha y audio (panel). */
+export async function piezasDeTerritorio(db: PrismaClient, territorioId: string) {
+  const r = await perfilDe(db, territorioId)
+  if (!r) return []
+  const morfemas = await db.morfema.findMany({ where: { eliminadoEn: null, estado: { notIn: ["RETIRADO", "RECHAZADO"] } }, select: MORFEMA_BREVE })
+  const lista = piezasDelPerfil(r.perfil).map((p) => ({ p, m: morfemaDe(p, morfemas, territorioId) }))
+  const ids = lista.map((x) => x.m?.fichaId).filter((x): x is string => Boolean(x))
+  const conAudio = new Set((ids.length ? await db.dictionaryWord.findMany({ where: { id: { in: ids }, audioUrl: { not: null } }, select: { id: true } }) : []).map((w) => w.id))
+  return lista.map(({ p, m }) => ({ texto: p.texto, clave: p.clave, persona: p.persona ?? null, nombre: nombrePieza(p), morfemaId: m?.id ?? null, fichaId: m?.fichaId ?? null, audio: Boolean(m?.fichaId && conAudio.has(m.fichaId)) }))
 }
