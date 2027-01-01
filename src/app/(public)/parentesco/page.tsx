@@ -67,7 +67,7 @@ export default function ParentescoPage() {
               <p className="mt-1 text-sm">{r.termino?.relacion}</p>
               {r.termino?.nota && <p className="text-xs text-muted-foreground">{r.termino.nota}</p>}
               <p className="mt-2 text-2xs text-muted-foreground">
-                Propuesta (sin validar) · Fuente: {r.termino ? FUENTES_PARENTESCO[r.termino.fuente] : ""}
+                Propuesta PIIYAAK · Fuente: {r.termino ? FUENTES_PARENTESCO[r.termino.fuente] : ""}
               </p>
             </>
           ) : (

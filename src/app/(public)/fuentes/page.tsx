@@ -29,7 +29,7 @@ type Fuente = {
 
 /**
  * /fuentes — De dónde viene cada palabra mientras la comunidad la valida.
- * El sello «Fuente: …» de cada ficha enlaza aquí (/fuentes#S01).
+ * Aquí se explica lo que dicen los íconos de las fichas.
  */
 export default function FuentesPage() {
   const [d, setD] = useState<{ grupo: string; fuentes: Fuente[] } | null>(null)
@@ -50,16 +50,24 @@ export default function FuentesPage() {
     <main className="container mx-auto max-w-3xl px-4 py-8 space-y-6">
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold">Fuentes</h1>
-        <p className="text-muted-foreground">
-          Cada palabra del diccionario dice de dónde viene. Mientras la comunidad la revisa, lleva el sello
-          <span className="mx-1 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 text-xs text-amber-900">
-            <BookMarked className="h-3 w-3" />Propuesta PIIYAAK (sin validar)
-          </span>
-          y, cuando los representantes del territorio la aprueban, el sello
-          <span className="mx-1 inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 text-xs text-emerald-800">
-            <BadgeCheck className="h-3 w-3" />Validado por la comunidad
-          </span>.
-        </p>
+        <p className="text-muted-foreground">Cada forma escrita lleva un ícono que dice de dónde viene. Pasa el cursor o tócalo para leerlo.</p>
+        <dl className="grid gap-3 pt-2 sm:grid-cols-2">
+          <div className="rounded-xl border p-4">
+            <dt className="flex items-center gap-2 font-semibold">
+              <BadgeCheck className="h-5 w-5 text-emerald-700 dark:text-emerald-300" aria-hidden /> Escritura validada
+            </dt>
+            <dd className="mt-1 text-sm text-muted-foreground">Los representantes del territorio la revisaron y la aprobaron con sus votos.</dd>
+          </div>
+          <div className="rounded-xl border p-4">
+            <dt className="flex items-center gap-2 font-semibold">
+              <BookMarked className="h-5 w-5 text-amber-700 dark:text-amber-300" aria-hidden /> Recopilación PIIYAAK
+            </dt>
+            <dd className="mt-1 text-sm text-muted-foreground">
+              La registró el equipo, de su propia habla o de cartillas y libros. Aún no la ha validado la comunidad. Las conjugaciones se arman con las
+              reglas de Kwẽe Zi&apos;j: si un hablante lo dice distinto, vale lo que dice el hablante.
+            </dd>
+          </div>
+        </dl>
       </header>
 
       {d?.grupo && (

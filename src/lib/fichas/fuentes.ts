@@ -18,7 +18,7 @@ export const FUENTES_PIIYAAK = [
     id: "fuente-s01",
     codigo: "S01",
     nombre: "Conocimiento propio de Yovany Baicue",
-    corto: "Propuesta PIIYAAK (sin validar)",
+    corto: "Propuesta PIIYAAK",
     tipo: "hablante",
     autor: `Yovany Baicue · ${GRUPO_PIIYAAK}`,
     territorioId: "wila",
@@ -29,7 +29,7 @@ export const FUENTES_PIIYAAK = [
     id: "fuente-s02",
     codigo: "S02",
     nombre: "Recopilación de cartillas, libros y sitios web",
-    corto: "Recopilación PIIYAAK (sin validar)",
+    corto: "Recopilación PIIYAAK",
     tipo: "recopilacion",
     autor: GRUPO_PIIYAAK,
     territorioId: null,
@@ -37,6 +37,9 @@ export const FUENTES_PIIYAAK = [
       "Formas tomadas de cartillas, libros y sitios web de cada territorio, recopiladas por PIIYAAK - YBC mientras se hace la validación comunitaria. En cada palabra se indica de cuál se tomó.",
   },
 ] as const
+
+/** La base puede guardar el nombre viejo, con «(sin validar)»; esa nota ahora se explica en /fuentes. */
+export const sinMarca = (t: string) => t.replace(/\s*\(sin validar\)/g, "")
 
 /** Crea o actualiza las fuentes de PIIYAAK (idempotente). */
 export async function asegurarFuentes(db: PrismaClient) {
@@ -110,7 +113,7 @@ export async function fuentesPublicas(db: PrismaClient) {
         return {
           codigo: f.codigo,
           nombre: f.nombre,
-          corto: f.corto,
+          corto: sinMarca(f.corto),
           tipo: f.tipo,
           autor: f.autor,
           descripcion: f.permisos,

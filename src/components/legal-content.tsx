@@ -32,7 +32,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     heading: "Contenido educativo",
-    body: "La lengua y el conocimiento que recoge PIIYAAK pertenecen al pueblo Nasa y a sus territorios. El diccionario, los audios, las imágenes y los cursos son aportes de hablantes, de la comunidad y del equipo de PIIYAAK; cada forma escrita indica su territorio y su fuente, y las que aún no han revisado los hablantes se marcan como «sin validar». Puedes consultarlos y usarlos para aprender y para apoyar la preservación de la lengua. No está permitido el uso comercial ni la redistribución masiva sin autorización. Tus correcciones y sugerencias podrán incorporarse al contenido con el crédito correspondiente.",
+    body: "La lengua y el conocimiento que recoge PIIYAAK pertenecen al pueblo Nasa y a sus territorios. El diccionario, los audios, las imágenes y los cursos son aportes de hablantes, de la comunidad y del equipo de PIIYAAK; cada forma escrita indica su territorio y su fuente, y las que aún no han revisado los hablantes llevan el ícono de «Recopilación PIIYAAK». Puedes consultarlos y usarlos para aprender y para apoyar la preservación de la lengua. No está permitido el uso comercial ni la redistribución masiva sin autorización. Tus correcciones y sugerencias podrán incorporarse al contenido con el crédito correspondiente.",
   },
   {
     heading: "Privacidad",

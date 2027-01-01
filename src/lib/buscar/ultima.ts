@@ -1,5 +1,5 @@
 /** Lo que la persona buscó y encontró dentro de una ficha, para mostrarlo al abrirla. */
-import type { Coincidencia } from "./dentro"
+import type { Coincidencia } from "./en-indice"
 
 let ultima: { fichaId: string; coincidencia: Coincidencia } | null = null
 
@@ -10,7 +10,7 @@ export const coincidenciaDe = (fichaId: string): Coincidencia | null => (ultima 
 
 export const NOMBRE_COINCIDENCIA: Record<Coincidencia["tipo"], string> = {
   forma: "Forma de esta palabra",
-  conjugacion: "Conjugación propuesta (sin validar)",
+  conjugacion: "Conjugación",
   ejemplo: "Ejemplo de uso",
   contexto: "Contexto cultural",
   escritura: "Otra escritura",

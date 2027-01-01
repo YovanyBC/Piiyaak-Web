@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { BookOpen, ChevronDown, Plus } from "lucide-react"
+import { SelloFicha } from "@/components/revision/sello-ficha"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useMiTerritorio, TERRITORIO_POR_DEFECTO } from "@/lib/mi-territorio"
@@ -122,7 +123,7 @@ export function EjemplosFicha({ fichaId, antiguos }: { fichaId: string; antiguos
                   {x.e.adaptado.lenta}
                 </p>
                 <p className="text-2xs text-muted-foreground">
-                  Adaptado automáticamente para {x.e.adaptado.territorio} desde {x.e.territorio ?? "Kwẽe Zi'j"}, por confirmar. Original:
+                  Adaptado a {x.e.adaptado.territorio}. En {x.e.territorio ?? "Kwẽe Zi'j"}:
                 </p>
               </>
             )}
@@ -132,19 +133,15 @@ export function EjemplosFicha({ fichaId, antiguos }: { fichaId: string; antiguos
                 Palabra por palabra: {x.e.lenta}
               </p>
             )}
-            <p className="mt-0.5 text-sm text-foreground">{x.e.es}</p>
-            <p className="mt-1 text-2xs text-muted-foreground">
-              {x.e.etiqueta}
-              {x.e.territorio ? ` · ${x.e.territorio}` : ""}
+            <div className="mt-0.5 flex items-center gap-1">
+              <p className="text-sm text-foreground">{x.e.es}</p>
+              <SelloFicha sello={{ tipo: x.e.estado === "VALIDADO" ? "VALIDADO" : "SEGUN_FUENTE" }} territorio={x.e.territorio} cosa="Ejemplo" />
               {x.e.estado !== "VALIDADO" && (
-                <>
-                  {" · "}
-                  <Link href={`/revision/ejemplos?id=${x.e.id}`} className="underline underline-offset-2">
-                    Revisar
-                  </Link>
-                </>
+                <Link href={`/revision/ejemplos?id=${x.e.id}`} className="ml-auto text-2xs text-muted-foreground underline underline-offset-2">
+                  Revisar
+                </Link>
               )}
-            </p>
+            </div>
           </Tarjeta>
         ) : (
           <Tarjeta key={`a${i}`}>
@@ -222,7 +219,7 @@ function FormularioEjemplo({ fichaId, onCerrar }: { fichaId: string; onCerrar: (
         <Input className="mt-1" value={es} onChange={(e) => setEs(e.target.value)} maxLength={400} />
       </label>
       {estado === "ok-revision" && <p className="text-xs text-secondary">¡Gracias! Tu ejemplo quedó para revisión.</p>}
-      {estado === "ok" && <p className="text-xs text-secondary">Ejemplo publicado como Propuesta PIIYAAK (sin validar).</p>}
+      {estado === "ok" && <p className="text-xs text-secondary">Ejemplo publicado.</p>}
       {estado && !["enviando", "ok", "ok-revision"].includes(estado) && <p className="text-xs text-destructive">{estado}</p>}
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={estado === "enviando" || (!lenta.trim() && !rapida.trim()) || !es.trim()}>

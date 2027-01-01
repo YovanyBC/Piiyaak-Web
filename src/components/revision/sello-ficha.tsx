@@ -1,48 +1,64 @@
+"use client"
+
+import { useState } from "react"
 import { BadgeCheck, BookMarked } from "lucide-react"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import type { Sello } from "@/lib/fichas/ficha-publica"
 
+/** Lo que dice el ícono: validado por su comunidad, o recopilado. */
+export function textoSello(tipo: Sello["tipo"], territorio?: string | null, cosa: "Escritura" | "Ejemplo" = "Escritura"): string {
+  if (tipo !== "VALIDADO") return "Recopilación PIIYAAK"
+  const v = cosa === "Ejemplo" ? "Ejemplo validado" : "Escritura validada"
+  return territorio ? `${v} por la comunidad de ${territorio}` : `${v} por la comunidad`
+}
+
 /**
- * Sello de la ficha: «Validado por la comunidad» (votado por los
- * representantes) o «Según la fuente» (tal como viene de la fuente
- * documental, pendiente de validación comunitaria).
+ * Solo el ícono; el texto sale al pasar el cursor, al llegar con el teclado o
+ * al tocarlo. Qué significa cada uno se explica en /fuentes.
  */
-export function SelloFicha({ sello, pequeno = false }: { sello: Sello; pequeno?: boolean }) {
+export function SelloFicha({
+  sello,
+  territorio,
+  referencia,
+  cosa,
+  className,
+}: {
+  sello: Pick<Sello, "tipo">
+  territorio?: string | null
+  /** Libro o cartilla con su página, debajo del texto. */
+  referencia?: string | null
+  cosa?: "Escritura" | "Ejemplo"
+  className?: string
+}) {
+  const [abierto, setAbierto] = useState(false)
   const validado = sello.tipo === "VALIDADO"
   const Icono = validado ? BadgeCheck : BookMarked
-  const clase = cn(
-    "inline-flex items-center gap-1 rounded-full border px-2 py-0.5",
-    pequeno ? "text-[11px]" : "text-xs",
-    validado ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-900"
-  )
-  // La fuente enlaza a /fuentes, donde se explica de dónde viene.
-  if (!validado && sello.codigo) {
-    return (
-      <a
-        href={`/fuentes#${sello.codigo}`}
-        title={`${sello.detalle ? `${sello.detalle} ` : ""}Aún no lo ha validado la comunidad.`}
-        className={cn(clase, "hover:underline")}
-      >
-        <Icono className="h-3 w-3" />
-        {sello.texto}
-      </a>
-    )
-  }
+  const texto = textoSello(sello.tipo, territorio, cosa)
   return (
-    <span
-      title={
-        validado
-          ? "Revisado y aprobado por los representantes del territorio"
-          : `${sello.detalle ? `${sello.detalle} ` : ""}Aún no lo ha validado la comunidad.`
-      }
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5",
-        pequeno ? "text-[11px]" : "text-xs",
-        validado ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-900"
-      )}
-    >
-      <Icono className="h-3 w-3" />
-      {sello.texto}
-    </span>
+    <Tooltip open={abierto} onOpenChange={setAbierto}>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          aria-label={referencia ? `${texto}. ${referencia}` : texto}
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            setAbierto(true) // en el celular no hay cursor
+          }}
+          className={cn(
+            "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-secondary",
+            validado ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300",
+            className
+          )}
+        >
+          <Icono className="h-[18px] w-[18px]" aria-hidden />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-64">
+        {texto}
+        {referencia && <span className="block opacity-80">{referencia}</span>}
+      </TooltipContent>
+    </Tooltip>
   )
 }

@@ -18,7 +18,7 @@ import { saveSearchHistory } from "@/lib/save-search-history";
 import { AvisoOtroTerritorio } from "@/components/aviso-otro-territorio";
 import { useVerForma } from "@/lib/preferencias-caja";
 import { NOMBRE_COINCIDENCIA, recordarCoincidencia } from "@/lib/buscar/ultima";
-import type { Coincidencia } from "@/lib/buscar/dentro";
+import type { Coincidencia } from "@/lib/buscar/en-indice";
 
 const SINGLE_CHAR_DEBOUNCE_MS = 1000;
 interface SearchResult {

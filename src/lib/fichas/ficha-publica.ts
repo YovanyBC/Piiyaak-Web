@@ -5,6 +5,7 @@
  * página se muestra como antes.
  */
 import type { PrismaClient } from "@prisma/client"
+import { sinMarca } from "./fuentes"
 
 const VISIBLE = ["VALIDADO", "SEGUN_FUENTE"] as const
 const visible = (e: string) => (VISIBLE as readonly string[]).includes(e)
@@ -66,14 +67,14 @@ function sello(estado: string, fuente: FuenteFila, origen?: string | null, terri
   // recopilación (no conocimiento propio de Kwẽe Zi'j).
   if (estado !== "VALIDADO" && !fuente && origen === "PROPIO")
     return territorioId && territorioId !== "wila"
-      ? { tipo: "SEGUN_FUENTE", texto: "Recopilación PIIYAAK (sin validar)", fuente: null, codigo: null, detalle: "Forma recopilada por el equipo PIIYAAK para este territorio. Falta validarla con la comunidad." }
-      : { tipo: "SEGUN_FUENTE", texto: "PIIYAAK (sin validar)", fuente: null, codigo: null, detalle: "Forma registrada por el equipo PIIYAAK para este territorio. Falta validarla con la comunidad." }
+      ? { tipo: "SEGUN_FUENTE", texto: "Recopilación PIIYAAK", fuente: null, codigo: null, detalle: "Forma recopilada por el equipo PIIYAAK para este territorio. Falta validarla con la comunidad." }
+      : { tipo: "SEGUN_FUENTE", texto: "Recopilación PIIYAAK", fuente: null, codigo: null, detalle: "Forma registrada por el equipo PIIYAAK para este territorio. Falta validarla con la comunidad." }
   return estado === "VALIDADO"
     ? { tipo: "VALIDADO", texto: "Validado por la comunidad", fuente: null, detalle: null }
     : {
         tipo: "SEGUN_FUENTE",
-        texto: fuente ? fuente.corto : "Según la fuente",
-        fuente: fuente?.corto ?? null,
+        texto: fuente ? sinMarca(fuente.corto) : "Según la fuente",
+        fuente: fuente ? sinMarca(fuente.corto) : null,
         codigo: fuente?.codigo ?? null,
         detalle: fuente ? [fuente.nombre, fuente.permisos].filter(Boolean).join(". ") : null,
       }

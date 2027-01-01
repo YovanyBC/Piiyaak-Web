@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ChevronDown, Shapes } from "lucide-react"
+import { ChevronDown } from "lucide-react"
+import { SelloFicha } from "@/components/revision/sello-ficha"
 import { Button } from "@/components/ui/button"
 import { useVerForma } from "@/lib/preferencias-caja"
 import { claveBusqueda } from "@/lib/nasa-yuwe/normaliza"
@@ -9,11 +10,31 @@ import { coincidenciaDe } from "@/lib/buscar/ultima"
 import type { GrupoConjugacion } from "@/lib/gramatica/conjugaciones"
 import type { FormaPublica } from "@/lib/gramatica/datos"
 
-/** Formas registradas de la palabra (dichas por hablantes) y, en un desplegable, las conjugaciones que arman las reglas. */
+const TITULO = "mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+/** Nombres cortos para los botones de tiempo. */
+const NOMBRE_CORTO: Record<string, string> = {
+  cumplida: "Acaba de…",
+  presente: "Presente",
+  proceso: "En proceso",
+  posicion: "En la posición",
+  costumbre: "Costumbre",
+  reciente: "Pasado reciente",
+  lejano: "Pasado lejano",
+  pasado: "Pasado",
+  negacion: "No",
+  querer: "Quiere…",
+  invitacion: "Invitación",
+}
+
+/** El botón ya dice el tiempo: «aprendió (él / ella, pasado lejano)» → «aprendió (él / ella)». */
+const sinTiempo = (t: string) => t.replace(/(, )?(pasado reciente|pasado lejano|costumbre)\)$/, ")").replace(/ \(\)$/, "")
+
+/** Formas registradas de la palabra (dichas por hablantes) y las conjugaciones que arman las reglas, un tiempo a la vez. */
 export function FormasFicha({ fichaId }: { fichaId: string }) {
   const [formas, setFormas] = useState<FormaPublica[]>([])
   const [grupos, setGrupos] = useState<GrupoConjugacion[]>([])
   const [todas, setTodas] = useState(false)
+  const [elegido, setElegido] = useState<string | null>(null)
   const buscada = coincidenciaDe(fichaId)
   const claveBuscada = buscada && (buscada.tipo === "forma" || buscada.tipo === "conjugacion") ? claveBusqueda(buscada.texto) : null
   const verForma = useVerForma()
@@ -33,64 +54,70 @@ export function FormasFicha({ fichaId }: { fichaId: string }) {
     }
   }, [fichaId])
   if (formas.length === 0 && grupos.length === 0) return null
-  const total = grupos.reduce((n, g) => n + g.formas.length, 0)
   const esBuscada = (f: string) => claveBuscada !== null && claveBusqueda(f) === claveBuscada
   const marca = "ring-2 ring-terracota"
-  const visibles = todas || formas.some((f, i) => i >= 6 && esBuscada(f.forma)) ? formas : formas.slice(0, 6)
+  const registradas = todas || formas.some((f, i) => i >= 4 && esBuscada(f.forma)) ? formas : formas.slice(0, 4)
+  const delBuscado = grupos.find((g) => g.formas.some((c) => esBuscada(c.forma)))?.id
+  const grupo = grupos.find((g) => g.id === (elegido ?? delBuscado)) ?? grupos[0]
   return (
-    <div className="flex flex-col gap-1.5">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-        <Shapes className="h-4 w-4 text-primary" aria-hidden />
-        Formas de la palabra
-      </h3>
-      <ul className="grid gap-1 sm:grid-cols-2">
-        {visibles.map((f) => (
-          <li key={f.id} className={`rounded-md bg-surface-container-high px-3 py-1.5 ${esBuscada(f.forma) ? marca : ""}`}>
-            <span lang="pbb" className="font-semibold text-primary">
-              {verForma(f.forma)}
-            </span>
-            <span className="text-sm text-foreground"> — {f.significado || f.rasgos}</span>
-            {f.significado && f.rasgos && <span className="block text-2xs text-muted-foreground">{f.rasgos}</span>}
-          </li>
-        ))}
-      </ul>
-      <div className="flex flex-wrap items-center gap-2">
-        {formas.length > 6 && (
-          <Button variant="ghost" size="sm" className="h-8 gap-1 px-2 text-xs" onClick={() => setTodas((t) => !t)} aria-expanded={todas}>
-            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${todas ? "rotate-180" : ""}`} aria-hidden />
-            {todas ? "Ver menos" : `Ver todas (${formas.length})`}
-          </Button>
-        )}
-        <span className="text-2xs text-muted-foreground">
-          {formas[0] ? `${formas[0].etiqueta}. ` : ""}<a href="/gramatica/piezas" className="underline underline-offset-2">Sufijos y prefijos</a>
-        </span>
-      </div>
-      {total > 0 && (
-        <details className="group/conj rounded-lg border border-outline-variant/60 px-3 py-2" open={grupos.some((g) => g.formas.some((c) => esBuscada(c.forma))) || undefined}>
-          <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
-            <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open/conj:rotate-180" aria-hidden />
-            Todas las conjugaciones ({total})
-          </summary>
-          <p className="mt-1 text-2xs text-muted-foreground">
-            Armadas con las reglas de Kwẽe Zi&apos;j. Propuesta PIIYAAK, sin validar: si un hablante lo dice distinto, vale lo que dice el hablante.
-          </p>
-          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+    <section className="flex min-w-0 flex-col gap-3">
+      {formas.length > 0 && (
+        <div>
+          <h3 className={TITULO}>Formas de la palabra</h3>
+          <ul className="flex flex-col gap-1">
+            {registradas.map((f) => (
+              <li key={f.id} className={`-mx-1 rounded px-1 ${esBuscada(f.forma) ? marca : ""}`}>
+                <span lang="pbb" className="font-semibold text-primary">
+                  {verForma(f.forma)}
+                </span>
+                <span className="text-foreground"> — {f.significado || f.rasgos}</span>
+              </li>
+            ))}
+          </ul>
+          {formas.length > 4 && (
+            <Button variant="ghost" size="sm" className="-ml-2 mt-1 h-8 gap-1 px-2 text-xs" onClick={() => setTodas((t) => !t)} aria-expanded={todas}>
+              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${todas ? "rotate-180" : ""}`} aria-hidden />
+              {todas ? "Ver menos" : `Ver todas (${formas.length})`}
+            </Button>
+          )}
+        </div>
+      )}
+      {grupo && (
+        <div className="min-w-0">
+          <div className="mb-2 flex items-center gap-1">
+            <h3 className={`${TITULO} !mb-0`}>Conjugaciones</h3>
+            <SelloFicha sello={{ tipo: "SEGUN_FUENTE" }} referencia="Armadas con las reglas de Kwẽe Zi'j" />
+          </div>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Tiempo">
             {grupos.map((g) => (
-              <section key={g.id} className="min-w-0">
-                <h4 className="text-xs font-semibold text-muted-foreground">{g.nombre}</h4>
-                <ul className="mt-1">
-                  {g.formas.map((c) => (
-                    <li key={c.forma + c.persona} className={`flex flex-wrap items-baseline gap-x-2 rounded px-1 text-sm ${esBuscada(c.forma) ? marca : ""}`}>
-                      <span lang="pbb" className="font-semibold text-primary">{verForma(c.forma)}</span>
-                      {c.persona && <span className="text-xs text-muted-foreground">{c.persona}</span>}
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              <button
+                key={g.id}
+                type="button"
+                aria-pressed={g.id === grupo.id}
+                onClick={() => setElegido(g.id)}
+                className={`min-h-8 rounded-full border px-3 text-xs font-medium transition-colors ${
+                  g.id === grupo.id ? "border-primary bg-primary text-primary-foreground" : "border-outline-variant/60 text-foreground hover:border-primary"
+                }`}
+              >
+                {NOMBRE_CORTO[g.id] ?? g.nombre}
+              </button>
             ))}
           </div>
-        </details>
+          <ul className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+            {grupo.formas.map((c) => (
+              <li key={c.forma + c.persona} className={`-mx-1 min-w-0 rounded px-1 ${esBuscada(c.forma) ? marca : ""}`}>
+                <span lang="pbb" className="break-words font-semibold text-primary">
+                  {verForma(c.forma)}
+                </span>
+                <span className="block text-xs text-muted-foreground">{sinTiempo(c.significado)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-    </div>
+      <a href="/gramatica/piezas" className="text-xs text-muted-foreground underline underline-offset-2 hover:text-primary">
+        Sufijos y prefijos
+      </a>
+    </section>
   )
 }

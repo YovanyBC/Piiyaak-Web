@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { armarIndice, buscarEnIndice, entradasDeEjemplo, recorte, type EntradaIndice } from "./dentro"
+import { armarIndice, entradasDeEjemplo } from "./dentro"
+import { buscarEnIndice, recorte, type EntradaIndice } from "./en-indice"
 import { conjugar } from "@/lib/gramatica/conjugaciones"
 
 const db = {
@@ -29,7 +30,9 @@ describe("buscar dentro de las fichas", async () => {
   it("Piiyaak lleva a Piiy, y no a las fichas con el sello PIIYAAK", () => {
     const r = buscar("Piiyaak")
     expect([...r.keys()]).toEqual(["piiy"])
-    expect(r.get("piiy")![0]).toMatchObject({ tipo: "conjugacion", texto: "Piiyaak", peso: 0.5 })
+    expect(r.get("piiy")![0]).toMatchObject({ tipo: "conjugacion", texto: "Piiyaak", detalle: "aprendamos, vamos a aprender", peso: 0.5 })
+    expect(buscar("aprendamos").get("piiy")![0]!.texto).toBe("Piiyaak")
+    expect(buscar("quiero").size).toBe(0)
   })
   it("encuentra conjugaciones sin apóstrofo ni tilde, y formas por su significado", () => {
     expect(buscar("piiyath").get("piiy")![0]!.texto).toBe("Piiya'th")

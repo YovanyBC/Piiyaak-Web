@@ -182,8 +182,8 @@ export async function formasDeFicha(db: PrismaClient, fichaId: string): Promise<
       f.estado === "VALIDADO"
         ? "Validado"
         : f.escritura.territorioId && f.escritura.territorioId !== "wila"
-          ? "Recopilación PIIYAAK (sin validar)"
-          : "Propuesta PIIYAAK (sin validar)",
+          ? "Recopilación PIIYAAK"
+          : "Propuesta PIIYAAK",
   }))
 }
 
