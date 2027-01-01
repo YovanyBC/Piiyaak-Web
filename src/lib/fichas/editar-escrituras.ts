@@ -230,6 +230,20 @@ export async function editarEscritura(db: Db, escrituraId: string, input: unknow
     return { ok: true, copiadas: n }
   }
 
+  // Una forma que quedó en borrador al migrar: pasa a «según la fuente» (Recopilación PIIYAAK), con su ficha y su traducción.
+  if (i.publicar === true) {
+    if (e.estado !== "BORRADOR") throw new ErrorSugerencia("Solo se publica una forma que está en borrador.")
+    await db.$transaction(async (tx) => {
+      await tx.escritura.update({ where: { id: e.id }, data: { estado: "SEGUN_FUENTE" } })
+      await tx.audio.updateMany({ where: { escrituraId: e.id, estado: "BORRADOR", eliminadoEn: null }, data: { estado: "SEGUN_FUENTE" } })
+      await tx.ficha.updateMany({ where: { id: e.fichaId, estado: "BORRADOR" }, data: { estado: "SEGUN_FUENTE" } })
+      await tx.glosa.updateMany({ where: { fichaId: e.fichaId, estado: "BORRADOR", eliminadoEn: null }, data: { estado: "SEGUN_FUENTE" } })
+      await registrarVersion(tx, e.fichaId, { cambio: "panel", campo: "escritura de territorio", antes: `${e.forma} (borrador)`, despues: `${e.forma} (${e.territorioId})`, responsable })
+      await regenerarPublicada(tx, e.fichaId)
+    })
+    return { ok: true }
+  }
+
   if (i.retirar === true) {
     if (e.principal) throw new ErrorSugerencia("La escritura principal no se retira aquí: archiva la palabra o cámbiala.")
     await db.$transaction(async (tx) => {

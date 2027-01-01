@@ -18,6 +18,8 @@ export type PerfilVerbal = {
   saltillo: string
   /** Se está …-ando: pieza entre el tema largo y la persona; con ellos puede no llevar persona. */
   seEsta: string
+  /** Él / ella, cuando se está viendo: -ça'. Lo que no se vio lleva la persona (-çk). */
+  seEstaEl: string
   seEstaEllos: string
   pasado: Seis
   reciente: string
@@ -31,6 +33,8 @@ export type PerfilVerbal = {
   agente: string
   /** A dormir, a pintar: raíz + ya'. */
   aVerbo: string
+  /** Haciéndolo: raíz + n. */
+  gerundio: string
   /** Orden: pieza inicial y la de ustedes. */
   orden: string
   ordenPlural: string
@@ -48,6 +52,7 @@ export const PERFIL_KWEE_ZIJ: PerfilVerbal = {
   opcion2: { tu: "i'g", ustedes: "i'w" },
   saltillo: "'",
   seEsta: "ç",
+  seEstaEl: "a'",
   seEstaEllos: "",
   pasado: ["ku'th", "ku'g", "kuk", "ktha'w", "ku'w", "kuç"],
   reciente: "txi'",
@@ -60,6 +65,7 @@ export const PERFIL_KWEE_ZIJ: PerfilVerbal = {
   prohibitivo: "nuu",
   agente: "nas",
   aVerbo: "ya'",
+  gerundio: "n",
   orden: "m",
   ordenPlural: "we",
   ordenFusion: true,
@@ -73,9 +79,9 @@ const INICIALES: Record<string, PerfilGuardado> = {
 }
 
 const SEIS = ["personas", "pasado", "negacion", "quiere", "futuro"] as const
-const TEXTOS = ["saltillo", "seEsta", "seEstaEllos", "reciente", "negacionDescriptivoEl", "vaAYo", "invitacion", "prohibitivo", "agente", "aVerbo", "orden", "ordenPlural"] as const
+const TEXTOS = ["saltillo", "seEsta", "seEstaEl", "seEstaEllos", "reciente", "negacionDescriptivoEl", "vaAYo", "invitacion", "prohibitivo", "agente", "aVerbo", "gerundio", "orden", "ordenPlural"] as const
 /** Las que pueden quedar vacías sin que falte nada. */
-const PUEDE_IR_VACIA = new Set<string>(["seEstaEllos", "saltillo", "vaAYo", "aVerbo"])
+const PUEDE_IR_VACIA = new Set<string>(["seEstaEllos", "saltillo", "vaAYo", "aVerbo", "gerundio"])
 
 const pieza = (v: unknown, nombre: string, vacia = false): string => {
   if (typeof v !== "string") throw new Error(`«${nombre}»: falta la terminación.`)

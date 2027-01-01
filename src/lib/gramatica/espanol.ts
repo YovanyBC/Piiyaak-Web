@@ -103,6 +103,19 @@ const QUIERO: Seis = ["quiero", "quieres", "quiere", "queremos", "quieren", "qui
 const ACABO: Seis = ["acabo", "acabas", "acaba", "acabamos", "acaban", "acaban"]
 const ESTOY: Seis = ["estoy", "estás", "está", "estamos", "están", "están"]
 
+const DEBO: Seis = ["debo", "debes", "debe", "debemos", "deben", "deben"]
+const ESTABA: Seis = ["estaba", "estabas", "estaba", "estábamos", "estaban", "estaban"]
+/** aprendiendo, durmiendo, leyendo, apoyándose. */
+function gerundio(v: Verbo): string {
+  const inf = v.reflexivo ? v.inf.replace(/se$/, "") : v.inf
+  const t = inf.slice(-2)
+  const r = inf.slice(0, -2)
+  const fijo: Record<string, string> = { ir: "yendo", poder: "pudiendo", decir: "diciendo", venir: "viniendo", "reír": "riendo", "freír": "friendo", ver: "viendo" }
+  const debil = t === "ar" || t === "er" ? r : UE.has(inf) ? ultima(r, "o", "u") : IE.has(inf) || EI.has(inf) ? ultima(r, "e", "i") : r
+  const g = fijo[inf] ?? (t === "ar" ? `${r}ando` : /[aeou]$/.test(debil) && !/[gq]u$/.test(debil) ? `${debil}yendo` : `${debil}iendo`)
+  return v.reflexivo ? `${g.replace(/ando$/, "ándo").replace(/endo$/, "éndo")}se` : g
+}
+
 /** Futuros que cambian la raíz. */
 const FUTURO: Record<string, string> = { tener: "tendr", venir: "vendr", poner: "pondr", salir: "saldr", poder: "podr", saber: "sabr", querer: "querr", hacer: "har", decir: "dir" }
 function futuro(v: Verbo): Seis {
@@ -138,6 +151,12 @@ export function traducir(traduccion: string, grupo: string, clase: "ACCION" | "D
       return futuro(v)[i]!
     case "negacion":
       return clase === "DESCRIPTIVO" ? `no ${v.presente[i]}` : `no ${v.preterito[i]}`
+    case "noVisto":
+      return v.reflexivo ? `se ${ESTABA[i]} ${gerundio(v).replace(/ándose$/, "ando").replace(/éndose$/, "endo")}` : `${ESTABA[i]} ${gerundio(v)}`
+    case "gerundio":
+      return gerundio(v)
+    case "deber":
+      return `${DEBO[i]} ${infConPersona}`
     case "a":
       return `a ${v.inf}`
     case "agente":

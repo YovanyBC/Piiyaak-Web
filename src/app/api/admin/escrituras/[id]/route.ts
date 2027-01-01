@@ -6,7 +6,7 @@ import { ErrorSugerencia } from "@/lib/fichas/sugerencias"
 
 /**
  * PATCH /api/admin/escrituras/[id] (editor/admin)
- * { forma?, territorioId?, fuenteId?, referencia? } | { retirar: true }
+ * { forma?, territorioId?, fuenteId?, referencia? } | { retirar: true } | { publicar: true } (de borrador)
  * | { audioObjectKey, audioNota? } (tras subir con /api/admin/upload-audio) | { quitarAudio: audioId }
  */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {

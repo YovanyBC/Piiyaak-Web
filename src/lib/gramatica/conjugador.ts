@@ -20,6 +20,7 @@ export const TIEMPOS_VERBO = {
   cumplida: "Acaba de…",
   presente: "Lo hace ahora",
   proceso: "Se está …-ando",
+  noVisto: "Estaba …-ando (no lo vi)",
   costumbre: "Costumbre / estaba",
   lejano: "Ayer o antes",
   reciente: "Desde anoche",
@@ -31,6 +32,8 @@ export const TIEMPOS_VERBO = {
   orden: "Orden",
   prohibicion: "No lo hagas",
   a: "A… (a hacerlo)",
+  gerundio: "…-ando (haciéndolo)",
+  deber: "Debe…",
   agente: "El que lo hace",
 } as const
 export type TiempoVerbo = keyof typeof TIEMPOS_VERBO
@@ -52,7 +55,7 @@ export type DatosVerbo = {
   excepciones?: Record<string, string>
 }
 /** Cada trozo de una palabra, con la clave que dice qué es (ver piezas-verbo.ts). */
-export type ClavePieza = "raiz" | "vocal" | "persona" | "saltillo" | "seEsta" | "pasado" | "reciente" | "negacion" | "quiere" | "futuro" | "invitacion" | "prohibitivo" | "agente" | "orden" | "ordenPlural" | "aVerbo"
+export type ClavePieza = "raiz" | "vocal" | "persona" | "saltillo" | "seEsta" | "pasado" | "reciente" | "negacion" | "quiere" | "futuro" | "invitacion" | "prohibitivo" | "agente" | "orden" | "ordenPlural" | "aVerbo" | "gerundio"
 export type Pieza = { texto: string; clave: ClavePieza; persona?: PersonaVerbo }
 /** formas: la primera es la principal; piezas: las de la principal (vacío si es una excepción). */
 export type FormaVerbo = { tiempo: TiempoVerbo; persona: PersonaVerbo | null; formas: string[]; piezas: Pieza[]; excepcion?: boolean }
@@ -233,7 +236,9 @@ function conjugarRaiz(raiz: string, v: DatosVerbo, p: PerfilVerbal): ResultadoVe
   else seis("cumplida", (i) => [[...R(r), per(i)], dos(r, i)])
   if (desc) seis("presente", (i) => [[...R(r), per(i, i === 2 ? p.descriptivo.el : i === 5 ? p.descriptivo.ellos : p.personas[i])], i === 4 && dos(r, i)])
   else seis("presente", (i) => [tema && [...T(tema), salto, per(i)], i === 4 && tema && p.opcion2.ustedes && [...T(tema), salto, per(i, p.opcion2.ustedes)]])
-  seis("proceso", (i) => [temaL && [...T(temaL), { texto: p.seEsta, clave: "seEsta" }, per(i, i === 5 ? p.seEstaEllos : p.personas[i])]])
+  seis("proceso", (i) => [temaL && [...T(temaL), { texto: p.seEsta, clave: "seEsta" }, per(i, i === 2 ? p.seEstaEl : i === 5 ? p.seEstaEllos : p.personas[i])]])
+  // Él / ella: -ça' si lo estoy viendo (Uuça', se está muriendo); -çk si no lo vi y ya pasó (Uuçk, se estaba muriendo).
+  pon("noVisto", "3s", temaL && p.seEstaEl !== p.personas[2] && [...T(temaL), { texto: p.seEsta, clave: "seEsta" }, per(2)])
   seis("costumbre", (i) => [tema && [...T(tema), salto, ...partir(p.pasado[i]!, "pasado", i, p)]])
   seis("lejano", (i) => [conVocal("lejano") ? tema && [...T(tema), ...partir(p.pasado[i]!, "pasado", i, p)] : [...R(r), ...partir(p.pasado[i]!, "pasado", i, p)]])
   seis("reciente", (i) => [[...R(r), { texto: p.reciente, clave: "reciente" }, per(i)]])
@@ -252,6 +257,10 @@ function conjugarRaiz(raiz: string, v: DatosVerbo, p: PerfilVerbal): ResultadoVe
   pon("prohibicion", null, conVocal("prohibicion") ? tema && [...T(tema), { texto: p.prohibitivo, clave: "prohibitivo" }] : [...R(anteC), { texto: p.prohibitivo, clave: "prohibitivo" }])
   // A dormir, a pintar: raíz sin cambios + ya'.
   pon("a", null, p.aVerbo && [...R(r), { texto: p.aVerbo, clave: "aVerbo" }])
+  // Aprendiendo, durmiendo: raíz sin cambios + n (Piiyn, Dehn).
+  pon("gerundio", null, p.gerundio && [...R(r), { texto: p.gerundio, clave: "gerundio" }])
+  // No sale de una regla: solo lo que el equipo haya dicho (Jiini'thk, debo saber).
+  PERSONAS_VERBO.forEach(([k]) => pon("deber", k))
   pon("agente", null, [...R(anteC), { texto: p.agente, clave: "agente" }])
 
   if (sospechosas.length) avisos.push(`Quedan tres vocales iguales seguidas y no se publican: ${[...new Set(sospechosas)].slice(0, 4).join(", ")}${sospechosas.length > 4 ? "…" : ""}. Falta confirmar cómo se dicen.`)

@@ -175,6 +175,11 @@ export default function FichaAdminPage() {
                   onClick={() => accion(e.id, { ...(e.principal ? {} : { forma: v.forma }), territorioId: v.territorioId, fuenteId: v.fuenteId ?? "", referencia: v.referencia ?? "", aportante: v.aportante ?? "" }, "Cambios guardados.")}>
                   Guardar
                 </Button>
+                {e.estado === "BORRADOR" && (
+                  <Button size="sm" variant="outline" onClick={() => accion(e.id, { publicar: true }, "Forma publicada.")}>
+                    Publicar esta forma
+                  </Button>
+                )}
                 {!e.principal && (
                   <Button size="sm" variant="ghost" className="text-destructive" onClick={() => accion(e.id, { retirar: true }, "Forma retirada (queda en el historial).")}>
                     Retirar esta forma

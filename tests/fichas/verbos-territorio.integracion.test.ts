@@ -1,6 +1,7 @@
 import "../fase-a/test-db"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { testDb, disconnectTestDb } from "../fase-a/test-db"
+import { editarEscritura } from "@/lib/fichas/editar-escrituras"
 import { MIGRACION_PERFIL_VERBAL } from "@/lib/fichas/migracion-perfil-verbal"
 import { conjugacionesDeFicha } from "@/lib/gramatica/datos"
 import { perfilDe } from "@/lib/gramatica/verbos-datos"
@@ -63,6 +64,16 @@ describe("verbos por territorio", () => {
     expect(c.agente).toMatchObject({ id: AG, forma: "Piiynas" })
     expect(c.piezas["vocal||a"]?.nombre).toMatch(/vocal propia/)
     expect((await conjugacionesDeFicha(db, AG)).vieneDe).toMatchObject({ id: ID, forma: "Piiy" })
+  })
+
+  it("publicar una forma que quedó en borrador la hace visible, y solo una vez", async () => {
+    const e = await db.escritura.findFirstOrThrow({ where: { fichaId: AG } })
+    await db.escritura.update({ where: { id: e.id }, data: { estado: "BORRADOR" } })
+    await db.ficha.update({ where: { id: AG }, data: { estado: "BORRADOR" } })
+    await editarEscritura(db, e.id, { publicar: true }, U, U)
+    expect(await db.escritura.findUnique({ where: { id: e.id }, select: { estado: true } })).toEqual({ estado: "SEGUN_FUENTE" })
+    expect(await db.ficha.findUnique({ where: { id: AG }, select: { estado: true } })).toEqual({ estado: "SEGUN_FUENTE" })
+    await expect(editarEscritura(db, e.id, { publicar: true }, U, U)).rejects.toThrow(/borrador/)
   })
 
   it("una plantilla no se publica; al ponerla en uso, sí", async () => {

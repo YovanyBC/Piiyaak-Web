@@ -23,6 +23,12 @@ describe("traducir conjugaciones", () => {
     expect(t("Estar", "costumbre", "3s", "DESCRIPTIVO")).toBe("estaba")
     expect(t("Tener", "pasado", "1s", "DESCRIPTIVO")).toBe("tuve")
   })
+  it("lo que se ve, lo que no se vio y -ando", () => {
+    expect(t("Morirse", "noVisto", "3s")).toBe("se estaba muriendo")
+    expect(t("Aprender", "noVisto", "3s")).toBe("estaba aprendiendo")
+    expect(["Dormir", "Leer", "Pedir", "Ir", "Construir", "Apoyarse", "Perseguir"].map((x) => t(x, "gerundio"))).toEqual(["durmiendo", "leyendo", "pidiendo", "yendo", "construyendo", "apoyándose", "persiguiendo"])
+    expect(t("Saber", "deber", "1s", "DESCRIPTIVO")).toBe("debo saber")
+  })
   it("otros cambios del español", () => {
     expect(conjugarEspanol("Recoger")?.presente[0]).toBe("recojo")
     expect(conjugarEspanol("Recoger")?.nosotros).toBe("recojamos")

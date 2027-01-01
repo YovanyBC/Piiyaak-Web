@@ -17,7 +17,7 @@ describe("hoja «Prueba de reglas» (2-1-2027)", () => {
   for (const v of prueba as { raiz: string; vocal: string | null; clase: "ACCION"; formas: Record<string, string> }[])
     it(`arma ${v.raiz} igual que el equipo`, () => {
       const r = conjugarVerbo(v.raiz, { clase: v.clase, vocal: v.vocal })
-      const sale = Object.fromEntries(r.formas.filter((x) => x.tiempo !== "a").map((x) => [x.persona && !["invitacion", "prohibicion", "agente"].includes(x.tiempo) ? `${x.tiempo}.${x.persona}` : x.tiempo, x.formas.join(" / ")]))
+      const sale = Object.fromEntries(r.formas.filter((x) => !["a", "gerundio"].includes(x.tiempo) && !(x.tiempo === "proceso" && x.persona === "3s")).map((x) => (x.tiempo === "noVisto" ? { ...x, tiempo: "proceso" as const } : x)).map((x) => [x.persona && !["invitacion", "prohibicion", "agente"].includes(x.tiempo) ? `${x.tiempo}.${x.persona}` : x.tiempo, x.formas.join(" / ")]))
       expect(sale).toEqual(v.formas)
     })
 })
@@ -38,12 +38,17 @@ describe("correcciones del equipo", () => {
     expect(["Ah", "Ehe'", "Pweese'j", "Uu"].map((r) => f(r, "agente"))).toEqual(["Aahnas", "Ehe'nas", "Pweese'jnas", "Uunas"])
   })
   it("lo que falta confirmar de Morir no se publica", () => {
-    expect(f("Uu", "proceso", "1s")).toBeUndefined()
     expect(f("Uu", "invitacion")).toBeUndefined()
     expect(f("Uu", "negacion", "1s")).toBe("Uumeeth")
   })
-  it("Morir: solo se publica lo confirmado (Uuça')", () => {
-    expect(f("Uu", "proceso", "3s")).toBe("Uuça'")
+  it("-ça' si se está viendo, -çk si no se vio", () => {
+    expect([f("Uu", "proceso", "3s"), f("Uu", "noVisto", "3s")]).toEqual(["Uuça'", "Uuçk"])
+    expect([f("Piiy", "proceso", "3s"), f("Piiy", "noVisto", "3s")]).toEqual(["Piiyaaça'", "Piiyaaçk"])
+  })
+  it("-n: Piiyn, Uun, Dehn; Jiin es «debe saber»", () => {
+    expect(["Piiy", "Uu", "Deh"].map((r) => f(r, "gerundio"))).toEqual(["Piiyn", "Uun", "Dehn"])
+    expect(f("Jii", "gerundio")).toBeUndefined()
+    expect([f("Jii", "deber", "3s"), f("Jii", "deber", "1s"), f("Piiy", "deber", "3s")]).toEqual(["Jiin", "Jiini'thk", undefined])
   })
   it("Fxi' y Fxi'j salen las dos, y Fxi'nas sigue de primera", () => {
     expect(f("Fxi'", "invitacion")).toBe("Fxi'aak / Fxi'jaak")
