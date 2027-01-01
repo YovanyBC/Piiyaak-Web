@@ -1,79 +1,54 @@
 /**
- * Conjugaciones de un verbo de Kwẽe Zi'j, armadas con las reglas confirmadas
- * (verbos-kwe) y la invitación del motor (Yahy → Yaayiik, «pensemos»). Son una
- * propuesta: solo salen las combinaciones que las reglas cubren; lo que no
- * está confirmado para una persona o un tiempo no se arma.
+ * Conjugaciones de un verbo para mostrarlas y buscarlas: las arma el
+ * conjugador con las terminaciones del territorio y aquí se les pone el
+ * significado en español. Son una propuesta: si un hablante dice otra cosa,
+ * vale lo que dice.
  */
 import { normalizaForma } from "@/lib/nasa-yuwe/normaliza"
+import { conjugarVerbo, PERSONAS_VERBO, TIEMPOS_VERBO, type DatosVerbo, type PersonaVerbo, type Pieza, type TiempoVerbo } from "./conjugador"
 import { traducir } from "./espanol"
-import { propuestaMotor } from "./rasgos"
-import { formarVerboKwe, IRREGULARES, PERSONAS_KWE, type OpcionesKwe, type Persona } from "./verbos-kwe"
+import { PERFIL_KWEE_ZIJ, type PerfilVerbal } from "./perfiles"
 
 /** significado: en español si se sabe (aprendamos, vamos a aprender); si no, persona y nombre del grupo. */
-export type Conjugacion = { forma: string; persona: string | null; significado: string; traducida?: boolean }
+export type Conjugacion = { forma: string; persona: string | null; significado: string; traducida?: boolean; tambien?: string[]; piezas?: Pieza[] }
 export type GrupoConjugacion = { id: string; nombre: string; formas: Conjugacion[] }
-export type VerboParaConjugar = { forma: string; claseVerbo: string | null; vocalImperfectivo: string | null; spanish?: string | null }
+export type VerboParaConjugar = { forma: string; claseVerbo: string | null; vocalImperfectivo: string | null; spanish?: string | null; verbo?: Partial<DatosVerbo> | null }
 
-type Fila = { id: string; nombre: string; o: Omit<OpcionesKwe, "persona"> }
-const ACCION: Fila[] = [
-  { id: "cumplida", nombre: "Acaba de…", o: { aspecto: "CUMPLIDA" } },
-  { id: "presente", nombre: "Lo hace (presente)", o: { aspecto: "PRESENTE" } },
-  { id: "proceso", nombre: "En proceso", o: { aspecto: "PROCESO" } },
-  { id: "posicion", nombre: "Ya está en la posición", o: { aspecto: "POSICION" } },
-  { id: "costumbre", nombre: "Costumbre o «estaba haciendo»", o: { aspecto: "COSTUMBRE" } },
-  { id: "reciente", nombre: "Pasado reciente", o: { aspecto: "CUMPLIDA", tiempo: "RECIENTE" } },
-  { id: "lejano", nombre: "Pasado lejano", o: { aspecto: "CUMPLIDA", tiempo: "LEJANO" } },
-  { id: "negacion", nombre: "No", o: { aspecto: "CUMPLIDA", neg: true } },
-  { id: "querer", nombre: "Quiere…", o: { aspecto: "CUMPLIDA", querer: true } },
-]
-const DESCRIPTIVO: Fila[] = [
-  { id: "presente", nombre: "Presente", o: { aspecto: "CUMPLIDA" } },
-  { id: "negacion", nombre: "No", o: { aspecto: "CUMPLIDA", neg: true } },
-  { id: "pasado", nombre: "Pasado", o: { aspecto: "PASADO_DESC" } },
-  { id: "costumbre", nombre: "Costumbre o «estaba haciendo»", o: { aspecto: "COSTUMBRE" } },
-]
-/** Aviso general del verbo: no descarta la forma, todo el cuadro ya dice «por confirmar». */
-const AVISO_DEL_VERBO = /^Este verbo no está entre los ejemplos/
+/** Raíz que se conjuga: la que diga la ficha; de «Mjĩi, majĩi», la primera. */
+export const raizDe = (v: Pick<VerboParaConjugar, "forma" | "verbo">) => normalizaForma(v.verbo?.raiz || v.forma.split(",")[0]!)
 
-export function conjugar(v: VerboParaConjugar): GrupoConjugacion[] {
-  if (v.claseVerbo !== "ACCION" && v.claseVerbo !== "DESCRIPTIVO") return []
-  const raiz = normalizaForma(v.forma)
+export function conjugar(v: VerboParaConjugar, perfil: PerfilVerbal = PERFIL_KWEE_ZIJ): GrupoConjugacion[] {
+  const clase = v.verbo?.clase ?? v.claseVerbo
+  if (clase !== "ACCION" && clase !== "DESCRIPTIVO") return []
+  const raiz = raizDe(v)
   if (!raiz || /\s/.test(raiz)) return []
-  const base = { raiz, clase: v.claseVerbo, vocal: v.vocalImperfectivo } as const
-  const grupos: GrupoConjugacion[] = []
-  for (const f of v.claseVerbo === "ACCION" ? ACCION : DESCRIPTIVO) {
-    const formas = PERSONAS_KWE.flatMap(([p, nombre]) => {
-      const r = formarVerboKwe(base, { ...f.o, persona: p })
-      if (!r.forma || r.avisos.some((a) => !AVISO_DEL_VERBO.test(a))) return []
-      // Tres vocales iguales seguidas (Jii + i'w): la unión no está confirmada.
-      if (/([aeiou])\1\1/i.test(r.forma)) return []
-      return [{ forma: r.forma.charAt(0).toLocaleUpperCase("es") + r.forma.slice(1), persona: nombre, ...decir(v, f.id, f.nombre, p, nombre) }]
-    })
-    if (formas.length) grupos.push({ id: f.id, nombre: f.nombre, formas })
-  }
-  const invita = invitacion(raiz, v)
-  if (invita) grupos.push({ id: "invitacion", nombre: "Invitación (vamos a…)", formas: [{ forma: invita, persona: null, ...decir(v, "invitacion", "Invitación", null, null) }] })
-  return grupos
+  const r = conjugarVerbo(raiz, { ...v.verbo, clase, vocal: v.verbo?.vocal ?? v.vocalImperfectivo }, perfil)
+  const nombres = Object.fromEntries(PERSONAS_VERBO) as Record<PersonaVerbo, string>
+  return (Object.keys(TIEMPOS_VERBO) as TiempoVerbo[]).flatMap((id) => {
+    const nombre = TIEMPOS_VERBO[id]
+    const formas = r.formas
+      .filter((f) => f.tiempo === id)
+      .map((f): Conjugacion => ({
+        forma: f.formas[0]!,
+        persona: f.persona && nombres[f.persona],
+        ...decir(v.spanish, clase, id, nombre, f.persona),
+        ...(f.formas.length > 1 ? { tambien: f.formas.slice(1) } : {}),
+        ...(f.piezas.length ? { piezas: f.piezas } : {}),
+      }))
+    return formas.length ? [{ id, nombre, formas }] : []
+  })
 }
 
 /** «duermen» solo dice ustedes o ellos con la persona al lado. */
-const AMBIGUAS = new Set<Persona>(["3s", "2p", "3p"])
+const AMBIGUAS = new Set<PersonaVerbo>(["3s", "2p", "3p"])
 const TIEMPO_ES: Record<string, string> = { reciente: "pasado reciente", lejano: "pasado lejano", costumbre: "costumbre" }
 
-function decir(v: VerboParaConjugar, grupo: string, nombreGrupo: string, p: Persona | null, persona: string | null): Pick<Conjugacion, "significado" | "traducida"> {
-  const es = v.spanish ? traducir(v.spanish, grupo, v.claseVerbo as "ACCION" | "DESCRIPTIVO", p) : null
-  if (!es) return { significado: [persona, nombreGrupo.toLocaleLowerCase("es").replace(/…$/, "")].filter(Boolean).join(" · ") }
+function decir(spanish: string | null | undefined, clase: "ACCION" | "DESCRIPTIVO", grupo: TiempoVerbo, nombreGrupo: string, p: PersonaVerbo | null): Pick<Conjugacion, "significado" | "traducida"> {
+  const persona = PERSONAS_VERBO.find(([k]) => k === p)?.[1] ?? null
+  const es = spanish ? traducir(spanish, grupo, clase, p) : null
+  if (!es) return { significado: [persona, nombreGrupo.toLocaleLowerCase("es").replace(/…( \(yo\))?$/, "")].filter(Boolean).join(" · ") }
   const notas = [p && AMBIGUAS.has(p) ? persona : null, TIEMPO_ES[grupo]].filter(Boolean)
   return { significado: notas.length ? `${es} (${notas.join(", ")})` : es, traducida: true }
-}
-
-/** Vocal propia larga + k: Piiy → Piiyaak, Yahy → Yaayiik. Solo si la raíz termina en consonante. */
-function invitacion(raiz: string, v: VerboParaConjugar): string | null {
-  const r = raiz.toLocaleLowerCase("es")
-  if (v.claseVerbo !== "ACCION" || !v.vocalImperfectivo || /[aeiouãẽĩõũ']$/.test(r)) return null
-  if (IRREGULARES[r] && r !== "yahy") return null
-  const forma = propuestaMotor({ raiz: r, modo: "EXH", impf: v.vocalImperfectivo })
-  return forma && !forma.includes("V") ? forma.charAt(0).toLocaleUpperCase("es") + forma.slice(1) : null
 }
 
 /** ¿Es la misma forma? (para no repetir una que ya está registrada) */

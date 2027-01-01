@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useState } from "react"
 import { ChevronDown } from "lucide-react"
 import { SelloFicha } from "@/components/revision/sello-ficha"
@@ -8,7 +9,10 @@ import { useVerForma } from "@/lib/preferencias-caja"
 import { claveBusqueda } from "@/lib/nasa-yuwe/normaliza"
 import { coincidenciaDe } from "@/lib/buscar/ultima"
 import type { GrupoConjugacion } from "@/lib/gramatica/conjugaciones"
-import type { FormaPublica } from "@/lib/gramatica/datos"
+import type { FichaCercana, FormaPublica, PiezaExplicada } from "@/lib/gramatica/datos"
+import { PiezasPalabra } from "@/components/piezas-palabra"
+import { TERRITORIO_POR_DEFECTO, useMiTerritorio } from "@/lib/mi-territorio"
+import { useTerritorios } from "@/lib/territorios-cliente"
 
 const TITULO = "mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
 /** Nombres cortos para los botones de tiempo. */
@@ -24,7 +28,14 @@ const NOMBRE_CORTO: Record<string, string> = {
   negacion: "No",
   querer: "Quiere…",
   invitacion: "Invitación",
+  va: "Va a…",
+  futuro: "Futuro",
+  orden: "Orden",
+  prohibicion: "No lo hagas",
+  agente: "El que…",
 }
+
+type Respuesta = { formas?: FormaPublica[]; conjugaciones?: GrupoConjugacion[]; territorioId?: string; piezas?: Record<string, PiezaExplicada>; agente?: FichaCercana | null; vieneDe?: FichaCercana | null }
 
 /** El botón ya dice el tiempo: «aprendió (él / ella, pasado lejano)» → «aprendió (él / ella)». */
 const sinTiempo = (t: string) => t.replace(/(, )?(pasado reciente|pasado lejano|costumbre)\)$/, ")").replace(/ \(\)$/, "")
@@ -33,6 +44,11 @@ const sinTiempo = (t: string) => t.replace(/(, )?(pasado reciente|pasado lejano|
 export function FormasFicha({ fichaId }: { fichaId: string }) {
   const [formas, setFormas] = useState<FormaPublica[]>([])
   const [grupos, setGrupos] = useState<GrupoConjugacion[]>([])
+  const [extra, setExtra] = useState<Pick<Respuesta, "territorioId" | "piezas" | "agente" | "vieneDe">>({})
+  const [abierta, setAbierta] = useState<string | null>(null)
+  const [miTerritorio] = useMiTerritorio()
+  const territorio = miTerritorio ?? TERRITORIO_POR_DEFECTO
+  const nombreTerritorio = useTerritorios().find((t) => t.id === (extra.territorioId ?? TERRITORIO_POR_DEFECTO))?.corto ?? "Kwẽe Zi'j"
   const [todas, setTodas] = useState(false)
   const [elegido, setElegido] = useState<string | null>(null)
   const buscada = coincidenciaDe(fichaId)
@@ -41,23 +57,25 @@ export function FormasFicha({ fichaId }: { fichaId: string }) {
   useEffect(() => {
     let vivo = true
     Promise.resolve()
-      .then(() => fetch(`/api/gramatica/formas?ficha=${encodeURIComponent(fichaId)}`))
+      .then(() => fetch(`/api/gramatica/formas?ficha=${encodeURIComponent(fichaId)}&territorio=${encodeURIComponent(territorio)}`))
       .then((r) => (r?.ok ? r.json() : { formas: [] }))
-      .then((d: { formas?: FormaPublica[]; conjugaciones?: GrupoConjugacion[] }) => {
+      .then((d: Respuesta) => {
         if (!vivo) return
         setFormas(d.formas ?? [])
         setGrupos(d.conjugaciones ?? [])
+        setExtra({ territorioId: d.territorioId, piezas: d.piezas, agente: d.agente, vieneDe: d.vieneDe })
       })
       .catch(() => {})
     return () => {
       vivo = false
     }
-  }, [fichaId])
-  if (formas.length === 0 && grupos.length === 0) return null
+  }, [fichaId, territorio])
+  const pariente = extra.agente ?? extra.vieneDe
+  if (formas.length === 0 && grupos.length === 0 && !pariente) return null
   const esBuscada = (f: string) => claveBuscada !== null && claveBusqueda(f) === claveBuscada
   const marca = "ring-2 ring-terracota"
   const registradas = todas || formas.some((f, i) => i >= 4 && esBuscada(f.forma)) ? formas : formas.slice(0, 4)
-  const delBuscado = grupos.find((g) => g.formas.some((c) => esBuscada(c.forma)))?.id
+  const delBuscado = grupos.find((g) => g.formas.some((c) => esBuscada(c.forma) || c.tambien?.some(esBuscada)))?.id
   const grupo = grupos.find((g) => g.id === (elegido ?? delBuscado)) ?? grupos[0]
   return (
     <section className="flex min-w-0 flex-col gap-3">
@@ -86,7 +104,7 @@ export function FormasFicha({ fichaId }: { fichaId: string }) {
         <div className="min-w-0">
           <div className="mb-2 flex items-center gap-1">
             <h3 className={`${TITULO} !mb-0`}>Conjugaciones</h3>
-            <SelloFicha sello={{ tipo: "SEGUN_FUENTE" }} referencia="Armadas con las reglas de Kwẽe Zi'j" />
+            <SelloFicha sello={{ tipo: "SEGUN_FUENTE" }} referencia={`Armadas con las reglas de ${nombreTerritorio}`} />
           </div>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Tiempo">
             {grupos.map((g) => (
@@ -104,16 +122,40 @@ export function FormasFicha({ fichaId }: { fichaId: string }) {
             ))}
           </div>
           <ul className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
-            {grupo.formas.map((c) => (
-              <li key={c.forma + c.persona} className={`-mx-1 min-w-0 rounded px-1 ${esBuscada(c.forma) ? marca : ""}`}>
+            {grupo.formas.map((c) => {
+              const id = `${grupo.id}|${c.persona}|${c.forma}`
+              const forma = (
                 <span lang="pbb" className="break-words font-semibold text-primary">
-                  {verForma(c.forma)}
+                  {[c.forma, ...(c.tambien ?? [])].map(verForma).join(" / ")}
                 </span>
-                <span className="block text-xs text-muted-foreground">{sinTiempo(c.significado)}</span>
-              </li>
-            ))}
+              )
+              return (
+                <li key={id} className={`-mx-1 min-w-0 rounded px-1 ${abierta === id ? "sm:col-span-2" : ""} ${esBuscada(c.forma) || c.tambien?.some(esBuscada) ? marca : ""}`}>
+                  {c.piezas ? (
+                    <button type="button" className="block w-full text-left underline-offset-4 hover:underline" aria-expanded={abierta === id} title="Ver parte por parte" onClick={() => setAbierta((x) => (x === id ? null : id))}>
+                      {forma}
+                    </button>
+                  ) : (
+                    forma
+                  )}
+                  <span className="block text-xs text-muted-foreground">{sinTiempo(c.significado)}</span>
+                  {abierta === id && c.piezas && <PiezasPalabra piezas={c.piezas} explicadas={extra.piezas ?? {}} />}
+                </li>
+              )
+            })}
           </ul>
         </div>
+      )}
+      {pariente && (
+        <p className="text-sm">
+          <span className="text-muted-foreground">{extra.agente ? "El que lo hace: " : "Viene de: "}</span>
+          <Link href={`/palabra/${pariente.id}`} className="underline underline-offset-2">
+            <span lang="pbb" className="font-semibold text-primary">
+              {verForma(pariente.forma)}
+            </span>{" "}
+            — {pariente.spanish}
+          </Link>
+        </p>
       )}
       <a href="/gramatica/piezas" className="text-xs text-muted-foreground underline underline-offset-2 hover:text-primary">
         Sufijos y prefijos

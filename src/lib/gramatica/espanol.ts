@@ -103,6 +103,14 @@ const QUIERO: Seis = ["quiero", "quieres", "quiere", "queremos", "quieren", "qui
 const ACABO: Seis = ["acabo", "acabas", "acaba", "acabamos", "acaban", "acaban"]
 const ESTOY: Seis = ["estoy", "estás", "está", "estamos", "están", "están"]
 
+/** Futuros que cambian la raíz. */
+const FUTURO: Record<string, string> = { tener: "tendr", venir: "vendr", poner: "pondr", salir: "saldr", poder: "podr", saber: "sabr", querer: "querr", hacer: "har", decir: "dir" }
+function futuro(v: Verbo): Seis {
+  const inf = v.reflexivo ? v.inf.replace(/se$/, "") : v.inf
+  const r = FUTURO[inf] ?? inf.replace(/ír$/, "ir")
+  return (["é", "ás", "á", "emos", "án", "án"] as Seis).map((t, i) => `${v.reflexivo ? `${REFLEXIVOS[i]} ` : ""}${r}${t}`) as Seis
+}
+
 /** Traducción de una conjugación. `grupo` = el id de conjugaciones.ts. */
 export function traducir(traduccion: string, grupo: string, clase: "ACCION" | "DESCRIPTIVO", persona: PersonaEs | null): string | null {
   const v = conjugarEspanol(traduccion)
@@ -124,9 +132,17 @@ export function traducir(traduccion: string, grupo: string, clase: "ACCION" | "D
       return v.preterito[i]!
     case "querer":
       return `${QUIERO[i]} ${infConPersona}`
+    case "va":
+      return `voy a ${infConPersona}`
+    case "futuro":
+      return futuro(v)[i]!
+    case "negacion":
+      return clase === "DESCRIPTIVO" ? `no ${v.presente[i]}` : `no ${v.preterito[i]}`
+    case "agente":
+      return `el que ${v.presente[2]}`
     case "invitacion":
       return `${v.nosotros}, vamos a ${v.reflexivo ? v.inf.replace(/se$/, "nos") : v.inf}`
     default:
-      return null // negación y posición: se dicen con su nombre
+      return null // órdenes: se dicen con su nombre
   }
 }

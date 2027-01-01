@@ -85,3 +85,13 @@ describe("migración del encabezado del diccionario por territorio (embebida)", 
     expect(M.sentencias).toEqual([sql])
   })
 })
+
+describe("migración de las terminaciones por territorio (embebida)", () => {
+  it("la suma y la sentencia coinciden con el archivo de Prisma", async () => {
+    const { MIGRACION_PERFIL_VERBAL: M } = await import("./migracion-perfil-verbal")
+    const ruta = join(process.cwd(), "prisma/migrations", M.nombre, "migration.sql")
+    expect(createHash("sha256").update(readFileSync(ruta)).digest("hex")).toBe(M.checksum)
+    const sql = readFileSync(ruta, "utf8").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n").trim().replace(/;$/, "")
+    expect(M.sentencias).toEqual([sql])
+  })
+})

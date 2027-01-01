@@ -482,7 +482,8 @@ model Escritura {
   formaBusqueda String                            // "yu"
   territorioId  String?
   alfabeto      String   @default("unificado")    // unificado | anterior | otro
-  /// Rasgos de la variante: {"generoHablante":"femenino","registro":"cotidiano","uso":"actual"}
+  /// Rasgos de la variante: {"generoHablante":"femenino","registro":"cotidiano","uso":"actual"}.
+  /// En los verbos, "verbo" guarda cómo se conjuga en este territorio (DatosVerbo: vocal propia, raíz, excepciones).
   rasgos        Json?
   fuenteId      String?
   origen        Origen   @default(FUENTE)
@@ -555,6 +556,22 @@ model Morfema {
 
   @@index([grupo, orden])
   @@index([fichaId])
+}
+
+enum EstadoPerfil {
+  EN_USO
+  PLANTILLA
+}
+
+/// Terminaciones de los verbos de un territorio (src/lib/gramatica/perfiles.ts).
+/// En PLANTILLA hereda de otro territorio y solo se ve en el panel.
+model PerfilVerbal {
+  territorioId  String       @id
+  estado        EstadoPerfil @default(PLANTILLA)
+  heredaDe      String?
+  cambios       Json                                // solo lo que es propio
+  editadoPor    String?
+  actualizadoEn DateTime     @updatedAt
 }
 
 model Relacion {

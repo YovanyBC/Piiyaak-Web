@@ -10,6 +10,8 @@ import { AdminPageHeader } from "@/components/admin/admin-page-header"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { pedir } from "@/components/revision/textos"
+import { EditarVerbo, ImportarVerbos, TerminacionesTerritorio } from "@/components/admin/verbos-territorio"
+import type { DatosVerbo } from "@/lib/gramatica/conjugador"
 
 type FichaBuscada = { id: string; spanish: string; nasaYuwe: string }
 type Forma = {
@@ -31,11 +33,11 @@ type Gram = {
   vocalImperfectivo: string | null
   raizLarga: string | null
   lexicoEstado: string
-  escrituras: { id: string; forma: string; territorioId: string | null; principal: boolean; formas: Forma[] }[]
+  escrituras: { id: string; forma: string; territorioId: string | null; principal: boolean; verbo: DatosVerbo | null; formas: Forma[] }[]
 }
 
 const sel = "mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm"
-const ESTADO: Record<string, string> = { SEGUN_FUENTE: "Publicada (sin validar)", VALIDADO: "Validada", CAMBIOS_PEDIDOS: "Cambios pedidos", RETIRADO: "Archivada", BORRADOR: "Borrador" }
+const ESTADO: Record<string, string> = { SEGUN_FUENTE: "Publicada", VALIDADO: "Validada", CAMBIOS_PEDIDOS: "Cambios pedidos", RETIRADO: "Archivada", BORRADOR: "Borrador" }
 
 export default function GramaticaAdminPage() {
   const [q, setQ] = useState("")
@@ -88,6 +90,8 @@ export default function GramaticaAdminPage() {
       </section>
       {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
       {g && <FichaGramatica key={g.id} g={g} onCambio={() => fichaId && void cargar(fichaId)} onError={setError} />}
+      <ImportarVerbos />
+      <TerminacionesTerritorio />
       <EditarMorfemas />
       <ImportarCsv />
     </>
@@ -121,7 +125,7 @@ function CargaInicial() {
 }
 
 function FichaGramatica({ g, onCambio, onError }: { g: Gram; onCambio: () => void; onError: (m: string) => void }) {
-  const [clase, setClase] = useState({ claseRaiz: g.claseRaiz ?? "", claseVerbo: g.claseVerbo ?? "", vocalImperfectivo: g.vocalImperfectivo ?? "", raizLarga: g.raizLarga ?? "", lexicoEstado: g.lexicoEstado })
+  const [clase, setClase] = useState({ claseRaiz: g.claseRaiz ?? "", claseVerbo: g.claseVerbo ?? "", raizLarga: g.raizLarga ?? "", lexicoEstado: g.lexicoEstado })
   const [ok, setOk] = useState(false)
   const guardar = async () => {
     try {
@@ -147,7 +151,7 @@ function FichaGramatica({ g, onCambio, onError }: { g: Gram; onCambio: () => voi
         <p className="font-semibold">
           {g.spanish} <span className="text-xs font-normal text-muted-foreground">{g.codigo}</span>
         </p>
-        <div className="mt-2 grid gap-2 sm:grid-cols-5">
+        <div className="mt-2 grid gap-2 sm:grid-cols-4">
           <label className="text-xs">
             Clase de raíz
             <select className={sel} value={clase.claseRaiz} onChange={(e) => setClase({ ...clase, claseRaiz: e.target.value })}>
@@ -165,10 +169,6 @@ function FichaGramatica({ g, onCambio, onError }: { g: Gram; onCambio: () => voi
               <option value="DESCRIPTIVO">Descriptivo (ser, estar, tener…)</option>
               <option value="ACCION">De acción</option>
             </select>
-          </label>
-          <label className="text-xs">
-            Vocal del imperfectivo
-            <Input className="mt-1 h-9" value={clase.vocalImperfectivo} onChange={(e) => setClase({ ...clase, vocalImperfectivo: e.target.value })} placeholder="e, u, a, i" />
           </label>
           <label className="text-xs">
             Raíz larga
@@ -228,6 +228,19 @@ function FichaGramatica({ g, onCambio, onError }: { g: Gram; onCambio: () => voi
                 </li>
               ))}
             </ul>
+          )}
+          {(g.claseVerbo || e.verbo) && e.territorioId && (
+            <EditarVerbo
+              key={`${e.id}-${JSON.stringify(e.verbo)}-${g.vocalImperfectivo}`}
+              fichaId={g.id}
+              espanol={g.spanish}
+              territorioId={e.territorioId}
+              forma={e.forma}
+              guardado={e.verbo}
+              vocalFicha={g.vocalImperfectivo}
+              claseFicha={g.claseVerbo}
+              onGuardado={onCambio}
+            />
           )}
           <NuevaForma escrituraId={e.id} onCreada={onCambio} onError={onError} />
         </div>

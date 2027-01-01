@@ -44,7 +44,8 @@ describe("Formar palabras", () => {
   it("orden", async () => {
     render(<FormarPage />)
     await screen.findByText("Dehk")
-    await userEvent.setup().selectOptions(screen.getByLabelText("Para"), "IMP")
+    await userEvent.setup().selectOptions(screen.getByLabelText("Para"), "orden")
+    expect(await screen.findByText("Mdeh")).toBeTruthy()
     expect(screen.queryByLabelText("¿Quién?")).toBeNull()
   })
 

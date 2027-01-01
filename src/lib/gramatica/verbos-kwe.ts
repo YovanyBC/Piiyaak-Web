@@ -1,5 +1,8 @@
+import { raizAnteConsonante, TEMAS, temaDe } from "./conjugador"
+
 /**
- * Verbos en Kwẽe Zi'j — reglas confirmadas por el equipo PIIYAAK (hablante de
+ * Verbos en Kwẽe Zi'j, pieza por pieza, para «Formar palabras» (las tablas de
+ * conjugación salen de conjugador.ts; las dos siguen las mismas reglas) — reglas confirmadas por el equipo PIIYAAK (hablante de
  * Wila, 30-12-2026). Las formas que no aparecen en los ejemplos confirmados
  * salen con un aviso: son una propuesta y, si un hablante dice otra cosa,
  * vale lo que dice el hablante.
@@ -44,20 +47,13 @@ export const TIEMPOS_KWE: [Tiempo, string][] = [
   ["LEJANO", "pasado lejano (-ku', por estudiar)"],
 ]
 
-const NASALES = "ãẽĩõũ"
 const norm = (s: string) => s.normalize("NFC").replace(/[’´`ʼ‘]/g, "'").toLocaleLowerCase("es").trim()
-/** ¿La raíz termina en vocal nasal? Se miran las vocales finales: wẽe sí; wẽz y ũ' no. */
-const terminaEnNasal = (s: string) => [...(s.match(/[aeiouãẽĩõũ]+$/)?.[0] ?? "")].some((c) => NASALES.includes(c))
-
 /** Terminaciones de persona. */
 function persona(p: Persona, clase: VerboKwe["clase"]): string {
   if (p === "3s") return clase === "DESCRIPTIVO" ? "a'" : "k"
   if (p === "3p") return clase === "DESCRIPTIVO" ? "ta'" : "ç"
-  return { "1s": "th", "2s": "g", "1p": "tha'w", "2p": "i'w" }[p]
+  return { "1s": "th", "2s": "g", "1p": "tha'w", "2p": "w" }[p]
 }
-
-/** La nasal de la raíz pasa a la terminación: wẽe + tha'w → wẽethã'w, wẽe + ta' → wẽetã' (wẽea' no cambia). */
-const nasalizar = (t: string) => (t === "tha'w" || t === "ta'" ? t.replace("a'", "ã'") : t)
 
 /** Después de ku': ku'th, ku'g, kuk, ktha'w, ku'w, kuç. */
 const TRAS_KU: Record<Persona, [string, string]> = {
@@ -69,32 +65,23 @@ const TRAS_KU: Record<Persona, [string, string]> = {
   "3p": ["ku", "ç"],
 }
 
-/** Raíz con su vocal propia (deh → dehe, uwe → uwe). Raíces que cambian, según los ejemplos confirmados. */
+/** Raíces que cambian con su vocal propia, según los ejemplos confirmados (también para partir las palabras de los ejemplos). */
 export const IRREGULARES: Record<string, string> = {
+  ...TEMAS, // u'jwe'th, ũ'wẽ'ku'th, yuweek
   sxihka: "sxika", // sxika'th
   yahy: "yaayi", // yaayi'k
-  "u'j": "u'jwe", // u'jwe'th
-  "ũ'": "ũ'wẽ", // ũ'wẽ'ku'th
   jii: "jiyu", // jiyu- (entender)
 }
 const CONFIRMADAS = new Set(["deh", "theg", "thẽg", "ku'j", "piiy", "isa", "uh", "sxihka", "yahy", "fxi'z", "we'w", "u'j", "pweese'j", "uwe", "ũ'", "u'p", "ũs", "ji'p", "jii", "aph", "wẽe", "wẽz"])
 
+/** Raíz con su vocal propia (deh → dehe, uwe → uwe). Null si falta la vocal. */
 export function raizConVocal(raiz: string, vocal: string | null | undefined): string | null {
   const r = norm(raiz)
-  if (IRREGULARES[r]) return IRREGULARES[r]!
-  if (!vocal) return null
-  return r.endsWith(vocal) ? r : r + vocal
+  return IRREGULARES[r] ?? (vocal ? temaDe(r, vocal) : null)
 }
 
-/** Raíz ante querer: la h final se vuelve vocal larga (deh → dee, yahy → yaay). */
-export function raizAnteQuerer(raiz: string): string {
-  const r = norm(raiz)
-  const m1 = r.match(/^(.*[aeiou])h$/)
-  if (m1) return m1[1]! + m1[1]!.slice(-1)
-  const m2 = r.match(/^(.*([aeiou]))h([yw])$/)
-  if (m2) return m2[1]! + m2[2]! + m2[3]!
-  return r
-}
+/** Raíz ante querer: la h final se vuelve vocal larga (deh → dee, yahy → yaay); uh → uuh. */
+export const raizAnteQuerer = (raiz: string): string => raizAnteConsonante(raiz)
 
 export function formarVerboKwe(v: VerboKwe, o: OpcionesKwe): ResultadoKwe {
   const raiz = norm(v.raiz)
@@ -106,7 +93,7 @@ export function formarVerboKwe(v: VerboKwe, o: OpcionesKwe): ResultadoKwe {
   const p = o.persona
   if (!CONFIRMADAS.has(raiz)) avisos.push("Este verbo no está entre los ejemplos confirmados: revisa la forma con un hablante.")
 
-  // Querer: raíz + wẽe + persona (wẽe funciona como descriptivo y con nasal).
+  // Querer: raíz + wẽe + persona (wẽe funciona como descriptivo).
   if (o.querer) {
     const base = raizAnteQuerer(raiz)
     if (base !== raiz) reglas.push(`Ante querer, la h final se vuelve vocal larga: ${raiz} → ${base}.`)
@@ -120,7 +107,6 @@ export function formarVerboKwe(v: VerboKwe, o: OpcionesKwe): ResultadoKwe {
       piezas.push({ f: "wẽe", g: "VOL" })
       if (o.neg) piezas.push({ f: p === "3s" ? "me'" : "mee", g: "NEG" })
       fin = p === "3s" && o.neg ? "" : persona(p, "DESCRIPTIVO")
-      if (fin && !o.neg) fin = nasalizar(fin)
       if (o.neg) avisos.push("Querer con negación no está en los ejemplos confirmados.")
     }
     if (fin) piezas.push({ f: fin, g: p.toUpperCase() })
@@ -134,8 +120,6 @@ export function formarVerboKwe(v: VerboKwe, o: OpcionesKwe): ResultadoKwe {
     avisos.push("Falta la vocal propia de este verbo.")
     return { forma: "", piezas, reglas, avisos }
   }
-  const nasal = terminaEnNasal(raiz)
-  const fin = (t: string) => (nasal ? nasalizar(t) : t)
 
   switch (o.aspecto) {
     case "CUMPLIDA": {
@@ -160,13 +144,12 @@ export function formarVerboKwe(v: VerboKwe, o: OpcionesKwe): ResultadoKwe {
         reglas.push("Con -ku': ku'th, ku'g, kuk, ktha'w, ku'w, kuç (se escribe kuk aunque tras j suene khuk).")
       } else {
         const t = persona(p, v.clase)
-        piezas.push({ f: fin(t), g: p.toUpperCase() })
-        if (nasal && t !== fin(t)) reglas.push("La nasal de la raíz pasa a la terminación (wẽethã'w, wẽetã').")
+        piezas.push({ f: t, g: p.toUpperCase() })
       }
       break
     }
     case "PRESENTE": {
-      piezas.push({ f: conVocal!, g: "RAÍZ+VOCAL" }, { f: "'", g: "PRES" }, { f: fin(persona(p, "ACCION")), g: p.toUpperCase() })
+      piezas.push({ f: conVocal!, g: "RAÍZ+VOCAL" }, { f: "'", g: "PRES" }, { f: persona(p, "ACCION"), g: p.toUpperCase() })
       reglas.push("Lo hace: vocal propia + ' + persona, en todas las personas.")
       if (desc) avisos.push("Los descriptivos dicen el presente sin saltillo (u'pth, u'pa').")
       if (o.neg) avisos.push("La negación con «lo hace» no está en los ejemplos confirmados.")
@@ -174,9 +157,12 @@ export function formarVerboKwe(v: VerboKwe, o: OpcionesKwe): ResultadoKwe {
       break
     }
     case "PROCESO": {
-      piezas.push({ f: conVocal!, g: "RAÍZ+VOCAL" }, { f: "ç", g: "PROC" }, { f: persona(p, "ACCION"), g: p.toUpperCase() })
-      reglas.push("En proceso, con principio y final: vocal + ç + persona (deheçth).")
-      if (p !== "1s") avisos.push("En proceso solo está confirmada la forma de yo.")
+      const c = conVocal!
+      const larga = c.length > 1 && c.at(-1) === c.at(-2) ? c : c + c.slice(-1).normalize("NFD")[0]!
+      piezas.push({ f: larga, g: "RAÍZ+VOCAL" }, { f: "ç", g: "PROC" })
+      // Con ellos la misma ç hace de persona.
+      if (p !== "3p") piezas.push({ f: persona(p, "ACCION"), g: p.toUpperCase() })
+      reglas.push("En proceso, con principio y final: vocal propia larga + ç + persona (deheeçth).")
       break
     }
     case "POSICION": {
