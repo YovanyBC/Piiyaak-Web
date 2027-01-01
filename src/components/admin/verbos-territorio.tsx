@@ -375,9 +375,10 @@ const CAMPOS_SEIS: [keyof PerfilVerbal & ("personas" | "pasado" | "negacion" | "
   ["quiere", "Quiere"],
   ["futuro", "Futuro"],
 ]
-const CAMPOS_UNO: [keyof PerfilVerbal & ("saltillo" | "seEsta" | "seEstaEllos" | "reciente" | "negacionDescriptivoEl" | "vaAYo" | "invitacion" | "prohibitivo" | "agente" | "aVerbo" | "orden" | "ordenPlural"), string][] = [
+const CAMPOS_UNO: [keyof PerfilVerbal & ("saltillo" | "seEsta" | "seEstaEl" | "seEstaEllos" | "reciente" | "negacionDescriptivoEl" | "vaAYo" | "invitacion" | "prohibitivo" | "agente" | "aVerbo" | "gerundio" | "orden" | "ordenPlural"), string][] = [
   ["saltillo", "Lo hace ahora"],
   ["seEsta", "Se está …-ando"],
+  ["seEstaEl", "Se está: él"],
   ["seEstaEllos", "Se está: ellos"],
   ["reciente", "Desde anoche"],
   ["negacionDescriptivoEl", "No: él (descriptivos)"],
@@ -386,6 +387,7 @@ const CAMPOS_UNO: [keyof PerfilVerbal & ("saltillo" | "seEsta" | "seEstaEllos" |
   ["prohibitivo", "No lo hagas"],
   ["agente", "El que lo hace"],
   ["aVerbo", "A… (a hacerlo)"],
+  ["gerundio", "…-ando"],
   ["orden", "Orden (antes)"],
   ["ordenPlural", "Orden: ustedes"],
 ]

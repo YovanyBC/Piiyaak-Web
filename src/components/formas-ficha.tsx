@@ -33,13 +33,16 @@ const NOMBRE_CORTO: Record<string, string> = {
   orden: "Orden",
   prohibicion: "No lo hagas",
   a: "A…",
+  noVisto: "Estaba (no lo vi)",
+  gerundio: "…-ando",
+  deber: "Debe…",
   agente: "El que…",
 }
 
 type Respuesta = { formas?: FormaPublica[]; conjugaciones?: GrupoConjugacion[]; territorioId?: string; piezas?: Record<string, PiezaExplicada>; agente?: FichaCercana | null; vieneDe?: FichaCercana | null }
 
 /** El botón ya dice el tiempo: «aprendió (él / ella, pasado lejano)» → «aprendió (él / ella)». */
-const sinTiempo = (t: string) => t.replace(/(, )?(pasado reciente|pasado lejano|costumbre)\)$/, ")").replace(/ \(\)$/, "")
+const sinTiempo = (t: string) => t.replace(/(, )?(pasado reciente|pasado lejano|costumbre|no lo vi)\)$/, ")").replace(/ \(\)$/, "")
 
 /** Formas registradas de la palabra (dichas por hablantes) y las conjugaciones que arman las reglas, un tiempo a la vez. */
 export function FormasFicha({ fichaId }: { fichaId: string }) {
