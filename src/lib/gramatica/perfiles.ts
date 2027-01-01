@@ -29,6 +29,8 @@ export type PerfilVerbal = {
   invitacion: string
   prohibitivo: string
   agente: string
+  /** A dormir, a pintar: raíz + ya'. */
+  aVerbo: string
   /** Orden: pieza inicial y la de ustedes. */
   orden: string
   ordenPlural: string
@@ -57,6 +59,7 @@ export const PERFIL_KWEE_ZIJ: PerfilVerbal = {
   invitacion: "k",
   prohibitivo: "nuu",
   agente: "nas",
+  aVerbo: "ya'",
   orden: "m",
   ordenPlural: "we",
   ordenFusion: true,
@@ -70,9 +73,9 @@ const INICIALES: Record<string, PerfilGuardado> = {
 }
 
 const SEIS = ["personas", "pasado", "negacion", "quiere", "futuro"] as const
-const TEXTOS = ["saltillo", "seEsta", "seEstaEllos", "reciente", "negacionDescriptivoEl", "vaAYo", "invitacion", "prohibitivo", "agente", "orden", "ordenPlural"] as const
+const TEXTOS = ["saltillo", "seEsta", "seEstaEllos", "reciente", "negacionDescriptivoEl", "vaAYo", "invitacion", "prohibitivo", "agente", "aVerbo", "orden", "ordenPlural"] as const
 /** Las que pueden quedar vacías sin que falte nada. */
-const PUEDE_IR_VACIA = new Set<string>(["seEstaEllos", "saltillo", "vaAYo"])
+const PUEDE_IR_VACIA = new Set<string>(["seEstaEllos", "saltillo", "vaAYo", "aVerbo"])
 
 const pieza = (v: unknown, nombre: string, vacia = false): string => {
   if (typeof v !== "string") throw new Error(`«${nombre}»: falta la terminación.`)

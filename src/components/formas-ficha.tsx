@@ -32,6 +32,7 @@ const NOMBRE_CORTO: Record<string, string> = {
   futuro: "Futuro",
   orden: "Orden",
   prohibicion: "No lo hagas",
+  a: "A…",
   agente: "El que…",
 }
 
