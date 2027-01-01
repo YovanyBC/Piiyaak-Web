@@ -116,6 +116,12 @@ function CamposVerbo({ datos, onCambio }: { datos: DatosVerbo; onCambio: (d: Dat
         Otra raíz que también se usa
         <Input className="mt-1 h-9" lang="pbb" value={datos.otraRaiz ?? ""} onChange={(e) => pon({ otraRaiz: e.target.value || null })} placeholder="Fxi'j" />
       </label>
+      {datos.otraRaiz && (
+        <label className="text-xs">
+          Vocal de la otra raíz, si es distinta
+          <Input className="mt-1 h-9" lang="pbb" value={datos.otraVocal ?? ""} onChange={(e) => pon({ otraVocal: e.target.value.trim() || null })} placeholder={datos.vocal ?? "e"} />
+        </label>
+      )}
       <label className="text-xs">
         Raíz con su vocal, si cambia
         <Input className="mt-1 h-9" lang="pbb" value={datos.tema ?? ""} onChange={(e) => pon({ tema: e.target.value || null })} placeholder="yuwe" />
@@ -278,7 +284,7 @@ export function ImportarVerbos() {
         </Button>
         {territorio === "wila" && (
           <Button size="sm" variant="outline" onClick={() => void revisar(true)} disabled={ocupado}>
-            Revisar los 209 verbos de Kwẽe Zi&apos;j
+            Revisar los verbos preparados de Kwẽe Zi&apos;j
           </Button>
         )}
         {ocupado && <span className="text-xs text-muted-foreground">Un momento…</span>}

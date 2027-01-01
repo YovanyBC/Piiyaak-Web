@@ -109,6 +109,8 @@ export function WordContent({
   const grupos = ficha ? agruparEscrituras(ficha.escrituras, miEscritura ? miTerritorio : null) : { principal: null, otras: [] };
   const escrituraPrincipal = miEscritura ?? ficha?.escrituras.find((e) => e.principal) ?? null;
   const titulo = grupos.principal?.forma ?? word.nasaYuwe;
+  // Si en ese territorio quiere decir otra cosa, se muestra su español.
+  const espanol = (miEscritura ?? ficha?.escrituras.find((e) => e.territorioId === TERRITORIO_POR_DEFECTO))?.significado ?? word.spanish;
   const principalTerr = ficha?.escrituras.find((e) => e.principal) ?? null;
   // Audio de la forma del territorio escogido (si la tiene grabada).
   const audioTerritorio =
@@ -194,7 +196,7 @@ export function WordContent({
             <CopyButton text={verForma(titulo)} />
             {corazon}
           </div>
-          <p className="mt-0.5 text-lg text-muted-foreground">{word.spanish}</p>
+          <p className="mt-0.5 text-lg text-muted-foreground">{espanol}</p>
           {ficha && ficha.glosas.length > 0 && <p className="text-sm text-muted-foreground">También: {ficha.glosas.join(", ")}</p>}
           {sinFormaEnMiTerritorio && (
             <p className="text-xs text-amber-800 dark:text-amber-300">
@@ -251,6 +253,7 @@ export function WordContent({
                           </span>
                           {e.audios[0] && <PreviewAudioButton src={e.audios[0].url} label={e.forma} size="sm" />}
                         </span>
+                        {(e.significado ?? word.spanish) !== espanol && <span className="block text-sm">{e.significado ?? word.spanish}</span>}
                         {e.territorio && (
                           <a href={`/territorios/${e.territorioId}`} title={e.territorio} className="text-xs text-muted-foreground underline-offset-2 hover:underline">
                             {e.territorioCorto ?? e.territorio}

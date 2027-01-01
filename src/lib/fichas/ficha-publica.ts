@@ -6,6 +6,7 @@
  */
 import type { PrismaClient } from "@prisma/client"
 import { sinMarca } from "./fuentes"
+import { significadoDe } from "./territorio-formas"
 
 const VISIBLE = ["VALIDADO", "SEGUN_FUENTE"] as const
 const visible = (e: string) => (VISIBLE as readonly string[]).includes(e)
@@ -28,6 +29,8 @@ export type FichaPublica = {
   escrituras: {
     id: string
     forma: string
+    /** Lo que quiere decir en ese territorio, si no es lo mismo que en la ficha. */
+    significado?: string | null
     territorio: string | null // nombre visible: «Kwẽe Zi'j (Resguardo Indígena de Huila)»
     territorioId: string | null
     territorioCorto: string | null // «Kwẽe Zi'j»: para listas cortas
@@ -120,6 +123,7 @@ export async function fichaPublica(db: PrismaClient, id: string): Promise<FichaP
     escrituras: escrituras.map((e) => ({
       id: e.id,
       forma: e.forma,
+      significado: significadoDe(e.rasgos),
       territorio: e.territorio?.nombre ?? null,
       territorioId: e.territorioId,
       territorioCorto: e.territorio?.corto ?? null,

@@ -10,6 +10,12 @@ const db = {
       { id: "piiy", claseVerbo: "ACCION", vocalImperfectivo: "a", raizLarga: "piiya", glosas: [{ texto: "Aprender" }], escrituras: [{ forma: "Piiy", principal: true }] },
     ],
   },
+  escritura: {
+    findMany: async () => [
+      { fichaId: "seh", forma: "Sëhnxa", rasgos: { significado: "Bajar en diagonal" } },
+      { fichaId: "piiy", forma: "Piiy", rasgos: null },
+    ],
+  },
   ejemplo: {
     findMany: async () => [
       { lenta: "Taaluul a' dee wẽe a'", rapida: "Taaluula' deewẽ'", es: "El abuelo quiere dormir.", piezas: [{ texto: "Taaluul", fichaId: "abuelo" }, { texto: "a'", fichaId: null }, { texto: "dee", fichaId: "deh" }] },
@@ -44,6 +50,9 @@ describe("buscar dentro de las fichas", async () => {
     expect([...buscar("taaluula").keys()]).toEqual(["abuelo"])
     const e = entradasDeEjemplo({ lenta: "Dehth", rapida: null, es: "Acabo de dormir", piezas: [{ texto: "Dehth", fichaId: "deh" }] })
     expect(buscarEnIndice(e, "dormir").has("deh")).toBe(true)
+  })
+  it("lo que una forma quiere decir en otro territorio lleva a su ficha", () => {
+    expect(buscar("diagonal").get("seh")![0]).toMatchObject({ texto: "Sëhnxa", detalle: "Bajar en diagonal" })
   })
   it("el contexto cultural se encuentra por el comienzo de la palabra y se recorta", () => {
     expect(buscar("fogon").get("tulpa")![0]).toMatchObject({ tipo: "contexto" })

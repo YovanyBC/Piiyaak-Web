@@ -3,6 +3,7 @@
  * (FormaGramatical, por escritura) y sufijos y prefijos (Morfema).
  */
 import type { PrismaClient } from "@prisma/client"
+import { significadoDe } from "@/lib/fichas/territorio-formas"
 import { claveBusqueda, normalizaForma } from "@/lib/nasa-yuwe/normaliza"
 import { coincideConMotor, describirRasgos, propuestaMotor, type Rasgos } from "./rasgos"
 import { conjugar, raizDe, type GrupoConjugacion } from "./conjugaciones"
@@ -426,7 +427,7 @@ export async function verbosConClase(db: PrismaClient, fichaId?: string, territo
       return {
         id: f.id,
         forma: e?.forma ?? "",
-        spanish: f.glosas[0]?.texto ?? "",
+        spanish: significadoDe(e?.rasgos) ?? f.glosas[0]?.texto ?? "",
         claseVerbo: f.claseVerbo,
         // La vocal de la ficha es la de Kwẽe Zi'j: no vale para otro territorio.
         vocalImperfectivo: verbo ? (verbo.vocal ?? null) : territorioId === "wila" ? f.vocalImperfectivo : null,

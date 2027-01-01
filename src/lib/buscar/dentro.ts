@@ -8,6 +8,7 @@ import { conjugar } from "@/lib/gramatica/conjugaciones"
 import { perfilDe } from "@/lib/gramatica/verbos-datos"
 import { verbosConClase } from "@/lib/gramatica/datos"
 import { describirRasgos, type Rasgos } from "@/lib/gramatica/rasgos"
+import { significadoDe } from "@/lib/fichas/territorio-formas"
 import { claveBusqueda } from "@/lib/nasa-yuwe/normaliza"
 import { buscarEnIndice, type CoincidenciaConPeso, type EntradaIndice } from "./en-indice"
 
@@ -50,12 +51,16 @@ export function entradasDeEjemplo(e: { lenta: string; rapida: string | null; es:
 
 export async function armarIndice(db: PrismaClient): Promise<EntradaIndice[]> {
   const visible = { in: ["VALIDADO", "SEGUN_FUENTE"] as ("VALIDADO" | "SEGUN_FUENTE")[] }
-  const [formas, verbos, ejemplos, palabras] = await Promise.all([
+  const [formas, verbos, significados, ejemplos, palabras] = await Promise.all([
     db.formaGramatical.findMany({
       where: { estado: visible, escritura: { eliminadoEn: null } },
       select: { forma: true, significado: true, rasgos: true, escritura: { select: { fichaId: true } } },
     }),
     verbosConClase(db),
+    // Lo que una forma quiere decir solo en su territorio.
+    db.escritura
+      .findMany({ where: { eliminadoEn: null, estado: visible, ficha: { eliminadoEn: null } }, select: { fichaId: true, forma: true, rasgos: true } })
+      .catch(() => []),
     db.ejemplo.findMany({
       where: { estado: visible, eliminadoEn: null },
       select: { lenta: true, rapida: true, es: true, piezas: { select: { texto: true, fichaId: true } } },
@@ -89,6 +94,10 @@ export async function armarIndice(db: PrismaClient): Promise<EntradaIndice[]> {
           ya.add(`${v.id}|${k}`)
           out.push({ fichaId: v.id, tipo: "conjugacion", texto: forma, detalle: c.significado, claves: [k, ...(c.traducida && i === 0 ? enEspanol(c.significado) : [])] })
         }
+  for (const s of significados) {
+    const es = significadoDe(s.rasgos)
+    if (es) out.push({ fichaId: s.fichaId, tipo: "forma", texto: s.forma, detalle: es, claves: [claveBusqueda(s.forma), ...claves(es).filter((k) => k.length > 3)] })
+  }
   for (const e of ejemplos) out.push(...entradasDeEjemplo(e))
   for (const w of palabras) {
     const t = sinSello(w.culturalContext ?? "")
