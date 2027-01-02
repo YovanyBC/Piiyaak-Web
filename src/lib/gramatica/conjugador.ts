@@ -49,6 +49,8 @@ export type DatosVerbo = {
   raiz?: string | null
   /** La otra raíz, cuando se usan las dos (Fxi' y Fxi'j): sus formas salen al lado, como otra manera de decirlo. */
   otraRaiz?: string | null
+  /** Vocal propia de la otra raíz, si no es la misma (Ũsu's con u, Ũs con e). */
+  otraVocal?: string | null
   /** Tiempos en que un descriptivo va con la raíz sola (U'p quiere: U'pwẽeth). */
   sinVocal?: TiempoVerbo[]
   /** Formas dichas por el equipo que no siguen la regla: {"presente.3s": "Jiia'"}; "" = no se dice o falta. */
@@ -174,7 +176,7 @@ const sinDoble = (ps: Pieza[]): Pieza[] => {
 export function conjugarVerbo(raiz: string, v: DatosVerbo, p: PerfilVerbal = PERFIL_KWEE_ZIJ): ResultadoVerbo {
   const r = conjugarRaiz(raiz, v, p)
   if (!v.otraRaiz) return r
-  const otra = conjugarRaiz(v.otraRaiz, { ...v, raiz: null, otraRaiz: null, tema: null, excepciones: undefined }, p)
+  const otra = conjugarRaiz(v.otraRaiz, { ...v, raiz: null, otraRaiz: null, tema: null, vocal: v.otraVocal || v.vocal, excepciones: undefined }, p)
   const formas = r.formas.map((f) => {
     const o = otra.formas.find((x) => x.tiempo === f.tiempo && x.persona === f.persona)
     return o && !f.excepcion ? { ...f, formas: [...new Set([...f.formas, ...o.formas])] } : f

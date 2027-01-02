@@ -53,6 +53,7 @@ export async function detalleFichaAdmin(db: Db, fichaId: string) {
       fuenteId: e.fuenteId,
       referencia: (e.rasgos as { referencia?: string } | null)?.referencia ?? null,
       aportante: (e.rasgos as { aportante?: string } | null)?.aportante ?? null,
+      significado: (e.rasgos as { significado?: string } | null)?.significado ?? null,
       estado: e.estado,
       principal: e.principal,
       audios: e.audios.map((a) => ({ id: a.id, url: url.get(a.mediaAssetId) ?? null, nota: a.nota, estado: a.estado })),
@@ -150,6 +151,7 @@ export async function agregarEscritura(db: Db, fichaId: string, input: unknown, 
   const referencia = limpio(i.referencia) || null
   // Persona que aportó la forma (p. ej. un hablante del territorio).
   const aportante = limpio(i.aportante, 120) || null
+  const significado = limpio(i.significado, 190) || null
   if (!forma || !territorioId) throw new ErrorSugerencia("Faltan la forma o el territorio")
   if (!(await db.ficha.findUnique({ where: { id: fichaId }, select: { id: true } }))) throw new ErrorSugerencia("La ficha no existe", 404)
   return db.$transaction(async (tx) => {
@@ -162,7 +164,7 @@ export async function agregarEscritura(db: Db, fichaId: string, input: unknown, 
         territorioId,
         alfabeto: alfabetoDe(forma, territorioId),
         fuenteId,
-        rasgos: referencia || aportante ? ({ ...(referencia ? { referencia } : {}), ...(aportante ? { aportante } : {}) } as Prisma.InputJsonValue) : undefined,
+        rasgos: referencia || aportante || significado ? ({ ...(referencia ? { referencia } : {}), ...(aportante ? { aportante } : {}), ...(significado ? { significado } : {}) } as Prisma.InputJsonValue) : undefined,
         origen: fuenteId ? "FUENTE" : "PROPIO",
         estado: "SEGUN_FUENTE",
         principal: false,
@@ -291,6 +293,12 @@ export async function editarEscritura(db: Db, escrituraId: string, input: unknow
     const r = limpio(i.referencia)
     if (r) rasgos.referencia = r
     else delete rasgos.referencia
+  }
+  // Lo que quiere decir en este territorio, si no es lo mismo que en la ficha.
+  if ("significado" in i) {
+    const s = limpio(i.significado, 190)
+    if (s) rasgos.significado = s
+    else delete rasgos.significado
   }
   if ("aportante" in i) {
     const a = limpio(i.aportante, 120)

@@ -13,6 +13,12 @@ export type ConTerritorio<T> = T & {
   territorioMostrado?: string
 }
 
+/** Lo que quiere decir una forma en su territorio (rasgos.significado), o null si es lo mismo que en la ficha. */
+export function significadoDe(rasgos: unknown): string | null {
+  const s = (rasgos as { significado?: unknown } | null)?.significado
+  return typeof s === "string" && s.trim() ? s.trim() : null
+}
+
 /** Sin territorio escogido se muestra Kwẽe Zi'j. */
 const POR_DEFECTO = "wila"
 
@@ -31,7 +37,7 @@ export async function aplicarTerritorio<T extends { id: string; nasaYuwe: string
   territorioId: string | null
 ): Promise<ConTerritorio<T>[]> {
   if (palabras.length === 0) return palabras
-  if (!territorioId) return marcarOtroTerritorio(db, palabras, POR_DEFECTO)
+  if (!territorioId) return conSignificado(db, await marcarOtroTerritorio(db, palabras, POR_DEFECTO), POR_DEFECTO)
   try {
     const esc = await db.escritura.findMany({
       where: {
@@ -91,7 +97,25 @@ export async function aplicarTerritorio<T extends { id: string; nasaYuwe: string
     // Las que no tienen forma en el territorio escogido muestran la principal: se marca de qué territorio es.
     const sinForma = conForma.filter((p) => !forma.has(p.id))
     const marcadas = new Map((await marcarOtroTerritorio(db, sinForma, territorioId)).map((p) => [p.id, p]))
-    return conForma.map((p) => marcadas.get(p.id) ?? p)
+    return conSignificado(db, conForma.map((p) => marcadas.get(p.id) ?? p), territorioId)
+  } catch {
+    return palabras
+  }
+}
+
+/** El español de ese territorio, si su forma quiere decir otra cosa (Sëhnxa: «bajar en diagonal» en Vxuu Beh). */
+async function conSignificado<T extends { id: string }>(db: PrismaClient, palabras: T[], territorioId: string): Promise<T[]> {
+  if (!palabras.some((p) => "spanish" in p)) return palabras
+  try {
+    const filas = await db.escritura.findMany({
+      where: { fichaId: { in: palabras.map((p) => p.id) }, territorioId, eliminadoEn: null, estado: { in: ["VALIDADO", "SEGUN_FUENTE"] } },
+      orderBy: [{ estado: "desc" }, { creadoEn: "asc" }],
+      select: { fichaId: true, rasgos: true },
+    })
+    // Manda la primera forma del territorio, que es la que se muestra.
+    const de = new Map<string, string | null>()
+    for (const f of filas) if (!de.has(f.fichaId)) de.set(f.fichaId, significadoDe(f.rasgos))
+    return palabras.map((p) => (de.get(p.id) ? { ...p, spanish: de.get(p.id)! } : p))
   } catch {
     return palabras
   }

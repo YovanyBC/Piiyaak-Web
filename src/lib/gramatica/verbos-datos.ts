@@ -42,10 +42,11 @@ export function leerDatosVerbo(x: unknown): DatosVerbo | null {
   const clase = typeof e.clase === "string" ? e.clase.trim().toUpperCase() : ""
   if (clase !== "ACCION" && clase !== "DESCRIPTIVO") return null
   const out: DatosVerbo = { clase }
-  const vocal = corto(e.vocal, 4).toLocaleLowerCase("es")
-  if (vocal) {
+  for (const k of ["vocal", "otraVocal"] as const) {
+    const vocal = corto(e[k], 4).toLocaleLowerCase("es")
+    if (!vocal) continue
     if (!/^[jw]?[aeiouãẽĩõũ]{1,2}$/.test(vocal)) throw new ErrorVerbo(`«${vocal}» no parece una vocal propia (a, e, i, u, wẽ, we…).`)
-    out.vocal = vocal
+    out[k] = vocal
   }
   const tema = corto(e.tema, 60)
   if (tema) out.tema = tema.toLocaleLowerCase("es")

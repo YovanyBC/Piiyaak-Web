@@ -23,6 +23,7 @@ type Escritura = {
   fuenteId: string | null
   referencia: string | null
   aportante?: string | null
+  significado?: string | null
   estado: string
   principal: boolean
   audios: Audio[]
@@ -168,11 +169,13 @@ export default function FichaAdminPage() {
                   onChange={(x) => setEdit({ ...edit, [e.id]: { ...ed, referencia: x.target.value } })} />
                 <Input aria-label="Aportó" placeholder="Quién aportó la forma (opcional)" value={v.aportante ?? ""}
                   onChange={(x) => setEdit({ ...edit, [e.id]: { ...ed, aportante: x.target.value } })} />
+                <Input aria-label="Significado en este territorio" placeholder="Significado aquí, si es otro" value={v.significado ?? ""}
+                  onChange={(x) => setEdit({ ...edit, [e.id]: { ...ed, significado: x.target.value } })} />
               </div>
               {e.principal && <p className="text-xs text-muted-foreground">La forma principal se cambia en Palabras → Editar.</p>}
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" disabled={Object.keys(ed).length === 0}
-                  onClick={() => accion(e.id, { ...(e.principal ? {} : { forma: v.forma }), territorioId: v.territorioId, fuenteId: v.fuenteId ?? "", referencia: v.referencia ?? "", aportante: v.aportante ?? "" }, "Cambios guardados.")}>
+                  onClick={() => accion(e.id, { ...(e.principal ? {} : { forma: v.forma }), territorioId: v.territorioId, fuenteId: v.fuenteId ?? "", referencia: v.referencia ?? "", aportante: v.aportante ?? "", significado: v.significado ?? "" }, "Cambios guardados.")}>
                   Guardar
                 </Button>
                 {e.estado === "BORRADOR" && (

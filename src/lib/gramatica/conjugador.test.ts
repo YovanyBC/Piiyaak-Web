@@ -56,6 +56,10 @@ describe("correcciones del equipo", () => {
     expect(f("Fxi'", "cumplida", "1s")).toBe("Fxi'th / Fxi'jth")
     expect(f("Fxi'", "agente")).toBe("Fxi'nas / Fxi'jnas")
   })
+  it("Dar se dice con Ũsu's y con Ũs, cada una con su vocal", () => {
+    expect(f("Ũsu's", "presente", "1s")).toBe("Ũsu'su'th / Ũse'th")
+    expect(f("Dukh", "invitacion")).toBe("Dukheek")
+  })
   it("Respirar va sin saltillo; Pintar y Dibujar, con la raíz de Kwẽe Zi'j", () => {
     expect([f("Ũuse'", "invitacion"), f("Ũuse'", "presente", "1s")]).toEqual(["Ũuseek", "Ũuse'th"])
     expect([f("Kbiite'j", "agente"), f("Kbiite'j", "invitacion")]).toEqual(["Kbiite'jnas", "Kbiite'jeek"])
