@@ -115,3 +115,13 @@ describe("migración de las fichas propuestas (embebida)", () => {
     expect(M.sentencias).toEqual([sql])
   })
 })
+
+describe("migración de los encuentros (embebida)", () => {
+  it("la suma y las sentencias coinciden con el archivo de Prisma", async () => {
+    const { MIGRACION_ENCUENTROS: M } = await import("./migracion-encuentros")
+    const ruta = join(process.cwd(), "prisma/migrations", M.nombre, "migration.sql")
+    expect(createHash("sha256").update(readFileSync(ruta)).digest("hex")).toBe(M.checksum)
+    const sql = readFileSync(ruta, "utf8").split("\n").filter((l) => !l.startsWith("--")).join("\n")
+    expect(M.sentencias).toEqual(sql.split(/;\n/).map((x) => x.trim()).filter(Boolean))
+  })
+})

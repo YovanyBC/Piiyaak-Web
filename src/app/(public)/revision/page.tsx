@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { BarraVotos } from "@/components/revision/barra-votos"
 import { SugerirCambio } from "@/components/revision/sugerir-cambio"
+import { EncuentrosAbiertos } from "@/components/encuentro/encuentros-abiertos"
 import { RevisionSinSesion } from "@/components/revision/revision-sin-sesion"
 import { DECISION, ESTADO, describe, fecha, pedir, type Contenido } from "@/components/revision/textos"
 
@@ -138,6 +139,7 @@ export default function RevisionPage() {
           )}
         </div>
       </header>
+      <EncuentrosAbiertos />
 
       <div className="flex flex-wrap items-center gap-2">
         {FILTROS.filter((f) => f.id !== "pendientes" || soyRepresentante).map((f) => (

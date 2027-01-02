@@ -252,6 +252,8 @@ export async function detalleTaller(db: Db, user: { id: string; role?: string | 
     fecha: t.fecha,
     lugar: t.lugar,
     acta: t.acta,
+    titulo: t.titulo,
+    abierto: t.abierto,
     puedoEditar: await puedeOrganizar(db, user, t.territorioId),
     soyRepresentante: await esRepresentante(db, user.id, t.territorioId),
     asistentes: t.asistentes.map((a) => ({ personaId: a.personaId, nombre: pPorId.get(a.personaId) ?? "—", papel: a.papel })),

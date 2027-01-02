@@ -7,6 +7,7 @@ import { MIGRACION_SONIDO_BIN } from "./migracion-sonido-bin"
 import { MIGRACION_GRAMATICA } from "./migracion-gramatica"
 import { MIGRACION_EJEMPLOS_PIEZAS } from "./migracion-ejemplos-piezas"
 import { MIGRACION_ENTRADA_RECOPILADA } from "./migracion-entrada-recopilada"
+import { MIGRACION_ENCUENTROS } from "./migracion-encuentros"
 import { MIGRACION_FICHAS_PROPUESTAS } from "./migracion-fichas-propuestas"
 import { MIGRACION_PERFIL_VERBAL } from "./migracion-perfil-verbal"
 
@@ -15,7 +16,7 @@ export type Migracion = { nombre: string; checksum: string; sentencias: string[]
 const FICHAS: Migracion = { nombre: MIGRACION_NOMBRE, checksum: MIGRACION_CHECKSUM, sentencias: MIGRACION_SENTENCIAS }
 
 /** Migraciones que Hostinger no aplica solo, en orden. */
-export const MIGRACIONES_PENDIENTES: Migracion[] = [FICHAS, MIGRACION_TERRITORIOS, MIGRACION_TERRITORIO_DICCIONARIO, MIGRACION_SONIDO_ALFABETO, MIGRACION_SONIDO_BIN, MIGRACION_GRAMATICA, MIGRACION_EJEMPLOS_PIEZAS, MIGRACION_PERFIL_VERBAL, MIGRACION_ENTRADA_RECOPILADA, MIGRACION_FICHAS_PROPUESTAS]
+export const MIGRACIONES_PENDIENTES: Migracion[] = [FICHAS, MIGRACION_TERRITORIOS, MIGRACION_TERRITORIO_DICCIONARIO, MIGRACION_SONIDO_ALFABETO, MIGRACION_SONIDO_BIN, MIGRACION_GRAMATICA, MIGRACION_EJEMPLOS_PIEZAS, MIGRACION_PERFIL_VERBAL, MIGRACION_ENTRADA_RECOPILADA, MIGRACION_FICHAS_PROPUESTAS, MIGRACION_ENCUENTROS]
 
 type DbRaw = {
   $queryRawUnsafe: <T = unknown>(q: string, ...v: unknown[]) => Promise<T>

@@ -792,9 +792,13 @@ model Taller {
   moderadorId  String?
   acta         String?  @db.Text
   grabacionAssetId String?
+  titulo       String?  @db.VarChar(120)
+  abierto      Boolean  @default(false)          // los participantes ya pueden revisar desde su celular
+  anteriorId   String?                            // encuentro del que vienen las fichas pendientes
   creadoEn     DateTime @default(now())
   asistentes   TallerAsistente[]
   agenda       TallerFicha[]
+  aportes      AporteTaller[]
   revisiones   Revision[]
 
   @@index([territorioId, fecha])
@@ -822,9 +826,34 @@ model TallerFicha {
   preguntasAbiertas String?  @db.Text
   retomarConFichaId String?                      // «se resuelve discutiendo otra palabra»
   sugerenciaId      String?                      // la sugerencia que confirman los representantes
+  resumenContexto   String?  @db.Text            // lo que se saca de los comentarios para la ficha
   taller            Taller   @relation(fields: [tallerId], references: [id], onDelete: Cascade)
 
   @@id([tallerId, fichaId])
+}
+
+/// Lo que una persona respondió sobre una ficha en un encuentro. No cambia la ficha.
+model AporteTaller {
+  id                String   @id @default(cuid())
+  tallerId          String
+  fichaId           String
+  userId            String
+  dibujo            String?  @db.VarChar(10)      // BIEN, CAMBIAR
+  nasa              String?  @db.VarChar(10)
+  espanol           String?  @db.VarChar(10)
+  formaSugerida     String?
+  espanolSugerido   String?
+  comentarioDibujo  String?  @db.Text
+  comentarioNasa    String?  @db.Text
+  comentarioEspanol String?  @db.Text
+  contexto          String?  @db.Text             // lo que sabe de la palabra
+  omitida           Boolean  @default(false)
+  creadoEn          DateTime @default(now())
+  actualizadoEn     DateTime @updatedAt
+  taller            Taller   @relation(fields: [tallerId], references: [id], onDelete: Cascade)
+
+  @@unique([tallerId, fichaId, userId])
+  @@index([fichaId])
 }
 
 model SolicitudBorrado {

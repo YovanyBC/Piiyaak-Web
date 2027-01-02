@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Skeleton } from "@/components/ui/skeleton"
 import { AudioPlayer } from "@/components/audio-player"
+import { AbrirEncuentro } from "@/components/encuentro/abrir-encuentro"
 import { ESTADO, fecha, pedir } from "@/components/revision/textos"
 
 type Item = {
@@ -39,6 +40,8 @@ type Taller = {
   fecha: string
   lugar: string | null
   acta: string | null
+  titulo: string | null
+  abierto: boolean
   puedoEditar: boolean
   soyRepresentante: boolean
   asistentes: { personaId: string; nombre: string; papel: string }[]
@@ -192,7 +195,7 @@ export default function TallerPage() {
         <ArrowLeft className="mr-1 h-4 w-4" />Talleres
       </Link>
       <header>
-        <h1 className="text-2xl font-semibold">Taller de {t.territorio?.nombre}</h1>
+        <h1 className="text-2xl font-semibold">{t.titulo ?? `Taller de ${t.territorio?.nombre ?? ""}`}</h1>
         <p className="text-xs text-muted-foreground">
           <Link className="underline" href={`/territorios/${t.territorioId}`}>Ver el territorio y su avance</Link>
         </p>
@@ -228,6 +231,7 @@ export default function TallerPage() {
         <p className="text-sm text-muted-foreground">{fecha(t.fecha)}{t.lugar ? ` · ${t.lugar}` : ""}</p>
       </header>
       {error && <p className="text-sm text-destructive">{error}</p>}
+      {editable && <AbrirEncuentro id={t.id} abierto={t.abierto} titulo={t.titulo} alCambiar={cargar} />}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
         {/* Ficha en pantalla */}
