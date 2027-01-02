@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server"
 import { requireRole } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { DECISIONES } from "@/lib/fichas/recopilaciones"
+import { cambiosDePropuesta, DECISIONES, PROPUESTAS } from "@/lib/fichas/recopilaciones"
+import { ErrorSugerencia } from "@/lib/fichas/sugerencias"
 
-/** PATCH { decision?, nota? } — lo que decide el equipo sobre una palabra. No cambia ninguna ficha. */
+/** PATCH { decision?, nota? } y, en las propuestas, { forma?, espanol?, categoria? }. No cambia ninguna ficha. */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { session, error } = await requireRole("editor")
   if (error) return error
@@ -15,6 +16,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     data.decision = b.decision as string | null
   }
   if ("nota" in b) data.nota = typeof b.nota === "string" ? b.nota.trim().slice(0, 2000) || null : null
-  const r = await db.entradaRecopilada.updateMany({ where: { id }, data })
+  if ("forma" in b || "espanol" in b || "categoria" in b) {
+    try {
+      const r = await db.entradaRecopilada.updateMany({ where: { id, recopilacion: PROPUESTAS, fichaId: null }, data: { ...data, ...cambiosDePropuesta(b) } })
+      return r.count ? NextResponse.json({ ok: true }) : NextResponse.json({ message: "Esta palabra ya no se puede corregir aquí" }, { status: 409 })
+    } catch (e) {
+      if (e instanceof ErrorSugerencia) return NextResponse.json({ message: e.message }, { status: e.status })
+      throw e
+    }
+  }
+  const r = await db.entradaRecopilada.updateMany({ where: { id, fichaId: null }, data })
   return r.count ? NextResponse.json({ ok: true }) : NextResponse.json({ message: "No existe" }, { status: 404 })
 }
