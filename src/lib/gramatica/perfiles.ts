@@ -26,6 +26,10 @@ export type PerfilVerbal = {
   negacion: Seis
   negacionDescriptivoEl: string
   quiere: Seis
+  /** ¿…? Vacía = esa persona aún no está confirmada. */
+  pregunta: Seis
+  /** ¿…? con querer y con los descriptivos (wẽepa'thk). */
+  preguntaEstado: Seis
   futuro: Seis
   vaAYo: string
   invitacion: string
@@ -59,6 +63,8 @@ export const PERFIL_KWEE_ZIJ: PerfilVerbal = {
   negacion: ["meeth", "meeg", "meek", "meetha'w", "meei'w", "meeç"],
   negacionDescriptivoEl: "me'",
   quiere: ["wẽeth", "wẽeg", "wẽ'", "wẽetha'w", "wẽew", "wẽeta'"],
+  pregunta: ["pathk", "pa'g", "", "pankha'w", "pa'w", ""],
+  preguntaEstado: ["pa'thk", "pa'g", "", "pankha'w", "pa'w", ""],
   futuro: ["'n", "'ni'g", "'n", "'nkha'w", "'ni'w", "çn"],
   vaAYo: "th",
   invitacion: "k",
@@ -78,7 +84,7 @@ const INICIALES: Record<string, PerfilGuardado> = {
   toribio: { estado: "PLANTILLA", heredaDe: "wila", cambios: {} },
 }
 
-const SEIS = ["personas", "pasado", "negacion", "quiere", "futuro"] as const
+const SEIS = ["personas", "pasado", "negacion", "quiere", "futuro", "pregunta", "preguntaEstado"] as const
 const TEXTOS = ["saltillo", "seEsta", "seEstaEl", "seEstaEllos", "reciente", "negacionDescriptivoEl", "vaAYo", "invitacion", "prohibitivo", "agente", "aVerbo", "gerundio", "orden", "ordenPlural"] as const
 /** Las que pueden quedar vacías sin que falte nada. */
 const PUEDE_IR_VACIA = new Set<string>(["seEstaEllos", "saltillo", "vaAYo", "aVerbo", "gerundio"])
@@ -100,7 +106,7 @@ export function leerCambios(x: unknown): Partial<PerfilVerbal> {
     if (e[k] === undefined) continue
     const v = e[k]
     if (!Array.isArray(v) || v.length !== 6) throw new Error(`«${k}»: van seis terminaciones (yo, tú, él, nosotros, ustedes, ellos).`)
-    out[k] = v.map((t) => pieza(t, k)) as Seis
+    out[k] = v.map((t) => pieza(t, k, k === "pregunta" || k === "preguntaEstado")) as Seis
   }
   for (const k of TEXTOS) if (e[k] !== undefined) out[k] = pieza(e[k], k, PUEDE_IR_VACIA.has(k))
   if (e.opcion2 !== undefined) {

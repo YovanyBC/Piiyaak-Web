@@ -41,7 +41,7 @@ export function conjugar(v: VerboParaConjugar, perfil: PerfilVerbal = PERFIL_KWE
 
 /** «duermen» solo dice ustedes o ellos con la persona al lado. */
 const AMBIGUAS = new Set<PersonaVerbo>(["3s", "2p", "3p"])
-const TIEMPO_ES: Record<string, string> = { reciente: "pasado reciente", lejano: "pasado lejano", costumbre: "costumbre", noVisto: "no lo vi" }
+const TIEMPO_ES: Record<string, string> = { reciente: "pasado reciente", lejano: "pasado lejano", costumbre: "costumbre", noVisto: "no lo vi", noReciente: "pasado reciente", noLejano: "pasado lejano" }
 
 function decir(spanish: string | null | undefined, clase: "ACCION" | "DESCRIPTIVO", grupo: TiempoVerbo, nombreGrupo: string, p: PersonaVerbo | null): Pick<Conjugacion, "significado" | "traducida"> {
   const persona = PERSONAS_VERBO.find(([k]) => k === p)?.[1] ?? null

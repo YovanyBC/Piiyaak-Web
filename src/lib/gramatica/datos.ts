@@ -6,10 +6,11 @@ import type { PrismaClient } from "@prisma/client"
 import { significadoDe } from "@/lib/fichas/territorio-formas"
 import { claveBusqueda, normalizaForma } from "@/lib/nasa-yuwe/normaliza"
 import { coincideConMotor, describirRasgos, propuestaMotor, type Rasgos } from "./rasgos"
-import { conjugar, raizDe, type GrupoConjugacion } from "./conjugaciones"
+import { conjugar, raizDe, type Conjugacion, type GrupoConjugacion } from "./conjugaciones"
 import type { DatosVerbo, Pieza } from "./conjugador"
 import type { PerfilVerbal } from "./perfiles"
-import { clavePieza, morfemaDe, nombrePieza, piezasDelPerfil } from "./piezas-verbo"
+import { formasDeNombre, partirLugar } from "./nombres"
+import { clavePieza, morfemaDe, nombrePieza, piezasDelPerfil, type MorfemaBreve } from "./piezas-verbo"
 import { perfilDe, verboDeRasgos } from "./verbos-datos"
 import { construirMorfemasBase, GRUPOS } from "./morfemas-base"
 import formasWila from "../../../prisma/data/gramatica/formas_confirmadas_wila.json"
@@ -452,6 +453,10 @@ export type ConjugacionesFicha = {
   agente: FichaCercana | null
   /** Piiynas → Piiy (aprender). */
   vieneDe: FichaCercana | null
+  /** Con sufijos de nombre: Alkunxak (con perro), Tasxuh (desde abajo). */
+  nombre: Conjugacion[]
+  /** La palabra partida, si trae un sufijo de lugar: Tasxt = tasx + t. */
+  partes: Pieza[] | null
 }
 
 const MORFEMA_BREVE = { id: true, forma: true, formaCorta: true, grupo: true, rasgo: true, territorioId: true, fichaId: true } as const
@@ -464,33 +469,65 @@ export async function conjugacionesDeFicha(db: PrismaClient, fichaId: string, te
   const t = enUso ? territorioId : "wila"
   const perfil = (enUso ?? (await perfilDe(db, "wila")))!.perfil
   const [v] = await verbosConClase(db, fichaId, t)
-  if (!v) return { territorioId: t, grupos: [], piezas: {}, agente: null, vieneDe: await verboDeAgente(db, fichaId, t, perfil) }
+  if (!v) {
+    const [vieneDe, n] = await Promise.all([verboDeAgente(db, fichaId, t, perfil), t === "wila" ? nombresConSufijos(db, fichaId) : []])
+    const nombre = n[0]?.formas ?? []
+    const partes = n[0]?.partes ?? null
+    const todas = [...nombre.flatMap((f) => f.piezas ?? []), ...(partes ?? [])]
+    const morfemas = todas.length ? await db.morfema.findMany({ where: { eliminadoEn: null, estado: { in: [...VISIBLE] } }, select: MORFEMA_BREVE }) : []
+    return { territorioId: t, grupos: [], piezas: await explicar(db, todas, morfemas, t, null), agente: null, vieneDe, nombre, partes }
+  }
   const grupos = conjugar(v, perfil)
   const [morfemas, propia] = await Promise.all([
     db.morfema.findMany({ where: { eliminadoEn: null, estado: { in: [...VISIBLE] } }, select: MORFEMA_BREVE }),
     db.dictionaryWord.findUnique({ where: { id: fichaId }, select: { audioUrl: true } }),
   ])
-  const vistas = new Map<string, { pieza: Pieza; m: ReturnType<typeof morfemaDe> }>()
-  for (const p of grupos.flatMap((g) => g.formas.flatMap((f) => f.piezas ?? []))) {
+  const raiz = raizDe(v)
+  const piezas = await explicar(db, grupos.flatMap((g) => g.formas.flatMap((f) => f.piezas ?? [])), morfemas, t, igual(raiz, v.forma) && t === "wila" && propia?.audioUrl ? { texto: raiz, url: propia.audioUrl } : null)
+  const forma = grupos.find((g) => g.id === "agente")?.formas[0]?.forma
+  return { territorioId: t, grupos, piezas, agente: forma ? await fichaConForma(db, forma, t, fichaId) : null, vieneDe: null, nombre: [], partes: null }
+}
+
+/** Nombre, entrada en «Sufijos y prefijos», ficha y audio de cada pieza. */
+async function explicar(db: PrismaClient, todas: Pieza[], morfemas: MorfemaBreve[], t: string, audioRaiz: { texto: string; url: string } | null): Promise<Record<string, PiezaExplicada>> {
+  const vistas = new Map<string, { pieza: Pieza; m: MorfemaBreve | null }>()
+  for (const p of todas) {
     const k = clavePieza(p)
     if (!vistas.has(k)) vistas.set(k, { pieza: p, m: morfemaDe(p, morfemas, t) })
   }
   const ids = [...new Set([...vistas.values()].map((x) => x.m?.fichaId).filter((x): x is string => Boolean(x)))]
   const audios = new Map((ids.length ? await db.dictionaryWord.findMany({ where: { id: { in: ids } }, select: { id: true, audioUrl: true } }) : []).map((w) => [w.id, w.audioUrl]))
-  const raiz = raizDe(v)
-  const piezas = Object.fromEntries(
+  return Object.fromEntries(
     [...vistas].map(([k, { pieza, m }]): [string, PiezaExplicada] => [
       k,
       {
         nombre: nombrePieza(pieza),
         morfemaId: m?.id ?? null,
         fichaId: m?.fichaId ?? null,
-        audio: pieza.clave === "raiz" ? (igual(pieza.texto, raiz) && igual(raiz, v.forma) && t === "wila" ? (propia?.audioUrl ?? null) : null) : ((m?.fichaId && audios.get(m.fichaId)) || null),
+        audio: pieza.clave === "raiz" ? (audioRaiz && igual(pieza.texto, audioRaiz.texto) ? audioRaiz.url : null) : ((m?.fichaId && audios.get(m.fichaId)) || null),
       },
     ])
   )
-  const forma = grupos.find((g) => g.id === "agente")?.formas[0]?.forma
-  return { territorioId: t, grupos, piezas, agente: forma ? await fichaConForma(db, forma, t, fichaId) : null, vieneDe: null }
+}
+
+/** Sustantivos y adverbios de Kwẽe Zi'j con los sufijos que ya se conocen (todos, o el de una ficha). */
+export async function nombresConSufijos(db: PrismaClient, fichaId?: string) {
+  const filas = await db.ficha.findMany({
+    where: { eliminadoEn: null, estado: { in: [...VISIBLE] }, categoriaId: { in: ["sustantivo", "adverbio"] }, ...(fichaId ? { id: fichaId } : {}) },
+    select: {
+      id: true,
+      categoriaId: true,
+      glosas: { where: { principal: true }, select: { texto: true }, take: 1 },
+      temas: { select: { tema: { select: { nombre: true } } } },
+      escrituras: { where: { territorioId: "wila", eliminadoEn: null, estado: { in: [...VISIBLE] } }, orderBy: { principal: "desc" }, select: { forma: true, rasgos: true }, take: 1 },
+    },
+  })
+  return filas.flatMap((f) => {
+    const e = f.escrituras[0]
+    if (!e) return []
+    const n = { forma: e.forma, spanish: significadoDe(e.rasgos) ?? f.glosas[0]?.texto ?? "", categoria: f.categoriaId, esLugar: f.temas.some((t) => /^lugares$/i.test(t.tema.nombre)) || igual(e.forma, "yat") }
+    return [{ id: f.id, formas: formasDeNombre(n), partes: partirLugar(n) }]
+  })
 }
 
 async function fichaConForma(db: PrismaClient, forma: string, territorioId: string, menos: string): Promise<FichaCercana | null> {

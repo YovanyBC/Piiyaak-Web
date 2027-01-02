@@ -159,6 +159,17 @@ export function traducir(traduccion: string, grupo: string, clase: "ACCION" | "D
       return `${DEBO[i]} ${infConPersona}`
     case "a":
       return `a ${v.inf}`
+    case "noQuerer":
+      return `no ${QUIERO[i]} ${infConPersona}`
+    case "noReciente":
+    case "noLejano":
+      return `no ${v.preterito[i]}`
+    case "preguntaCumplida":
+      return `¿${v.preterito[i]}?`
+    case "preguntaPresente":
+      return `¿${v.presente[i]}?`
+    case "preguntaQuerer":
+      return `¿${QUIERO[i]} ${infConPersona}?`
     case "agente":
       return `el que ${v.presente[2]}`
     case "invitacion":

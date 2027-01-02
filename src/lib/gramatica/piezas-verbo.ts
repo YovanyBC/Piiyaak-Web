@@ -22,6 +22,10 @@ export const INFO_PIEZA: Record<Exclude<ClavePieza, "raiz" | "vocal" | "persona"
   ordenPlural: { nombre: "ustedes (en las órdenes)", grupo: "modo", rasgos: ["IMP-PL"] },
   aVerbo: { nombre: "a hacerlo", grupo: "derivacion-verbo", rasgos: ["FIN"] },
   gerundio: { nombre: "haciéndolo (…-ando)", grupo: "fase", rasgos: ["GER"] },
+  pregunta: { nombre: "pregunta", grupo: "modo", rasgos: ["PREG"] },
+  con: { nombre: "con", grupo: "caso", rasgos: ["SOC"] },
+  lugar: { nombre: "en (lugar)", grupo: "caso", rasgos: ["INE"] },
+  desde: { nombre: "desde", grupo: "caso", rasgos: ["ELA"] },
   agente: { nombre: "el que lo hace", grupo: "derivacion-nombre", rasgos: ["NOM"] },
 }
 
@@ -45,6 +49,9 @@ const norm = (s: string) => normalizaForma(s).toLocaleLowerCase("es")
 const escribe = (m: MorfemaBreve, t: string) =>
   [m.forma, m.formaCorta ?? ""].flatMap((f) => f.split(" / ")).some((f) => f && (norm(f) === t || norm(f).replace(/'$/, "") === t.replace(/'$/, "")))
 
+/** Los de los nombres cambian mucho de un territorio a otro (con: nxak, yakh): solo se enlazan si se escriben igual. */
+const DE_NOMBRE = new Set<ClavePieza>(["con", "lugar", "desde"])
+
 /** El morfema del catálogo que corresponde a una pieza, o null. Nunca enlaza con el de otro territorio. */
 export function morfemaDe(x: Pick<Pieza, "clave" | "persona" | "texto">, morfemas: MorfemaBreve[], territorioId: string): MorfemaBreve | null {
   if (x.clave === "raiz" || x.clave === "vocal") return null
@@ -59,7 +66,7 @@ export function morfemaDe(x: Pick<Pieza, "clave" | "persona" | "texto">, morfema
         ? exactas
         : // -w y -i'w son la misma pieza de este territorio.
           dePersona.filter((m) => m.territorioId === territorioId && t && norm(m.forma).endsWith(t))
-      : aqui.filter((m) => m.grupo === INFO_PIEZA[x.clave as keyof typeof INFO_PIEZA].grupo && INFO_PIEZA[x.clave as keyof typeof INFO_PIEZA].rasgos.includes(m.rasgo))
+      : aqui.filter((m) => m.grupo === INFO_PIEZA[x.clave as keyof typeof INFO_PIEZA].grupo && INFO_PIEZA[x.clave as keyof typeof INFO_PIEZA].rasgos.includes(m.rasgo) && (!DE_NOMBRE.has(x.clave) || escribe(m, t)))
   return c.sort((a, b) => propio(a) - propio(b) || Number(escribe(b, t)) - Number(escribe(a, t)))[0] ?? null
 }
 
@@ -86,8 +93,10 @@ export function piezasDelPerfil(p: PerfilVerbal): Pieza[] {
     [p.ordenPlural, "ordenPlural"],
     [p.aVerbo, "aVerbo"],
     [p.gerundio, "gerundio"],
+    [p.pregunta[1].replace(/'?g$/, ""), "pregunta"],
     [p.agente, "agente"],
   ]
+  claves.push(["nxak", "con"], ["t", "lugar"], ["uh", "desde"])
   out.push(...claves.map(([texto, clave]) => ({ texto, clave })))
   const vistas = new Set<string>()
   return out.filter((x) => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import preparados from "../../../prisma/data/gramatica/verbos_reglas_wila.json"
 import prueba from "./__fixtures__/prueba_reglas.json"
 import { conjugar } from "./conjugaciones"
-import { conjugarVerbo, ordenDe, type DatosVerbo, type TiempoVerbo } from "./conjugador"
+import { conjugarVerbo, GRUPOS_TIEMPO, ordenDe, TIEMPOS_VERBO, type DatosVerbo, type TiempoVerbo } from "./conjugador"
 import { leerCambios, PERFIL_KWEE_ZIJ, resolverPerfil } from "./perfiles"
 import { clavePieza, morfemaDe, nombrePieza, piezasDelPerfil, type MorfemaBreve } from "./piezas-verbo"
 import { leerDatosVerbo } from "./verbos-datos"
@@ -17,7 +17,7 @@ describe("hoja «Prueba de reglas» (2-1-2027)", () => {
   for (const v of prueba as { raiz: string; vocal: string | null; clase: "ACCION"; formas: Record<string, string> }[])
     it(`arma ${v.raiz} igual que el equipo`, () => {
       const r = conjugarVerbo(v.raiz, { clase: v.clase, vocal: v.vocal })
-      const sale = Object.fromEntries(r.formas.filter((x) => !["a", "gerundio"].includes(x.tiempo) && !(x.tiempo === "proceso" && x.persona === "3s")).map((x) => (x.tiempo === "noVisto" ? { ...x, tiempo: "proceso" as const } : x)).map((x) => [x.persona && !["invitacion", "prohibicion", "agente"].includes(x.tiempo) ? `${x.tiempo}.${x.persona}` : x.tiempo, x.formas.join(" / ")]))
+      const sale = Object.fromEntries(r.formas.filter((x) => !["a", "gerundio", "noQuerer", "noReciente", "noLejano"].includes(x.tiempo) && !x.tiempo.startsWith("pregunta") && !(x.tiempo === "proceso" && x.persona === "3s")).map((x) => (x.tiempo === "noVisto" ? { ...x, tiempo: "proceso" as const } : x)).map((x) => [x.persona && !["invitacion", "prohibicion", "agente"].includes(x.tiempo) ? `${x.tiempo}.${x.persona}` : x.tiempo, x.formas.join(" / ")]))
       expect(sale).toEqual(v.formas)
     })
 })
@@ -56,9 +56,28 @@ describe("correcciones del equipo", () => {
     expect(f("Fxi'", "cumplida", "1s")).toBe("Fxi'th / Fxi'jth")
     expect(f("Fxi'", "agente")).toBe("Fxi'nas / Fxi'jnas")
   })
-  it("Dar se dice con Ũsu's y con Ũs, cada una con su vocal", () => {
-    expect(f("Ũsu's", "presente", "1s")).toBe("Ũsu'su'th / Ũse'th")
+  it("Dar se dice con Ũsu's y con Ũs; la otra raíz puede llevar su propia vocal", () => {
+    expect(f("Ũsu's", "presente", "1s")).toBe("Ũsu'su'th / Ũsu'th")
+    expect(f("Ũsu's", "cumplida", "1s")).toBe("Ũsu'sth / Ũsth")
+    expect(f("Ũsu's", "presente", "1s", { otraVocal: "e" })).toBe("Ũsu'su'th / Ũse'th")
     expect(f("Dukh", "invitacion")).toBe("Dukheek")
+  })
+  it("no querer: Deewẽemeeth, Piiywẽemeeth, U'jwẽemeeth, Ji'puwẽemeeth, U'pwẽemeeth", () => {
+    expect(["Deh", "Piiy", "U'j", "Ji'p", "U'p"].map((r) => f(r, "noQuerer", "1s"))).toEqual(["Deewẽemeeth", "Piiywẽemeeth", "U'jwẽemeeth", "Ji'puwẽemeeth", "U'pwẽemeeth"])
+    expect(f("Deh", "noQuerer", "3s")).toBe("Deewẽeme'")
+  })
+  it("no en el pasado: Dehmeetxi'th, Dehmeeku'th", () => {
+    expect([f("Deh", "noReciente", "1s"), f("Deh", "noLejano", "1s")]).toEqual(["Dehmeetxi'th", "Dehmeeku'th"])
+  })
+  it("preguntas confirmadas; él y ellos quedan sin armar", () => {
+    expect([f("Deh", "preguntaQuerer", "2s"), f("Deh", "preguntaQuerer", "1s")]).toEqual(["Deewẽepa'g", "Deewẽepa'thk"])
+    expect([f("Deh", "preguntaCumplida", "1s"), f("Piiy", "preguntaCumplida", "2p")]).toEqual(["Dehpathk", "Piiypa'w"])
+    expect([f("Psxa'd", "preguntaCumplida", "1p"), f("Psxa'd", "preguntaPresente", "1p")]).toEqual(["Psxa'dpankha'w", "Psxa'dupankha'w"])
+    expect(f("Wẽe", "preguntaPresente", "2s")).toBe("Wẽepa'g")
+    expect(f("Deh", "preguntaCumplida", "3s")).toBeUndefined()
+  })
+  it("todos los tiempos están en un grupo, una sola vez", () => {
+    expect(GRUPOS_TIEMPO.flatMap((g) => g.tiempos).sort()).toEqual(Object.keys(TIEMPOS_VERBO).sort())
   })
   it("Respirar va sin saltillo; Pintar y Dibujar, con la raíz de Kwẽe Zi'j", () => {
     expect([f("Ũuse'", "invitacion"), f("Ũuse'", "presente", "1s")]).toEqual(["Ũuseek", "Ũuse'th"])
