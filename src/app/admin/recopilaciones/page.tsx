@@ -80,7 +80,7 @@ export default function RecopilacionesPage() {
   const paginas = Math.max(1, Math.ceil(filtradas.length / POR_PAGINA))
   const actual = Math.min(pagina, paginas - 1)
 
-  async function guardar(e: EntradaVista, cambio: Partial<Pick<EntradaVista, "decision" | "nota" | "forma" | "espanol" | "categoria">>) {
+  async function guardar(e: EntradaVista, cambio: Partial<Pick<EntradaVista, "decision" | "nota" | "forma" | "espanol" | "categoria" | "fotoUrl">>) {
     const antes = e
     const poner = (x: Partial<EntradaVista>) => setEntradas((l) => l?.map((y) => (y.id === e.id ? { ...y, ...x } : y)) ?? l)
     poner(cambio)
@@ -90,8 +90,24 @@ export default function RecopilacionesPage() {
       await envio
       setError("")
     } catch (x) {
-      poner({ decision: antes.decision, nota: antes.nota, forma: antes.forma, espanol: antes.espanol, categoria: antes.categoria })
+      poner({ decision: antes.decision, nota: antes.nota, forma: antes.forma, espanol: antes.espanol, categoria: antes.categoria, fotoUrl: antes.fotoUrl })
       setError((x as Error).message)
+    }
+  }
+
+  async function subirDibujo(e: EntradaVista, archivo: File) {
+    setOcupada(e.id)
+    try {
+      const fd = new FormData()
+      fd.append("file", archivo)
+      const r = await fetch("/api/admin/upload-image", { method: "POST", body: fd })
+      const d = (await r.json().catch(() => ({}))) as { url?: string; message?: string }
+      if (!r.ok || !d.url) throw new Error(d.message || "No se pudo subir el dibujo")
+      await guardar(e, { fotoUrl: d.url })
+    } catch (x) {
+      setError(`${e.forma}: ${(x as Error).message}`)
+    } finally {
+      setOcupada("")
     }
   }
 
@@ -147,7 +163,8 @@ export default function RecopilacionesPage() {
       {entradas && filtradas.length === 0 && <p className="text-sm text-muted-foreground">No hay palabras para mostrar.</p>}
       <ul className="divide-y divide-border rounded-lg border border-border">
         {filtradas.slice(actual * POR_PAGINA, (actual + 1) * POR_PAGINA).map((e) => (
-          <li key={e.id} className="grid gap-3 p-3 md:grid-cols-[1fr_1fr_14rem]">
+          <li key={e.id} className={`grid gap-3 p-3 ${propuestas ? "md:grid-cols-[7rem_1fr_1fr_14rem]" : "md:grid-cols-[1fr_1fr_14rem]"}`}>
+            {propuestas && <Dibujo e={e} ocupada={ocupada !== ""} subir={subirDibujo} />}
             <div>
               {propuestas && !e.fichaId ? (
                 <Editable e={e} guardar={guardar} />
@@ -161,7 +178,7 @@ export default function RecopilacionesPage() {
               <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                 {[e.tema, e.referencia].filter(Boolean).join(" · ")}
                 {e.audioUrl && <a className="underline" href={e.audioUrl} target="_blank" rel="noreferrer">Audio</a>}
-                {e.fotoUrl && <a className="underline" href={e.fotoUrl} target="_blank" rel="noreferrer">Foto</a>}
+                {!propuestas && e.fotoUrl && <a className="underline" href={e.fotoUrl} target="_blank" rel="noreferrer">Foto</a>}
                 {e.dudosa && <span className="font-medium text-destructive">Revisar la escritura en el libro</span>}
               </p>
             </div>
@@ -207,6 +224,37 @@ export default function RecopilacionesPage() {
           <span>{`${actual + 1} de ${paginas}`}</span>
           <Button variant="outline" disabled={actual >= paginas - 1} onClick={() => setPagina(actual + 1)}>Siguiente</Button>
         </div>
+      )}
+    </div>
+  )
+}
+
+/** El dibujo de la propuesta: pasa a la ficha al aprobarla. */
+function Dibujo({ e, ocupada, subir }: { e: EntradaVista; ocupada: boolean; subir: (e: EntradaVista, f: File) => Promise<void> }) {
+  if (e.fichaId && !e.fotoUrl) return <div className="hidden md:block" />
+  return (
+    <div className="w-28 space-y-1">
+      {e.fotoUrl ? (
+        <img src={e.fotoUrl} alt={`Dibujo de ${e.espanol}`} loading="lazy" className="aspect-square w-full rounded-md bg-crema object-contain" />
+      ) : (
+        <div className="flex aspect-square w-full items-center justify-center rounded-md border border-dashed border-input text-center text-xs text-muted-foreground">Sin dibujo</div>
+      )}
+      {!e.fichaId && (
+        <label className="flex min-h-10 cursor-pointer items-center justify-center text-xs underline underline-offset-2 focus-within:outline-2">
+          {e.fotoUrl ? "Cambiar dibujo" : "Poner dibujo"}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="sr-only"
+            disabled={ocupada}
+            aria-label={`Dibujo para ${e.forma}`}
+            onChange={(x) => {
+              const f = x.target.files?.[0]
+              x.target.value = ""
+              if (f) void subir(e, f)
+            }}
+          />
+        </label>
       )}
     </div>
   )

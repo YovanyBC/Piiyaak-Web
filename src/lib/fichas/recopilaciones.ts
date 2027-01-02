@@ -125,7 +125,7 @@ export type EntradaVista = Awaited<ReturnType<typeof listarRecopilacion>>[number
 
 /** Corrige una propuesta antes de aprobarla. Las otras recopilaciones quedan como están en su fuente. */
 export function cambiosDePropuesta(b: Record<string, unknown>) {
-  const out: { forma?: string; espanol?: string; categoria?: string | null } = {}
+  const out: { forma?: string; espanol?: string; categoria?: string | null; fotoUrl?: string | null } = {}
   if ("forma" in b) {
     const f = normalizaForma(texto(b.forma, 191) ?? "")
     if (!f) throw new ErrorSugerencia("La forma no puede quedar vacía")
@@ -137,6 +137,11 @@ export function cambiosDePropuesta(b: Record<string, unknown>) {
     out.espanol = e
   }
   if ("categoria" in b) out.categoria = normalizarCategoria(b.categoria)
+  if ("fotoUrl" in b) {
+    const f = enlace(b.fotoUrl)
+    if (b.fotoUrl && !f) throw new ErrorSugerencia("El dibujo no es válido")
+    out.fotoUrl = f
+  }
   return out
 }
 
@@ -149,7 +154,7 @@ export async function aprobarPropuesta(db: PrismaClient, id: string, u: { id: st
   const e = await db.entradaRecopilada.findUnique({ where: { id } })
   if (!e || e.recopilacion !== PROPUESTAS) throw new ErrorSugerencia("No existe esa propuesta", 404)
   if (e.fichaId) return { fichaId: e.fichaId as string, creada: false }
-  const destino = e.fichaDestino ? await db.dictionaryWord.findUnique({ where: { id: e.fichaDestino }, select: { id: true, status: true } }) : null
+  const destino = e.fichaDestino ? await db.dictionaryWord.findUnique({ where: { id: e.fichaDestino }, select: { id: true, status: true, illustrationUrl: true } }) : null
   // La misma forma con el mismo español ya está en Wila: no se repite.
   const iguales = await db.escritura.findMany({
     where: { territorioId: "wila", formaBusqueda: claveBusqueda(e.forma), eliminadoEn: null, estado: { in: ["VALIDADO", "SEGUN_FUENTE"] } },
@@ -167,9 +172,20 @@ export async function aprobarPropuesta(db: PrismaClient, id: string, u: { id: st
       fichaId = destino.id
       const nueva = await agregarEscritura(db, fichaId, { forma: e.forma, territorioId: "wila" }, u.nombre)
       await preferirKweeZij(db, nueva.id, u.nombre, u.id)
+      // El dibujo de la propuesta solo entra si la ficha no tenía uno.
+      if (e.fotoUrl && !destino.illustrationUrl) {
+        await db.$transaction(async (tx) => {
+          await tx.dictionaryWord.update({ where: { id: fichaId }, data: { illustrationUrl: e.fotoUrl } })
+          await tx.auditLog.create({
+            data: { action: "UPDATE", entity: "DictionaryWord", entityId: fichaId, userId: u.id, wordId: fichaId, changes: JSON.stringify({ illustrationUrl: { from: null, to: e.fotoUrl }, propuesta: e.numero }) },
+          })
+          await bumpContentVersion(tx)
+        })
+        await sincronizarSeguro(db, [fichaId], u.nombre)
+      }
     } else {
       const w = await db.$transaction(async (tx) => {
-        const w = await tx.dictionaryWord.create({ data: { spanish: e.espanol, nasaYuwe: e.forma, category: e.categoria, status: "PUBLISHED" } })
+        const w = await tx.dictionaryWord.create({ data: { spanish: e.espanol, nasaYuwe: e.forma, category: e.categoria, illustrationUrl: e.fotoUrl, status: "PUBLISHED" } })
         await tx.auditLog.create({
           data: { action: "CREATE", entity: "DictionaryWord", entityId: w.id, userId: u.id, wordId: w.id, changes: JSON.stringify({ spanish: w.spanish, nasaYuwe: w.nasaYuwe, category: w.category, propuesta: e.numero, responsable: u.nombre }) },
         })
