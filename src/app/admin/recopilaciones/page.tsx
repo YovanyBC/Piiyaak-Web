@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { AdminPageHeader } from "@/components/admin/admin-page-header"
 import { Button } from "@/components/ui/button"
@@ -41,6 +41,8 @@ export default function RecopilacionesPage() {
   const [tema, setTema] = useState("")
   const [ocupada, setOcupada] = useState("")
   const propuestas = cual === PROPUESTAS
+  /** Lo último que se está guardando: aprobar espera a que termine. */
+  const guardando = useRef<Promise<unknown>>(Promise.resolve())
 
   useEffect(() => {
     let vivo = true
@@ -83,7 +85,9 @@ export default function RecopilacionesPage() {
     const poner = (x: Partial<EntradaVista>) => setEntradas((l) => l?.map((y) => (y.id === e.id ? { ...y, ...x } : y)) ?? l)
     poner(cambio)
     try {
-      await pedir(`/api/admin/recopilaciones/${e.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cambio) })
+      const envio = pedir(`/api/admin/recopilaciones/${e.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cambio) })
+      guardando.current = Promise.all([guardando.current, envio.then(() => true, () => false)]).then(([, bien]) => bien)
+      await envio
       setError("")
     } catch (x) {
       poner({ decision: antes.decision, nota: antes.nota, forma: antes.forma, espanol: antes.espanol, categoria: antes.categoria })
@@ -94,6 +98,8 @@ export default function RecopilacionesPage() {
   async function aprobar(e: EntradaVista) {
     setOcupada(e.id)
     try {
+      // Si la corrección no se guardó, no se aprueba la forma vieja.
+      if ((await guardando.current) === false) return
       const r = await pedir<{ fichaId: string }>(`/api/admin/recopilaciones/${e.id}/aprobar`, { method: "POST" })
       setEntradas((l) => l?.map((y) => (y.id === e.id ? { ...y, fichaId: r.fichaId, decision: "FICHA" } : y)) ?? l)
       setError("")
@@ -231,7 +237,7 @@ function Editable({ e, guardar }: { e: EntradaVista; guardar: (e: EntradaVista, 
           <option key={c} value={c}>{c}</option>
         ))}
       </select>
-      {e.otraForma && (
+      {e.otraForma && e.otraForma !== e.forma && (
         <button type="button" className="min-h-10 text-left text-sm underline underline-offset-2" onClick={() => void guardar(e, { forma: e.otraForma! })}>
           {"Usar "}
           <span lang="pbb" className="font-semibold">{e.otraForma}</span>
