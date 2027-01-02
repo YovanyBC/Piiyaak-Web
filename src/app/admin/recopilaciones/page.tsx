@@ -235,7 +235,6 @@ function Dibujo({ e, ocupada, subir }: { e: EntradaVista; ocupada: boolean; subi
   return (
     <div className="w-28 space-y-1">
       {e.fotoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
         <img src={e.fotoUrl} alt={`Dibujo de ${e.espanol}`} loading="lazy" className="aspect-square w-full rounded-md bg-crema object-contain" />
       ) : (
         <div className="flex aspect-square w-full items-center justify-center rounded-md border border-dashed border-input text-center text-xs text-muted-foreground">Sin dibujo</div>
