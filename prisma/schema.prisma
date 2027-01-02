@@ -589,6 +589,10 @@ model EntradaRecopilada {
   audioUrl      String?  @db.VarChar(500)           // enlace a la fuente
   fotoUrl       String?  @db.VarChar(500)
   dudosa        Boolean  @default(false)            // la lectura del escaneo no es segura
+  categoria     String?  @db.VarChar(40)
+  otraForma     String?                             // otra escritura posible, para escoger
+  fichaDestino  String?                             // ficha que ya existe y a la que le falta la forma de Wila
+  fichaId       String?                             // ficha donde quedó al aprobarla
   decision      String?  @db.VarChar(20)            // VARIANTE, FICHA, CORREGIR, NO, PREGUNTAR
   nota          String?  @db.Text
   revisadaPor   String?

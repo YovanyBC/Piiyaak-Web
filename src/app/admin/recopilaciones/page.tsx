@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { AdminPageHeader } from "@/components/admin/admin-page-header"
 import { Button } from "@/components/ui/button"
@@ -23,19 +23,26 @@ const DECISION: [string, string][] = [
   ["NO", "No agregar"],
   ["PREGUNTAR", "Preguntar"],
 ]
+const CATEGORIAS = ["sustantivo", "verbo", "adjetivo", "adverbio", "numeral", "interrogativo", "expresion"]
+const PROPUESTAS = "propuestas-wila"
 const POR_PAGINA = 50
 const campo = "min-h-10 rounded-md border border-input bg-background px-2 text-sm"
 
 /** /admin/recopilaciones — palabras de otras fuentes, al lado de lo que ya tiene PIIYAAK. Solo las ve el equipo. */
 export default function RecopilacionesPage() {
   const [lista, setLista] = useState<{ id: string; nombre: string }[]>([])
-  const [cual, setCual] = useState("kwesx-yuwe")
+  const [cual, setCual] = useState(PROPUESTAS)
   const [entradas, setEntradas] = useState<EntradaVista[] | null>(null)
   const [error, setError] = useState("")
   const [q, setQ] = useState("")
   const [res, setRes] = useState("")
   const [dec, setDec] = useState("")
   const [pagina, setPagina] = useState(0)
+  const [tema, setTema] = useState("")
+  const [ocupada, setOcupada] = useState("")
+  const propuestas = cual === PROPUESTAS
+  /** Lo último que se está guardando: aprobar espera a que termine. */
+  const guardando = useRef<Promise<unknown>>(Promise.resolve())
 
   useEffect(() => {
     let vivo = true
@@ -58,42 +65,69 @@ export default function RecopilacionesPage() {
       (entradas ?? []).filter(
         (e) =>
           (!res || e.resultado === res) &&
+          (!tema || e.tema === tema) &&
           (!dec || (dec === "SIN" ? !e.decision : e.decision === dec)) &&
           (!k || claveBusqueda(`${e.forma} ${e.espanol}`).includes(k))
       ),
-    [entradas, res, dec, k]
+    [entradas, res, tema, dec, k]
   )
   const cuenta = useMemo(() => {
     const c: Record<string, number> = {}
     for (const e of entradas ?? []) c[e.resultado] = (c[e.resultado] ?? 0) + 1
     return c
   }, [entradas])
+  const temas = useMemo(() => [...new Set((entradas ?? []).map((e) => e.tema).filter((t): t is string => !!t))], [entradas])
   const paginas = Math.max(1, Math.ceil(filtradas.length / POR_PAGINA))
   const actual = Math.min(pagina, paginas - 1)
 
-  async function guardar(e: EntradaVista, cambio: { decision?: string | null; nota?: string | null }) {
+  async function guardar(e: EntradaVista, cambio: Partial<Pick<EntradaVista, "decision" | "nota" | "forma" | "espanol" | "categoria">>) {
     const antes = e
     const poner = (x: Partial<EntradaVista>) => setEntradas((l) => l?.map((y) => (y.id === e.id ? { ...y, ...x } : y)) ?? l)
     poner(cambio)
     try {
-      await pedir(`/api/admin/recopilaciones/${e.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cambio) })
+      const envio = pedir(`/api/admin/recopilaciones/${e.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cambio) })
+      guardando.current = Promise.all([guardando.current, envio.then(() => true, () => false)]).then(([, bien]) => bien)
+      await envio
       setError("")
     } catch (x) {
-      poner({ decision: antes.decision, nota: antes.nota })
+      poner({ decision: antes.decision, nota: antes.nota, forma: antes.forma, espanol: antes.espanol, categoria: antes.categoria })
       setError((x as Error).message)
+    }
+  }
+
+  async function aprobar(e: EntradaVista) {
+    setOcupada(e.id)
+    try {
+      // Si la corrección no se guardó, no se aprueba la forma vieja.
+      if ((await guardando.current) === false) return
+      const r = await pedir<{ fichaId: string }>(`/api/admin/recopilaciones/${e.id}/aprobar`, { method: "POST" })
+      setEntradas((l) => l?.map((y) => (y.id === e.id ? { ...y, fichaId: r.fichaId, decision: "FICHA" } : y)) ?? l)
+      setError("")
+    } catch (x) {
+      setError(`${e.forma}: ${(x as Error).message}`)
+    } finally {
+      setOcupada("")
     }
   }
 
   return (
     <div className="space-y-4">
-      <AdminPageHeader title="Palabras por revisar" description="Palabras de otras fuentes junto a las de PIIYAAK. Solo las ve el equipo; marcar una decisión no cambia ninguna ficha." />
+      <AdminPageHeader title="Palabras por revisar" description={propuestas ? "Corrige la forma, el español o la categoría y pulsa Aprobar para crear la ficha." : "Palabras de otras fuentes junto a las de PIIYAAK. Solo las ve el equipo; marcar una decisión no cambia ninguna ficha."} />
       <div className="flex flex-wrap gap-2">
-        <select aria-label="Recopilación" className={campo} value={cual} onChange={(e) => { setEntradas(null); setPagina(0); setCual(e.target.value) }}>
+        <select aria-label="Recopilación" className={campo} value={cual} onChange={(e) => { setEntradas(null); setPagina(0); setTema(""); setRes(""); setDec(""); setCual(e.target.value) }}>
           {(lista.length ? lista : [{ id: cual, nombre: "Cargando…" }]).map((r) => (
             <option key={r.id} value={r.id}>{r.nombre}</option>
           ))}
         </select>
         <input aria-label="Buscar" className={campo} placeholder="Buscar…" value={q} onChange={(e) => { setQ(e.target.value); setPagina(0) }} />
+        {temas.length > 1 && (
+          <select aria-label="Grupo" className={campo} value={tema} onChange={(e) => { setTema(e.target.value); setPagina(0) }}>
+            <option value="">Todos los grupos</option>
+            {temas.map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+        )}
         <select aria-label="Comparación" className={campo} value={res} onChange={(e) => { setRes(e.target.value); setPagina(0) }}>
           <option value="">Todas ({entradas?.length ?? 0})</option>
           {Object.entries(RESULTADO).map(([id, n]) => (
@@ -115,8 +149,14 @@ export default function RecopilacionesPage() {
         {filtradas.slice(actual * POR_PAGINA, (actual + 1) * POR_PAGINA).map((e) => (
           <li key={e.id} className="grid gap-3 p-3 md:grid-cols-[1fr_1fr_14rem]">
             <div>
-              <p lang="pbb" className="font-semibold text-primary">{e.forma}</p>
-              <p className="text-sm">{e.espanol}</p>
+              {propuestas && !e.fichaId ? (
+                <Editable e={e} guardar={guardar} />
+              ) : (
+                <>
+                  <p lang="pbb" className="font-semibold text-primary">{e.forma}</p>
+                  <p className="text-sm">{e.espanol}</p>
+                </>
+              )}
               {e.ejemplo && <p className="mt-1 text-sm text-muted-foreground">{e.ejemplo}</p>}
               <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                 {[e.tema, e.referencia].filter(Boolean).join(" · ")}
@@ -135,12 +175,21 @@ export default function RecopilacionesPage() {
               ))}
             </div>
             <div className="space-y-2">
-              <select aria-label={`Decisión para ${e.forma}`} className={`${campo} w-full`} value={e.decision ?? ""} onChange={(x) => void guardar(e, { decision: x.target.value || null })}>
+              {propuestas &&
+                (e.fichaId ? (
+                  <p className="text-sm font-medium">
+                    {"Aprobada. "}
+                    <Link className="underline underline-offset-2" href={`/palabra/${e.fichaId}`} target="_blank">Ver ficha</Link>
+                  </p>
+                ) : (
+                  <Button className="w-full" disabled={ocupada !== ""} onClick={() => void aprobar(e)}>{ocupada === e.id ? "Creando…" : "Aprobar"}</Button>
+                ))}
+              {!e.fichaId && <select aria-label={`Decisión para ${e.forma}`} className={`${campo} w-full`} value={e.decision ?? ""} onChange={(x) => void guardar(e, { decision: x.target.value || null })}>
                 <option value="">Sin decidir</option>
-                {DECISION.map(([id, n]) => (
+                {DECISION.filter(([id]) => !propuestas || id === "NO" || id === "PREGUNTAR").map(([id, n]) => (
                   <option key={id} value={id}>{n}</option>
                 ))}
-              </select>
+              </select>}
               <input
                 aria-label={`Nota para ${e.forma}`}
                 className={`${campo} w-full`}
@@ -158,6 +207,41 @@ export default function RecopilacionesPage() {
           <span>{`${actual + 1} de ${paginas}`}</span>
           <Button variant="outline" disabled={actual >= paginas - 1} onClick={() => setPagina(actual + 1)}>Siguiente</Button>
         </div>
+      )}
+    </div>
+  )
+}
+
+/** La propuesta, lista para corregir. Se guarda al salir de cada casilla. */
+function Editable({ e, guardar }: { e: EntradaVista; guardar: (e: EntradaVista, c: Partial<Pick<EntradaVista, "forma" | "espanol" | "categoria">>) => Promise<void> }) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      <input
+        key={`f${e.forma}`}
+        lang="pbb"
+        aria-label={`Forma de ${e.espanol}`}
+        className={`${campo} font-semibold text-primary`}
+        defaultValue={e.forma}
+        onBlur={(x) => x.target.value.trim() && x.target.value.trim() !== e.forma && void guardar(e, { forma: x.target.value.trim() })}
+      />
+      <input
+        key={`e${e.espanol}`}
+        aria-label={`Español de ${e.forma}`}
+        className={campo}
+        defaultValue={e.espanol}
+        onBlur={(x) => x.target.value.trim() && x.target.value.trim() !== e.espanol && void guardar(e, { espanol: x.target.value.trim() })}
+      />
+      <select aria-label={`Categoría de ${e.forma}`} className={campo} value={e.categoria ?? ""} onChange={(x) => void guardar(e, { categoria: x.target.value || null })}>
+        <option value="">Sin categoría</option>
+        {[...new Set([...CATEGORIAS, ...(e.categoria ? [e.categoria] : [])])].map((c) => (
+          <option key={c} value={c}>{c}</option>
+        ))}
+      </select>
+      {e.otraForma && e.otraForma !== e.forma && (
+        <button type="button" className="min-h-10 text-left text-sm underline underline-offset-2" onClick={() => void guardar(e, { forma: e.otraForma! })}>
+          {"Usar "}
+          <span lang="pbb" className="font-semibold">{e.otraForma}</span>
+        </button>
       )}
     </div>
   )
