@@ -574,6 +574,29 @@ model PerfilVerbal {
   actualizadoEn DateTime     @updatedAt
 }
 
+/// Palabras recopiladas de otros diccionarios y aplicaciones. Solo se ven en el panel:
+/// no son fichas ni escrituras, y nada de aquí sale al sitio, a la búsqueda ni a la app.
+model EntradaRecopilada {
+  id            String   @id @default(cuid())
+  recopilacion  String   @db.VarChar(40)            // kwesx-yuwe, tierradentro-2005
+  numero        Int
+  territorioId  String?
+  tema          String?  @db.VarChar(80)
+  forma         String                              // como está en la fuente
+  espanol       String   @db.VarChar(500)
+  ejemplo       String?  @db.Text
+  referencia    String?                             // pág. 51
+  audioUrl      String?  @db.VarChar(500)           // enlace a la fuente
+  fotoUrl       String?  @db.VarChar(500)
+  dudosa        Boolean  @default(false)            // la lectura del escaneo no es segura
+  decision      String?  @db.VarChar(20)            // VARIANTE, FICHA, CORREGIR, NO, PREGUNTAR
+  nota          String?  @db.Text
+  revisadaPor   String?
+  actualizadoEn DateTime @updatedAt
+
+  @@unique([recopilacion, numero])
+}
+
 model Relacion {
   fichaId       String
   relacionadaId String
