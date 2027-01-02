@@ -83,6 +83,19 @@ describe("nextauth jwt inactivity timeout (B1.6)", () => {
     expect(dead).toBeNull()
   })
 
+  it("desde la app dura mas: 180 dias, y 30 si es admin", async () => {
+    vi.setSystemTime(new Date("2026-09-11T10:00:00Z"))
+    const base = Math.floor(Date.now() / 1000)
+    const en = async (fecha: string, rol: string) => {
+      vi.setSystemTime(new Date(fecha))
+      return jwt({ token: { ...(tokenWith(base, rol) as object), app: true }, user: undefined } as never)
+    }
+    expect(await en("2027-02-11T10:00:00Z", "user")).not.toBeNull()
+    expect(await en("2027-03-20T10:00:00Z", "user")).toBeNull()
+    expect(await en("2026-10-01T10:00:00Z", "admin")).not.toBeNull()
+    expect(await en("2026-10-20T10:00:00Z", "admin")).toBeNull()
+  })
+
   it("el editor tiene el limite largo de usuario normal", async () => {
     vi.setSystemTime(new Date("2026-09-11T10:00:00Z"))
     const base = Math.floor(Date.now() / 1000)
