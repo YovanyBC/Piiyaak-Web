@@ -35,7 +35,12 @@ export const ADMIN_INACTIVITY_LIMIT_S = 3 * 3600;
 export const USER_INACTIVITY_LIMIT_S = 30 * 24 * 3600;
 export const ACTIVITY_WRITE_THROTTLE_S = 5 * 60;
 
-function limitFor(role?: string): number {
+/** En la app nadie debería volver a entrar cada rato: 180 días sin usarla; 30 para administradores. */
+export const APP_INACTIVITY_LIMIT_S = 180 * 24 * 3600;
+export const APP_ADMIN_INACTIVITY_LIMIT_S = 30 * 24 * 3600;
+
+function limitFor(role?: string, app?: boolean): number {
+  if (app) return role === "admin" ? APP_ADMIN_INACTIVITY_LIMIT_S : APP_INACTIVITY_LIMIT_S;
   return role === "admin" ? ADMIN_INACTIVITY_LIMIT_S : USER_INACTIVITY_LIMIT_S;
 }
 
@@ -86,6 +91,7 @@ export async function authorizeCredentials(
     email: user.email,
     name: user.name,
     role: user.role,
+    ...((credentials as { app?: string }).app === "1" ? { app: true } : {}),
   };
 }
 
@@ -145,6 +151,8 @@ export const authOptions: NextAuthOptions = {
   ],
   session: {
     strategy: "jwt",
+    // Tope de la cookie; cada sesión se cierra antes según `limitFor`.
+    maxAge: APP_INACTIVITY_LIMIT_S,
   },
   callbacks: {
     // B1.2/B1.3: credenciales exigen email verificado. Google crea la cuenta
@@ -209,6 +217,7 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.id = user.id;
         token.role = (user as { role?: string }).role;
+        if ((user as { app?: boolean }).app) token.app = true;
         (token as JWT & { lastActivity?: number }).lastActivity = now;
         return token;
       }
@@ -219,7 +228,8 @@ export const authOptions: NextAuthOptions = {
           ? ((token as JWT & { lastActivity?: number }).lastActivity as number)
           : now;
       const limit = limitFor(
-        (token as JWT & { role?: string }).role as string | undefined
+        (token as JWT & { role?: string }).role as string | undefined,
+        token.app === true
       );
 
       if (now - last > limit) {

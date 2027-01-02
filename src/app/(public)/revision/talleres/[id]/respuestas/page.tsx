@@ -104,7 +104,7 @@ export default function RespuestasPage() {
           }, "")
         }}>
           <label className="text-sm font-medium">
-            {`Siguiente encuentro con las ${pendientes} pendientes`}
+            {`Siguiente encuentro (${pendientes} por revisar)`}
             <Input type="date" required className="mt-1 w-44" value={fecha} onChange={(e) => setFecha(e.target.value)} />
           </label>
           <Button type="submit">Crear</Button>

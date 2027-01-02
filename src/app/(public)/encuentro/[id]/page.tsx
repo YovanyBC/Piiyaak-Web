@@ -108,7 +108,7 @@ export default function EncuentroPage() {
     const cambios = Object.values(mios).filter((a) => [a.dibujo, a.nasa, a.espanol].includes("CAMBIAR")).length
     const omitidas = e.fichas.map((f, n) => [f, n] as const).filter(([f]) => mios[f.id]?.omitida || !mios[f.id])
     return (
-      <main ref={arriba} className="mx-auto max-w-md space-y-5 px-4 py-8 text-center">
+      <main ref={arriba} className="scroll-mt-20 mx-auto max-w-md space-y-5 px-4 py-8 text-center">
         <FranjaChumbe className="rounded-full" />
         <h1 className="font-serif text-3xl font-bold text-primary">¡Gracias por su palabra!</h1>
         <p>{`Revisó ${total - omitidas.length} de ${total} palabras y sugirió cambios en ${cambios}.`}</p>
@@ -138,14 +138,13 @@ export default function EncuentroPage() {
     setMios((m) => ({ ...m, [f.id]: final }))
     if (e.abierto) {
       anotar(id, persona, f.id, final)
-      setQuedan((n) => Math.max(n, 1))
       void enviar()
     }
     ir(i + 1)
   }
 
   return (
-    <main ref={arriba} className="mx-auto max-w-md px-4 pb-32 pt-4">
+    <main ref={arriba} className="scroll-mt-20 mx-auto max-w-md px-4 pb-32 pt-4">
       <div className="mb-3 flex items-center gap-3">
         <button type="button" aria-label="Palabra anterior" disabled={i === 0} className="flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30" onClick={() => ir(i - 1)}>
           <ArrowLeft className="h-5 w-5" aria-hidden />
