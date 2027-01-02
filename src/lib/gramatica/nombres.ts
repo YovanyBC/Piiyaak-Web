@@ -1,7 +1,7 @@
 /**
  * Sufijos de los nombres y de las palabras de lugar en Kwẽe Zi'j, según el
  * equipo (2-1-2027): -nxak «con» (Alkunxak, con perro), -t «en» (Yatt, Tasxt)
- * y -uh «desde» (Tasxuh, desde abajo). Solo se arma lo que esas reglas cubren.
+ * y -uh, -h «desde» (Yatuh, desde la casa; Jibah, desde el caballo). Solo se arma lo que esas reglas cubren.
  */
 import { normalizaForma } from "@/lib/nasa-yuwe/normaliza"
 import type { Conjugacion } from "./conjugaciones"
@@ -11,8 +11,11 @@ export type NombreParaSufijos = { forma: string; spanish: string; categoria: str
 
 const VOCAL = /[aeiouãẽĩõũ]'?$/
 
-/** «Desde»: -uh tras consonante; si termina en u solo se le pone -h, y en a, e, i, -ju. Otras finales no están confirmadas. */
-const desde = (r: string) => (!VOCAL.test(r) ? "uh" : r.endsWith("u") ? "h" : /[aei]$/.test(r) ? "ju" : null)
+/**
+ * «Desde»: -uh tras consonante (Yatuh); tras vocal, la vocal queda aspirada: -h (Jibah, Paguh),
+ * y al final de la oración también -hu (Jibahu, Kusehu). Si la palabra termina en h o saltillo, falta confirmarlo.
+ */
+const desde = (r: string): string[] => (/['h]$/.test(r) ? [] : VOCAL.test(r) ? ["h", "hu"] : ["uh"])
 
 const mayus = (s: string) => s.charAt(0).toLocaleUpperCase("es") + s.slice(1)
 /** «Perro, perra» → perro; «Abajo de» → abajo. */
@@ -23,16 +26,16 @@ export function formasDeNombre(n: NombreParaSufijos): Conjugacion[] {
   if (!r || /\s/.test(r)) return []
   const es = primera(n.spanish)
   const out: Conjugacion[] = []
-  const pon = (piezas: Pieza[], significado: string) =>
-    out.push({ forma: mayus(piezas.map((p) => p.texto).join("")), persona: null, significado, traducida: true, piezas })
+  const pon = (piezas: Pieza[], significado: string, tambien: string[] = []) =>
+    out.push({ forma: mayus(piezas.map((p) => p.texto).join("")), persona: null, significado, traducida: true, piezas, ...(tambien.length ? { tambien: tambien.map(mayus) } : {}) })
   const raiz = (texto: string): Pieza => ({ texto, clave: "raiz" })
 
   if (n.categoria === "sustantivo") {
     if (n.esLugar) {
       pon([raiz(r), { texto: "t", clave: "lugar" }], `en ${es}`)
-      const d = desde(r)
-      if (d) pon([raiz(r), { texto: d, clave: "desde" }], `desde ${es}`)
     }
+    const [d, otra] = desde(r)
+    if (d) pon([raiz(r), { texto: d, clave: "desde" }], `desde ${es}`, otra ? [r + otra] : [])
     pon([raiz(r), { texto: "nxak", clave: "con" }], `con ${es}`)
   } else if (n.categoria === "adverbio" && /[^aeiouãẽĩõũy]t$/.test(r)) {
     // Tasxt = tasx + t; con -uh, desde allá: Tasxuh.

@@ -68,6 +68,7 @@ const NAV_GROUPS: NavGroup[] = [
       { title: "Ejemplos", href: "/admin/ejemplos", icon: Quote },
       { title: "Gramática", href: "/admin/gramatica", icon: Shapes },
       { title: "Recopilación", href: "/admin/recopilacion", icon: FileStack, adminOnly: true },
+      { title: "Palabras por revisar", href: "/admin/recopilaciones", icon: FileStack },
       { title: "Fuentes y obras", href: "/admin/fuentes", icon: BookMarked, adminOnly: true },
     ],
   },

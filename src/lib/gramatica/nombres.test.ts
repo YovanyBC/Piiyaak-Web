@@ -5,17 +5,17 @@ const f = (forma: string, spanish: string, categoria: string, esLugar = false) =
 
 describe("sufijos de nombre en Kwẽe Zi'j", () => {
   it("con: Alkunxak, Yafxnxak, Jibanxak", () => {
-    expect(f("Alku", "Perro, perra", "sustantivo")).toEqual(["Alkunxak — con perro"])
-    expect(f("Yafx", "Ojo", "sustantivo")).toEqual(["Yafxnxak — con ojo"])
-    expect(f("Jiba", "Caballo, yegua", "sustantivo")).toEqual(["Jibanxak — con caballo"])
+    expect(f("Alku", "Perro, perra", "sustantivo")).toEqual(["Alkuh — desde perro", "Alkunxak — con perro"])
+    expect(f("Yafx", "Ojo", "sustantivo")).toEqual(["Yafxuh — desde ojo", "Yafxnxak — con ojo"])
+    expect(f("Jiba", "Caballo, yegua", "sustantivo")).toEqual(["Jibah — desde caballo", "Jibanxak — con caballo"])
   })
   it("en y desde, solo con los lugares", () => {
     expect(f("Yat", "Casa", "sustantivo", true)).toEqual(["Yatt — en casa", "Yatuh — desde casa", "Yatnxak — con casa"])
   })
-  it("desde, cuando termina en vocal: -h tras u, -ju tras a, e, i", () => {
-    const desde = (w: string) => f(w, "Lugar", "sustantivo", true).filter((x) => x.endsWith("desde lugar"))
-    expect([desde("Tu"), desde("Ta"), desde("Te"), desde("Ti")].map((x) => x[0]!.split(" ")[0])).toEqual(["Tuh", "Taju", "Teju", "Tiju"])
-    expect(desde("To")).toEqual([]) // sin confirmar
+  it("desde: Yatuh; tras vocal, -h o -hu (Jibah, Paguh, Kusehu)", () => {
+    const d = (w: string) => formasDeNombre({ forma: w, spanish: "Algo", categoria: "sustantivo" }).filter((x) => x.significado === "desde algo").map((x) => [x.forma, ...(x.tambien ?? [])])
+    expect([d("Yat"), d("Jiba"), d("Pagu"), d("Kuse")]).toEqual([[["Yatuh"]], [["Jibah", "Jibahu"]], [["Paguh", "Paguhu"]], [["Kuseh", "Kusehu"]]])
+    expect([d("Yu'"), d("Peh")]).toEqual([[], []]) // sin confirmar
   })
   it("de Tasxt sale Tasxuh, y cada una se parte en base y sufijo", () => {
     expect(f("Tasxt", "Abajo de", "adverbio")).toEqual(["Tasxuh — desde abajo"])

@@ -95,3 +95,13 @@ describe("migración de las terminaciones por territorio (embebida)", () => {
     expect(M.sentencias).toEqual([sql])
   })
 })
+
+describe("migración de las palabras recopiladas (embebida)", () => {
+  it("la suma y la sentencia coinciden con el archivo de Prisma", async () => {
+    const { MIGRACION_ENTRADA_RECOPILADA: M } = await import("./migracion-entrada-recopilada")
+    const ruta = join(process.cwd(), "prisma/migrations", M.nombre, "migration.sql")
+    expect(createHash("sha256").update(readFileSync(ruta)).digest("hex")).toBe(M.checksum)
+    const sql = readFileSync(ruta, "utf8").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n").trim().replace(/;$/, "")
+    expect(M.sentencias).toEqual([sql])
+  })
+})
