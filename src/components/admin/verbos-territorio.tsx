@@ -374,12 +374,14 @@ export function ImportarVerbos() {
   )
 }
 
-const CAMPOS_SEIS: [keyof PerfilVerbal & ("personas" | "pasado" | "negacion" | "quiere" | "futuro"), string][] = [
+const CAMPOS_SEIS: [keyof PerfilVerbal & ("personas" | "pasado" | "negacion" | "quiere" | "futuro" | "pregunta" | "preguntaEstado"), string][] = [
   ["personas", "Persona"],
   ["pasado", "Ayer o antes"],
   ["negacion", "No"],
   ["quiere", "Quiere"],
   ["futuro", "Futuro"],
+  ["pregunta", "Pregunta"],
+  ["preguntaEstado", "Pregunta (querer, ser, estar)"],
 ]
 const CAMPOS_UNO: [keyof PerfilVerbal & ("saltillo" | "seEsta" | "seEstaEl" | "seEstaEllos" | "reciente" | "negacionDescriptivoEl" | "vaAYo" | "invitacion" | "prohibitivo" | "agente" | "aVerbo" | "gerundio" | "orden" | "ordenPlural"), string][] = [
   ["saltillo", "Lo hace ahora"],

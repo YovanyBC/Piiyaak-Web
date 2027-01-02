@@ -6,7 +6,7 @@
 import type { PrismaClient } from "@prisma/client"
 import { conjugar } from "@/lib/gramatica/conjugaciones"
 import { perfilDe } from "@/lib/gramatica/verbos-datos"
-import { verbosConClase } from "@/lib/gramatica/datos"
+import { nombresConSufijos, verbosConClase } from "@/lib/gramatica/datos"
 import { describirRasgos, type Rasgos } from "@/lib/gramatica/rasgos"
 import { significadoDe } from "@/lib/fichas/territorio-formas"
 import { claveBusqueda } from "@/lib/nasa-yuwe/normaliza"
@@ -51,12 +51,13 @@ export function entradasDeEjemplo(e: { lenta: string; rapida: string | null; es:
 
 export async function armarIndice(db: PrismaClient): Promise<EntradaIndice[]> {
   const visible = { in: ["VALIDADO", "SEGUN_FUENTE"] as ("VALIDADO" | "SEGUN_FUENTE")[] }
-  const [formas, verbos, significados, ejemplos, palabras] = await Promise.all([
+  const [formas, verbos, nombres, significados, ejemplos, palabras] = await Promise.all([
     db.formaGramatical.findMany({
       where: { estado: visible, escritura: { eliminadoEn: null } },
       select: { forma: true, significado: true, rasgos: true, escritura: { select: { fichaId: true } } },
     }),
     verbosConClase(db),
+    nombresConSufijos(db).catch(() => []),
     // Lo que una forma quiere decir solo en su territorio.
     db.escritura
       .findMany({ where: { eliminadoEn: null, estado: visible, ficha: { eliminadoEn: null } }, select: { fichaId: true, forma: true, rasgos: true } })
@@ -94,6 +95,11 @@ export async function armarIndice(db: PrismaClient): Promise<EntradaIndice[]> {
           ya.add(`${v.id}|${k}`)
           out.push({ fichaId: v.id, tipo: "conjugacion", texto: forma, detalle: c.significado, claves: [k, ...(c.traducida && i === 0 ? enEspanol(c.significado) : [])] })
         }
+  for (const n of nombres)
+    for (const c of n.formas) {
+      const k = claveBusqueda(c.forma)
+      if (!ya.has(`${n.id}|${k}`)) out.push({ fichaId: n.id, tipo: "forma", texto: c.forma, detalle: c.significado, claves: [k, claveBusqueda(c.significado)] })
+    }
   for (const s of significados) {
     const es = significadoDe(s.rasgos)
     if (es) out.push({ fichaId: s.fichaId, tipo: "forma", texto: s.forma, detalle: es, claves: [claveBusqueda(s.forma), ...claves(es).filter((k) => k.length > 3)] })

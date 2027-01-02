@@ -56,7 +56,7 @@
   {"espanol": "Cortar", "raiz": "Waka", "datos": {"clase": "ACCION"}},
   {"espanol": "Coser", "raiz": "Kaç", "datos": {"clase": "ACCION", "vocal": "u"}},
   {"espanol": "Cultivar", "raiz": "Ehe'", "datos": {"clase": "ACCION", "vocal": "a"}, "nota": "Vocal «a»: por probar con hablantes."},
-  {"espanol": "Dar", "raiz": "Ũsu's", "datos": {"clase": "ACCION", "vocal": "u", "otraRaiz": "Ũs", "otraVocal": "e"}, "nota": "Se usan Ũsu's y Ũs."},
+  {"espanol": "Dar", "raiz": "Ũsu's", "datos": {"clase": "ACCION", "vocal": "u", "otraRaiz": "Ũs"}, "nota": "Se usan Ũsu's y Ũs: Ũsth, acabo de dar; Ũsu'th, doy."},
   {"espanol": "Dar de tomar", "raiz": "Yus", "datos": {"clase": "ACCION", "vocal": "u"}},
   {"espanol": "Decir", "raiz": "Jĩ", "datos": {"clase": "ACCION"}},
   {"espanol": "Defender", "raiz": "Nwe'w", "datos": {"clase": "ACCION", "vocal": "e"}},

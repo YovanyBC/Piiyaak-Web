@@ -8,5 +8,5 @@ export async function GET(req: NextRequest) {
   if (!ficha) return NextResponse.json({ formas: [] })
   const territorio = req.nextUrl.searchParams.get("territorio") || "wila"
   const [formas, c] = await Promise.all([formasDeFicha(db, ficha).catch(() => []), conjugacionesDeFicha(db, ficha, territorio).catch(() => null)])
-  return NextResponse.json({ formas, conjugaciones: c?.grupos ?? [], territorioId: c?.territorioId ?? "wila", piezas: c?.piezas ?? {}, agente: c?.agente ?? null, vieneDe: c?.vieneDe ?? null }, { headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" } })
+  return NextResponse.json({ formas, conjugaciones: c?.grupos ?? [], territorioId: c?.territorioId ?? "wila", piezas: c?.piezas ?? {}, agente: c?.agente ?? null, vieneDe: c?.vieneDe ?? null, nombre: c?.nombre ?? [], partes: c?.partes ?? null }, { headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" } })
 }

@@ -24,8 +24,11 @@ export const TIEMPOS_VERBO = {
   costumbre: "Costumbre / estaba",
   lejano: "Ayer o antes",
   reciente: "Desde anoche",
-  negacion: "No",
+  negacion: "No (acaba de)",
+  noReciente: "No, desde anoche",
+  noLejano: "No, ayer o antes",
   querer: "Quiere…",
+  noQuerer: "No quiere…",
   va: "Va a… (yo)",
   futuro: "Futuro",
   invitacion: "Invitación (vamos a…)",
@@ -35,8 +38,20 @@ export const TIEMPOS_VERBO = {
   gerundio: "…-ando (haciéndolo)",
   deber: "Debe…",
   agente: "El que lo hace",
+  preguntaCumplida: "¿Lo hizo?",
+  preguntaPresente: "¿Lo hace ahora?",
+  preguntaQuerer: "¿Quiere…?",
 } as const
 export type TiempoVerbo = keyof typeof TIEMPOS_VERBO
+
+/** Los tiempos, agrupados por lo que la persona quiere decir. */
+export const GRUPOS_TIEMPO: { id: string; nombre: string; tiempos: TiempoVerbo[] }[] = [
+  { id: "afirmar", nombre: "Decir", tiempos: ["cumplida", "presente", "proceso", "noVisto", "costumbre", "lejano", "reciente", "va", "futuro"] },
+  { id: "negar", nombre: "Decir que no", tiempos: ["negacion", "noReciente", "noLejano", "noQuerer", "prohibicion"] },
+  { id: "preguntar", nombre: "Preguntar", tiempos: ["preguntaPresente", "preguntaCumplida", "preguntaQuerer"] },
+  { id: "pedir", nombre: "Querer y pedir", tiempos: ["querer", "invitacion", "orden"] },
+  { id: "otras", nombre: "Otras formas", tiempos: ["gerundio", "a", "deber", "agente"] },
+]
 
 /** Lo que se guarda de un verbo en la escritura de cada territorio. */
 export type DatosVerbo = {
@@ -57,7 +72,7 @@ export type DatosVerbo = {
   excepciones?: Record<string, string>
 }
 /** Cada trozo de una palabra, con la clave que dice qué es (ver piezas-verbo.ts). */
-export type ClavePieza = "raiz" | "vocal" | "persona" | "saltillo" | "seEsta" | "pasado" | "reciente" | "negacion" | "quiere" | "futuro" | "invitacion" | "prohibitivo" | "agente" | "orden" | "ordenPlural" | "aVerbo" | "gerundio"
+export type ClavePieza = "raiz" | "vocal" | "persona" | "saltillo" | "seEsta" | "pasado" | "reciente" | "negacion" | "quiere" | "futuro" | "invitacion" | "prohibitivo" | "agente" | "orden" | "ordenPlural" | "aVerbo" | "gerundio" | "pregunta" | "con" | "lugar" | "desde"
 export type Pieza = { texto: string; clave: ClavePieza; persona?: PersonaVerbo }
 /** formas: la primera es la principal; piezas: las de la principal (vacío si es una excepción). */
 export type FormaVerbo = { tiempo: TiempoVerbo; persona: PersonaVerbo | null; formas: string[]; piezas: Pieza[]; excepcion?: boolean }
@@ -246,6 +261,24 @@ function conjugarRaiz(raiz: string, v: DatosVerbo, p: PerfilVerbal): ResultadoVe
   seis("reciente", (i) => [[...R(r), { texto: p.reciente, clave: "reciente" }, per(i)]])
   seis("negacion", (i) => [[...R(r), ...(desc && i === 2 ? [{ texto: p.negacionDescriptivoEl, clave: "negacion" as const, persona: "3s" as const }] : partir(p.negacion[i]!, "negacion", i, p))]])
   seis("querer", (i) => [conVocal("querer") ? tema && [...T(tema), ...partir(p.quiere[i]!, "quiere", i, p)] : [...R(anteC), ...partir(p.quiere[i]!, "quiere", i, p)]])
+  // No quiere: … + wẽe + la negación; con él / ella, -me' como en los descriptivos (wẽeme').
+  const wee = partir(p.quiere[0], "quiere", 0, p)[0]!
+  const noQ = (i: number): Pieza[] => [{ texto: wee.texto, clave: "quiere" }, ...(i === 2 ? [{ texto: p.negacionDescriptivoEl, clave: "negacion" as const, persona: "3s" as const }] : partir(p.negacion[i]!, "negacion", i, p))]
+  const baseQuerer = conVocal("querer") ? tema && T(tema) : R(anteC)
+  seis("noQuerer", (i) => [baseQuerer && [...baseQuerer, ...noQ(i)]])
+  // No lo hizo hace poco / ayer: raíz + mee + el tiempo (dehmeetxi'th, dehmeeku'th).
+  const mee = partir(p.negacion[0], "negacion", 0, p)[0]!
+  seis("noReciente", (i) => [[...R(r), mee, { texto: p.reciente, clave: "reciente" }, per(i)]])
+  seis("noLejano", (i) => [[...R(r), mee, ...partir(p.pasado[i]!, "pasado", i, p)]])
+  // Preguntas: solo las personas confirmadas; las demás quedan vacías en el perfil.
+  const preg = (t: string, i: number): Pieza | null => (t ? { texto: t, clave: "pregunta", persona: PERSONAS_VERBO[i]![0] } : null)
+  const dobleP = r.endsWith("p") // u'p + pa'g: la unión no está confirmada
+  seis("preguntaCumplida", (i) => { const q = preg(p.pregunta[i]!, i); return [!desc && !dobleP && q && [...R(r), q]] })
+  seis("preguntaPresente", (i) => {
+    const q = preg(desc ? p.preguntaEstado[i]! : p.pregunta[i]!, i)
+    return [q && (desc ? !dobleP && [...R(r), q] : tema && [...T(tema), q])]
+  })
+  seis("preguntaQuerer", (i) => { const q = preg(p.preguntaEstado[i]!, i); return [q && baseQuerer && [...baseQuerer, { texto: wee.texto, clave: "quiere" }, q]] })
   pon("va", "1s", temaL && p.vaAYo && [...T(temaL), per(0, p.vaAYo)])
   seis("futuro", (i) => [tema && [...T(tema), ...partir(p.futuro[i]!, "futuro", i, p)]])
   pon("invitacion", null, temaL && [...T(temaL), { texto: p.invitacion, clave: "invitacion" }])
