@@ -55,7 +55,7 @@ describe("recopilaciones ocultas", () => {
     await db.territorio.upsert({ where: { id: "wila" }, create: { id: "wila", nombre: "Wila", corto: "Wila", publico: true }, update: {} })
     await db.user.create({ data: { id: "itoculta-u", email: "itoculta@prueba.co", name: "Prueba" } })
     const u = { id: "itoculta-u", nombre: "Prueba" }
-    const fila = { numero: 900010, forma: "Itgusã", espanol: "Itoculta caer", categoria: "verbo", otraForma: "Itgusay" }
+    const fila = { numero: 900010, forma: "Itgusã", espanol: "Itoculta caer", categoria: "verbo", otraForma: "Itgusay", fotoUrl: "https://ejemplo.co/d.webp" }
     await guardarFilas(db, "propuestas-wila", [fila])
     const e = (await db.entradaRecopilada.findFirst({ where: { numero: 900010 } }))!
     expect(e).toMatchObject({ categoria: "verbo", otraForma: "Itgusay", fichaId: null })
@@ -65,6 +65,7 @@ describe("recopilaciones ocultas", () => {
     const r = await aprobarPropuesta(db, e.id, u)
     const esc = await db.escritura.findMany({ where: { fichaId: r.fichaId } })
     expect(esc.map((x) => [x.forma, x.territorioId])).toEqual([["Itgusẽ", "wila"]])
+    expect((await db.dictionaryWord.findUnique({ where: { id: r.fichaId } }))?.illustrationUrl).toBe("https://ejemplo.co/d.webp")
     expect(await aprobarPropuesta(db, e.id, u)).toEqual({ fichaId: r.fichaId, creada: false })
     // La misma palabra, otra vez: no se repite.
     await guardarFilas(db, "propuestas-wila", [{ ...fila, numero: 900011, forma: "Itgusẽ" }])
