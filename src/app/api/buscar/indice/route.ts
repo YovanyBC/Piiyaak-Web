@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
+import { significadoDe } from "@/lib/fichas/territorio-formas"
 import { indiceGuardado } from "@/lib/buscar/dentro"
 
 /**
@@ -8,6 +9,7 @@ import { indiceGuardado } from "@/lib/buscar/dentro"
  * (conjugaciones, ejemplos, contexto cultural).
  *
  * formas[fichaId][territorioId] = [forma, audio o null, 1 si está validada]
+ * significados[fichaId][territorioId] = español de esa forma, si allá quiere decir otra cosa
  */
 export async function GET() {
   try {
@@ -27,6 +29,7 @@ export async function GET() {
           forma: true,
           territorioId: true,
           estado: true,
+          rasgos: true,
           territorio: { select: { corto: true } },
           audios: { where: { eliminadoEn: null, estado: { in: ["VALIDADO", "SEGUN_FUENTE"] } }, orderBy: { creadoEn: "asc" }, take: 1, select: { mediaAssetId: true } },
         },
@@ -42,15 +45,18 @@ export async function GET() {
     const visibles = new Set(publicadas.map((w) => w.id))
     const territorios: Record<string, string> = {}
     const formas: Record<string, Record<string, [string, string | null, 0 | 1]>> = {}
+    const significados: Record<string, Record<string, string>> = {}
     for (const e of escrituras) {
       const t = e.territorioId
       if (!t || !visibles.has(e.fichaId)) continue
       territorios[t] = e.territorio?.corto ?? t
       const f = (formas[e.fichaId] ??= {})
+      const es = significadoDe(e.rasgos)
+      if (!f[t] && es) (significados[e.fichaId] ??= {})[t] = es
       f[t] ??= [e.forma, (e.audios[0] && urlDe.get(e.audios[0].mediaAssetId)) || null, e.estado === "VALIDADO" ? 1 : 0]
     }
     return NextResponse.json(
-      { territorios, formas, indice: indice.filter((x) => visibles.has(x.fichaId)) },
+      { territorios, formas, significados, indice: indice.filter((x) => visibles.has(x.fichaId)) },
       { headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=3600" } }
     )
   } catch (e) {
