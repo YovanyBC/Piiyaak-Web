@@ -63,7 +63,7 @@ export const PERFIL_KWEE_ZIJ: PerfilVerbal = {
   negacion: ["meeth", "meeg", "meek", "meetha'w", "meei'w", "meeç"],
   negacionDescriptivoEl: "me'",
   quiere: ["wẽeth", "wẽeg", "wẽ'", "wẽetha'w", "wẽew", "wẽeta'"],
-  pregunta: ["pathk", "pa'g", "", "pankha'w", "pa'w", ""],
+  pregunta: ["pa'thk", "pa'g", "", "pankha'w", "pa'w", ""],
   preguntaEstado: ["pa'thk", "pa'g", "", "pankha'w", "pa'w", ""],
   futuro: ["'n", "'ni'g", "'n", "'nkha'w", "'ni'w", "çn"],
   vaAYo: "th",

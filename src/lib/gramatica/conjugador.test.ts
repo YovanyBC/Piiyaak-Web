@@ -71,7 +71,7 @@ describe("correcciones del equipo", () => {
   })
   it("preguntas confirmadas; él y ellos quedan sin armar", () => {
     expect([f("Deh", "preguntaQuerer", "2s"), f("Deh", "preguntaQuerer", "1s")]).toEqual(["Deewẽepa'g", "Deewẽepa'thk"])
-    expect([f("Deh", "preguntaCumplida", "1s"), f("Piiy", "preguntaCumplida", "2p")]).toEqual(["Dehpathk", "Piiypa'w"])
+    expect([f("Deh", "preguntaCumplida", "1s"), f("Piiy", "preguntaCumplida", "2p")]).toEqual(["Dehpa'thk", "Piiypa'w"])
     expect([f("Psxa'd", "preguntaCumplida", "1p"), f("Psxa'd", "preguntaPresente", "1p")]).toEqual(["Psxa'dpankha'w", "Psxa'dupankha'w"])
     expect(f("Wẽe", "preguntaPresente", "2s")).toBe("Wẽepa'g")
     expect(f("Deh", "preguntaCumplida", "3s")).toBeUndefined()

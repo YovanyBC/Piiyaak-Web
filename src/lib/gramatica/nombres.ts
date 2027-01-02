@@ -9,9 +9,10 @@ import type { Pieza } from "./conjugador"
 
 export type NombreParaSufijos = { forma: string; spanish: string; categoria: string | null; /** ¿Su tema es un lugar? */ esLugar?: boolean }
 
-/** Dichas por el equipo: la unión no sale de la regla. */
-const CON_DICHAS: Record<string, string> = { jiba: "jinanxak" }
 const VOCAL = /[aeiouãẽĩõũ]'?$/
+
+/** «Desde»: -uh tras consonante; si termina en u solo se le pone -h, y en a, e, i, -ju. Otras finales no están confirmadas. */
+const desde = (r: string) => (!VOCAL.test(r) ? "uh" : r.endsWith("u") ? "h" : /[aei]$/.test(r) ? "ju" : null)
 
 const mayus = (s: string) => s.charAt(0).toLocaleUpperCase("es") + s.slice(1)
 /** «Perro, perra» → perro; «Abajo de» → abajo. */
@@ -22,16 +23,17 @@ export function formasDeNombre(n: NombreParaSufijos): Conjugacion[] {
   if (!r || /\s/.test(r)) return []
   const es = primera(n.spanish)
   const out: Conjugacion[] = []
-  const pon = (piezas: Pieza[], significado: string, dicha?: string) =>
-    out.push({ forma: mayus(dicha ?? piezas.map((p) => p.texto).join("")), persona: null, significado, traducida: true, ...(dicha ? {} : { piezas }) })
+  const pon = (piezas: Pieza[], significado: string) =>
+    out.push({ forma: mayus(piezas.map((p) => p.texto).join("")), persona: null, significado, traducida: true, piezas })
   const raiz = (texto: string): Pieza => ({ texto, clave: "raiz" })
 
   if (n.categoria === "sustantivo") {
     if (n.esLugar) {
       pon([raiz(r), { texto: "t", clave: "lugar" }], `en ${es}`)
-      if (!VOCAL.test(r)) pon([raiz(r), { texto: "uh", clave: "desde" }], `desde ${es}`)
+      const d = desde(r)
+      if (d) pon([raiz(r), { texto: d, clave: "desde" }], `desde ${es}`)
     }
-    pon([raiz(r), { texto: "nxak", clave: "con" }], `con ${es}`, CON_DICHAS[r])
+    pon([raiz(r), { texto: "nxak", clave: "con" }], `con ${es}`)
   } else if (n.categoria === "adverbio" && /[^aeiouãẽĩõũy]t$/.test(r)) {
     // Tasxt = tasx + t; con -uh, desde allá: Tasxuh.
     const base = r.slice(0, -1)
